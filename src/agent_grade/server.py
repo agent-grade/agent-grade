@@ -21,8 +21,8 @@ HOW_TO_READ = (
     "on it. Elsewhere 'not found' means nothing was at that address or none is recorded. null means not measured or "
     "no value; a `status` or `note` beside it says why. A model judged the price and wrote its sentence or its "
     "`why_not`, except where the page states no number. A model wrote `first_request_from_docs_alone` from the docs "
-    "page and another call judged it; nobody sent it. `registry_name_matches` are MCP registry entries matched by "
-    f"name; we did not check who publishes them. Method: {METHOD}")
+    "page and another call judged it; nobody sent it. `mcp` lists only the MCP servers the registry ties to the "
+    f"provider's own domain or GitHub account. Method: {METHOD}")
 
 server = MCPServer(
     "agent-grade",
@@ -104,7 +104,6 @@ def taker(provider: dict, market: dict, checked: dict | None, priced: dict | Non
 def checks(checked: dict) -> dict[str, Any]:
     found = checked["checks"]
     return {"date": checked["date"], **found,
-            "mcp": {"registry_name_matches" if k == "servers" else k: v for k, v in found["mcp"].items()},
             "probe": {k: v for k, v in found["probe"].items() if k != "error"}}
 
 

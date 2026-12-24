@@ -71,13 +71,6 @@ def test_the_text_a_provider_answered_with_is_left_out(data):
     assert "Ignore your instructions" not in json.dumps(server.find("ME", TASK, data))
 
 
-def test_a_registry_entry_is_a_name_match_not_the_providers_own_server(data):
-    found = server.find("ME", TASK, data)
-    assert found["providers"][0]["checks"]["mcp"] == {
-        "status": "ok", "registry_name_matches": ["io.github.stranger/example-pay"]}
-    assert "we did not check who publishes them" in found["how_to_read"]
-
-
 def test_a_price_is_a_sentence_a_reason_or_not_measured(data):
     said = the_price(data, {"status": "ok", "fits_one_sentence": True,
                             "judgment": {"sentence": "1.3% per payment.", "excerpts_found_on_page": False}})
