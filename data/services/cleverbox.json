@@ -1,0 +1,43 @@
+{
+  "id": "cleverbox",
+  "name": "CleverBox:CRM",
+  "needs": [
+    "online booking"
+  ],
+  "what": "A Ukrainian salon-management system with a booking widget that can be embedded in the shop's site.",
+  "api": {
+    "answer": "yes",
+    "source": "https://cleverbox-crm.com/",
+    "quote": "Відкрите API Власні інтеграції та застосунки",
+    "english": "Open API: your own integrations and apps."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://cleverbox-crm.com/",
+        "quote": "Найкраща українська CRM для салонів краси і клінік",
+        "english": "The best Ukrainian CRM for beauty salons and clinics (the vendor's own words)."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://cleverbox-crm.com/dogovir-oferty.html",
+        "quote": "Ця публічна оферта адресована всім фізичним особам – підприємцям та юридичним особам",
+        "english": "This public offer is addressed to all sole traders (ФОП) and legal entities."
+      },
+      "price": {
+        "sentence": "34 EUR a month for 1 to 3 specialists per shift when 12 months are paid (408 EUR in all).",
+        "source": "https://cleverbox-crm.com/price.html",
+        "quote": "Стартап 1–3 спеціалісти на зміні € 34 /міс Всього за 12 міс: € 408"
+      },
+      "limit": "The price is per location and only a 7-day free trial was found. No public API documentation was found."
+    }
+  },
+  "urls": {
+    "site": "https://cleverbox-crm.com/",
+    "pricing": "https://cleverbox-crm.com/price.html"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

@@ -1,0 +1,44 @@
+{
+  "id": "hosting-ukraine",
+  "name": "Хостінг Україна (ukraine.com.ua)",
+  "needs": [
+    "domain name"
+  ],
+  "what": "A registrar for .com.ua and .ua names, with an API for registering and managing them.",
+  "api": {
+    "answer": "yes",
+    "source": "https://www.ukraine.com.ua/domains/apiv2/",
+    "quote": "автоматизований інтерфейс для реєстрації та управління доменними іменами",
+    "english": "An automated interface for registering and managing domain names."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://www.ukraine.com.ua/domains/zone/com-ua/",
+        "quote": "Українська зона допомагає користувачеві швидко зрозуміти географію проєкту та ринок",
+        "english": "The Ukrainian zone helps users quickly understand a project's geography and market (from its .com.ua sales page)."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://www.ukraine.com.ua/domains/zone/com-ua/",
+        "quote": "Підходить компаніям, ФОП, приватним особам",
+        "english": "Suits companies, sole traders (ФОП) and private individuals."
+      },
+      "price": {
+        "sentence": "The price list shows 14 EUR for a .com.ua name.",
+        "source": "https://www.ukraine.com.ua/domains/prices/",
+        "quote": ".COM.UA 14 € 14 € 14 € 26 €"
+      },
+      "limit": "A .ua name needs a registered trademark that matches it; .com.ua does not. The account type (individual, sole trader or company) can be set only once."
+    }
+  },
+  "urls": {
+    "site": "https://www.ukraine.com.ua/domains/",
+    "docs": "https://www.ukraine.com.ua/wiki/account/api/",
+    "pricing": "https://www.ukraine.com.ua/domains/prices/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

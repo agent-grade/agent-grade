@@ -1,0 +1,43 @@
+{
+  "id": "meest-poshta",
+  "name": "Meest ПОШТА",
+  "needs": [
+    "delivery"
+  ],
+  "what": "A parcel carrier with an API and ready plugins for OpenCart and WooCommerce shops.",
+  "api": {
+    "answer": "yes",
+    "source": "https://meestposhta.com.ua/ecommerce-ukraine",
+    "quote": "Щоб отримати доступ до API, потрібно підписати договір у бізнес-кабінеті та згенерувати API-токен",
+    "english": "To get access to the API, sign the contract in the business account and generate an API token."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://meestposhta.com.ua/",
+        "quote": "Поштові та Транспортні Послуги в Україні",
+        "english": "Postal and transport services in Ukraine."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "price": {
+        "sentence": null,
+        "source": null,
+        "quote": null
+      },
+      "limit": "The API needs a signed contract first."
+    }
+  },
+  "urls": {
+    "site": "https://meestposhta.com.ua/",
+    "docs": "https://wiki.meest-group.com/api/ua/v3.0/openAPI"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

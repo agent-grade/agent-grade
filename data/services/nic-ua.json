@@ -1,0 +1,43 @@
+{
+  "id": "nic-ua",
+  "name": "NIC.UA",
+  "needs": [
+    "domain name"
+  ],
+  "what": "A Ukrainian registrar for .com.ua and .ua names.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://nic.ua/uk/domains/.com.ua",
+        "quote": "процедура реєстрації доступна громадянам України, а також резидентам інших країн",
+        "english": "Registration is open to citizens of Ukraine and to residents of other countries."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://nic.ua/uk/domains/.com.ua",
+        "quote": "реєстрація домену дозволена організаціям і приватним особам",
+        "english": "Registration is allowed for organisations and private individuals (a sole trader is a natural person; the page does not name ФОП)."
+      },
+      "price": {
+        "sentence": "712.79 UAH a year for .com.ua, the same to renew.",
+        "source": "https://nic.ua/uk/domains/.com.ua",
+        "quote": "1 рік 712,79 ₴ 712,79 ₴"
+      },
+      "limit": "A .ua name needs a registered trademark that matches it; .com.ua does not."
+    }
+  },
+  "urls": {
+    "site": "https://nic.ua/uk",
+    "pricing": "https://nic.ua/uk/domains/.com.ua"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

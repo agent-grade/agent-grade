@@ -1,0 +1,44 @@
+{
+  "id": "viber-bot",
+  "name": "Viber chatbot",
+  "needs": [
+    "message to the owner's phone"
+  ],
+  "what": "A paid Viber bot that can send orders to people who have subscribed to it.",
+  "api": {
+    "answer": "yes",
+    "source": "https://developers.viber.com/docs/api/rest-bot-api/",
+    "quote": "The send_message API allows accounts to send messages to Viber users who subscribe to the account",
+    "english": "The send_message API allows accounts to send messages to Viber users who subscribe to the account."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://www.forbusiness.viber.com/documents/chatbots.pdf",
+        "quote": "Country Cost per chatbot- initiated message Monthly fee … Switzerland Ukraine Vietnam",
+        "english": "Viber's chatbot rate card lists Ukraine among the countries with a price per message and a monthly fee."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "price": {
+        "sentence": "EUR 115 a month per bot, plus a charge for each message the bot starts.",
+        "source": "https://help.viber.com/hc/en-us/articles/15247629658525-Bot-commercial-model",
+        "quote": "chatbot owners are charged a maintenance fee of EUR 115 per bot"
+      },
+      "limit": "The monthly fee is high for a small shop, and a bot can only be opened through an official Viber partner, with a contract."
+    }
+  },
+  "urls": {
+    "site": "https://www.forbusiness.viber.com/",
+    "docs": "https://developers.viber.com/docs/api/rest-bot-api/",
+    "pricing": "https://help.viber.com/hc/en-us/articles/15247629658525-Bot-commercial-model"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

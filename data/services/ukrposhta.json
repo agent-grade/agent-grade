@@ -1,0 +1,43 @@
+{
+  "id": "ukrposhta",
+  "name": "Ukrposhta",
+  "needs": [
+    "delivery"
+  ],
+  "what": "The Ukrposhta postal service, whose API lets the site price, label and track parcels.",
+  "api": {
+    "answer": "yes",
+    "source": "https://dev.ukrposhta.ua/for-business",
+    "quote": "Дає змогу клієнту обмінюватись даними у форматі JSON з інформаційною системою Укрпошти",
+    "english": "Lets the client exchange data in JSON with Ukrposhta's information system."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://dev.ukrposhta.ua/documentation",
+        "quote": "Відправлення по Україні",
+        "english": "Shipments within Ukraine."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://dev.ukrposhta.ua/uploads/API_documentation_15122026_ua.pdf",
+        "quote": "PRIVATE_ENTREPRENEUR – фізична особа підприємець",
+        "english": "PRIVATE_ENTREPRENEUR – sole trader (one of the client types in the API)."
+      },
+      "price": {
+        "sentence": null,
+        "source": null,
+        "quote": null
+      },
+      "limit": "API keys come from an Ukrposhta manager only after a contract is signed, and tracking needs a separate key."
+    }
+  },
+  "urls": {
+    "site": "https://www.ukrposhta.ua/",
+    "docs": "https://dev.ukrposhta.ua/documentation"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

@@ -1,0 +1,44 @@
+{
+  "id": "sms-club",
+  "name": "SMS Club",
+  "needs": [
+    "message to the owner's phone"
+  ],
+  "what": "An SMS gateway the site can call to text the owner about a new order.",
+  "api": {
+    "answer": "yes",
+    "source": "https://smsclub.mobi/api/",
+    "quote": "Для надсилання SMS-повідомлень через API необхідно задати такі дані",
+    "english": "To send SMS messages through the API, provide the following data."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://smsclub.mobi/",
+        "quote": "SMSClub – одна з перших компаній в Україні запустила сервіс СМС-розсилок",
+        "english": "SMSClub was one of the first companies in Ukraine to launch an SMS service."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "price": {
+        "sentence": "From 1.23 UAH per SMS, VAT included; the price depends on monthly volume, and small volumes cost more.",
+        "source": "https://smsclub.mobi/pricing/",
+        "quote": "Ціна СМС від 1,23 грн В ціну закладений ПДВ. Вартість СМС залежить від обсягу надісланих повідомлень за місяць"
+      },
+      "limit": "The pricing page says registering a sender name and filling in a form in the account are mandatory."
+    }
+  },
+  "urls": {
+    "site": "https://smsclub.mobi/",
+    "docs": "https://smsclub.mobi/api/",
+    "pricing": "https://smsclub.mobi/pricing/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

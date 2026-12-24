@@ -1,0 +1,43 @@
+{
+  "id": "appointer",
+  "name": "Appointer",
+  "needs": [
+    "online booking"
+  ],
+  "what": "A Ukrainian booking and client-record system with a booking link for the shop's site and social pages.",
+  "api": {
+    "answer": "yes",
+    "source": "https://appointer.ua/",
+    "quote": "API Дозволяє обмінюватися даними з іншими системами автоматично",
+    "english": "The API lets you exchange data with other systems automatically."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://appointer.ua/",
+        "quote": "CRM-система для бізнесу в Україні: онлайн-запис і облік клієнтів",
+        "english": "A CRM system for business in Ukraine: online booking and client records."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://appointer.ua/agreement/",
+        "quote": "адресована будь-якій фізичній або юридичній особі",
+        "english": "[The offer is] addressed to any natural person or legal entity (a sole trader is a natural person; the page does not name ФОП as customers)."
+      },
+      "price": {
+        "sentence": "720 UAH for one month, less per month when paid for longer; 14-day trial.",
+        "source": "https://appointer.ua/",
+        "quote": "1 Місяць 720 ₴"
+      },
+      "limit": "The API is a separate paid module, 80 UAH a month, and no public API documentation was found."
+    }
+  },
+  "urls": {
+    "site": "https://appointer.ua/",
+    "pricing": "https://appointer.ua/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

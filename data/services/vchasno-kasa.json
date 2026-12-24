@@ -1,0 +1,44 @@
+{
+  "id": "vchasno-kasa",
+  "name": "Вчасно.Каса",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "A cash register (ПРРО) that a site or CRM can use to make fiscal receipts as orders come in.",
+  "api": {
+    "answer": "yes",
+    "source": "https://kasa.vchasno.com.ua/tariffs",
+    "quote": "Підключіть ПРРО до ПЗ, сайту чи CRM і видавайте чеки під час замовлень",
+    "english": "Connect the ПРРО to your software, site or CRM and issue receipts as orders come in."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://kasa.vchasno.com.ua/",
+        "quote": "«Вчасно.Каса» довіряють 70 000+ компаній. Приєднуйтеся до успішних українських бізнесів",
+        "english": "70,000+ companies trust Vchasno.Kasa. Join successful Ukrainian businesses."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://kasa.vchasno.com.ua/programnyj-rro-dlya-fop",
+        "quote": "ПРРО для ФОП та малого бізнесу",
+        "english": "A ПРРО for sole traders (ФОП) and small business."
+      },
+      "price": {
+        "sentence": "348 UAH a month per cash register, first 30 days free.",
+        "source": "https://kasa.vchasno.com.ua/tariffs",
+        "quote": "Оптимальний ₴348 /місяць 3758 грн / рік 6 000 чеків на місяць"
+      },
+      "limit": "The API guide has you download and install its Device Manager app and integrate with that, which a site on simple hosting may not be able to do. The plan covers 6,000 receipts a month."
+    }
+  },
+  "urls": {
+    "site": "https://kasa.vchasno.com.ua/",
+    "docs": "https://help.vchasno.ua/kasa/check-list/",
+    "pricing": "https://kasa.vchasno.com.ua/tariffs"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

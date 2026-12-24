@@ -1,0 +1,44 @@
+{
+  "id": "easyweek",
+  "name": "EasyWeek",
+  "needs": [
+    "online booking"
+  ],
+  "what": "A booking calendar with a widget for the shop's site, online payment and client reminders.",
+  "api": {
+    "answer": "yes",
+    "source": "https://easyweek.com.ua/business",
+    "quote": "EasyWeek підтримує інтеграцію з понад 3000 популярних сервісів та додатків через API та вебхуки",
+    "english": "EasyWeek supports integration with over 3,000 popular services and apps through an API and webhooks."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://easyweek.com.ua/business/pricing",
+        "quote": "В Україні каса інтегрована з ПРРО Checkbox: кожна оплата отримує фіскальний чек",
+        "english": "In Ukraine the till is integrated with the Checkbox ПРРО: every payment gets a fiscal receipt."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "price": {
+        "sentence": "The free Basic plan includes up to 30 bookings a month; prices of the paid plans were not in the page text.",
+        "source": "https://easyweek.com.ua/business/pricing",
+        "quote": "Безкоштовний тариф Basic включає до 30 записів на місяць"
+      },
+      "limit": "The free plan stops at 30 bookings a month, and SMS and WhatsApp reminders need a paid plan. The provider is a German company, EasyWeek GmbH."
+    }
+  },
+  "urls": {
+    "site": "https://easyweek.com.ua/business",
+    "docs": "https://developers.easyweek.io/",
+    "pricing": "https://easyweek.com.ua/business/pricing"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

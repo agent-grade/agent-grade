@@ -1,0 +1,44 @@
+{
+  "id": "turbosms",
+  "name": "TurboSMS",
+  "needs": [
+    "message to the customer"
+  ],
+  "what": "An SMS and Viber gateway the site can call to confirm an order or remind a client of a booking.",
+  "api": {
+    "answer": "yes",
+    "source": "https://turbosms.ua/ua/api.html",
+    "quote": "Метод дозволяє надсилати SMS і Viber повідомлення",
+    "english": "The method lets you send SMS and Viber messages."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://turbosms.ua/ua/",
+        "quote": "Офіційний партнер Rakuten Viber та операторів мобільного зв'язку України",
+        "english": "Official partner of Rakuten Viber and of Ukraine's mobile operators."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://turbosms.ua/ua/docs.html",
+        "quote": "Так, ми підготували зразки заповнених договорів для ТОВ та ФОП",
+        "english": "Yes, we have prepared samples of completed contracts for companies (ТОВ) and sole traders (ФОП)."
+      },
+      "price": {
+        "sentence": "1.29 UAH per SMS in Ukraine, VAT included, rising to 1.64 UAH from 1 January 2027 (top-ups under 10,000 UAH).",
+        "source": "https://turbosms.ua/ua/news/sms-price-jan2027.html",
+        "quote": "Крок поповнення 1 від 1 до 9 999 грн. SMS 1.29 1.64 грн."
+      },
+      "limit": "Messages carry a shared sender name until the shop's own name is activated by the mobile operators. An own Viber sender needs a contract and at least 10,000 UAH a month."
+    }
+  },
+  "urls": {
+    "site": "https://turbosms.ua/ua/",
+    "docs": "https://turbosms.ua/ua/api.html",
+    "pricing": "https://turbosms.ua/ua/news/sms-price-jan2027.html"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

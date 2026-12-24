@@ -1,0 +1,44 @@
+{
+  "id": "cashalot",
+  "name": "Cashalot",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "A cash register (ПРРО) with a web API that a site can call to register fiscal receipts with the tax service.",
+  "api": {
+    "answer": "yes",
+    "source": "https://cashalot.ua/instructions/api-webapi-cashalot",
+    "quote": "Обмін між обліковою системою і WEB API здійснюється за протоколом HTTPS",
+    "english": "Exchange between the accounting system and the WEB API runs over HTTPS."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://cashalot.ua/",
+        "quote": "Реєстрація чеків безпосередньо в ДПС",
+        "english": "Receipts are registered directly with the ДПС (Ukraine's State Tax Service)."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://cashalot.ua/prro-for-fop",
+        "quote": "Чому ФОП обирають ПРРО Cashalot",
+        "english": "Why sole traders (ФОП) choose the Cashalot ПРРО."
+      },
+      "price": {
+        "sentence": "200 UAH a month per cash register when a year is paid at once (2,400 UAH), first month free.",
+        "source": "https://cashalot.ua/",
+        "quote": "Модуль «КАСА» 200 грн/місяць за умови оплати річної ліцензії 2400 грн"
+      },
+      "limit": "The quoted price needs a year paid up front. Before using the API, the shop point, cash registers and cashiers must be registered in the Cashalot account and a licence downloaded."
+    }
+  },
+  "urls": {
+    "site": "https://cashalot.ua/",
+    "docs": "https://cashalot.ua/instructions/api-webapi-cashalot",
+    "pricing": "https://cashalot.ua/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

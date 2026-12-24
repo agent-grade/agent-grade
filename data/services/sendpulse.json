@@ -1,0 +1,44 @@
+{
+  "id": "sendpulse",
+  "name": "SendPulse",
+  "needs": [
+    "message to the customer"
+  ],
+  "what": "A messaging platform (e-mail, SMS, Viber, chatbots) the site can call to write to customers.",
+  "api": {
+    "answer": "yes",
+    "source": "https://sendpulse.ua/integrations/api/bulk-sms",
+    "quote": "To create a campaign for a list of phone numbers, send a POST request to",
+    "english": "To create a campaign for a list of phone numbers, send a POST request to [the address given]."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://sendpulse.ua/knowledge-base/sms-service/register-sender-id",
+        "quote": "Реєстрація необхідна лише для надсилання SMS через національний маршрут та доступна виключно для резидентів України",
+        "english": "Registration is needed only to send SMS over the national route and is open only to residents of Ukraine."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://sendpulse.ua/knowledge-base/sms-service/register-sender-id",
+        "quote": "Виберіть ФОП/СПД або Юр. особа",
+        "english": "Choose sole trader (ФОП/СПД) or legal entity."
+      },
+      "price": {
+        "sentence": "The SMS price list shows 0.13 EUR per message to Ukraine; it does not say whether that is the national or the international route.",
+        "source": "https://sendpulse.ua/pricing/sms",
+        "quote": "Ukraine UA 380 0.13 €"
+      },
+      "limit": "Sending over the national route needs a registered sender name: a register extract for a sole trader, a document proving the right to the name, and approval that takes 3 to 4 weeks."
+    }
+  },
+  "urls": {
+    "site": "https://sendpulse.ua/",
+    "docs": "https://sendpulse.ua/integrations/api",
+    "pricing": "https://sendpulse.ua/pricing/sms"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

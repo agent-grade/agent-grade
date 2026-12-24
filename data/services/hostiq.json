@@ -1,0 +1,43 @@
+{
+  "id": "hostiq",
+  "name": "HOSTiQ",
+  "needs": [
+    "domain name"
+  ],
+  "what": "A registrar for .com.ua and .ua names.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://hostiq.ua/ukr/domains/ua/",
+        "quote": "найкращий вибір для українського бізнесу",
+        "english": "The best choice for a Ukrainian business (said of the .ua zone it sells)."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://hostiq.ua/ukr/tos/",
+        "quote": "будь-якій фізичній або юридичній особі",
+        "english": "[The offer is made] to any natural person or legal entity (a sole trader is a natural person; the page does not name ФОП as customers)."
+      },
+      "price": {
+        "sentence": "9.99 USD for the first year of .com.ua on promotion (16.20 USD without it), 15.50 USD a year to renew.",
+        "source": "https://hostiq.ua/ukr/domains/com.ua/",
+        "quote": "Реєстрація домену COM.UA за $16, 20 $9, 99 на рік … продовження за $15, 50 на рік"
+      },
+      "limit": "A .ua name needs a registered trademark that matches it; .com.ua does not. The first-year price is a promotion."
+    }
+  },
+  "urls": {
+    "site": "https://hostiq.ua/ukr/domains/",
+    "pricing": "https://hostiq.ua/ukr/domains/com.ua/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

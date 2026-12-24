@@ -1,0 +1,44 @@
+{
+  "id": "nova-poshta",
+  "name": "Nova Poshta",
+  "needs": [
+    "delivery"
+  ],
+  "what": "A parcel carrier whose API lets the site price deliveries, create waybills and track parcels.",
+  "api": {
+    "answer": "yes",
+    "source": "https://novaposhta.ua/for-business/cooperation/integration/",
+    "quote": "Автоматично створюйте ЕН під час оформлення замовлення на сайті",
+    "english": "Create waybills automatically when an order is placed on the site."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://novaposhta.ua/",
+        "quote": "Доставка по Україні від 90 грн",
+        "english": "Delivery within Ukraine from 90 UAH."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://novaposhta.ua/for-business/cooperation/contract/",
+        "quote": "Договір не має кінцевого строку дії для ФОП та юридичних осіб",
+        "english": "The contract has no end date for sole traders (ФОП) and legal entities."
+      },
+      "price": {
+        "sentence": "Delivery within Ukraine from 90 UAH; the API key is free.",
+        "source": "https://novaposhta.ua/",
+        "quote": "Доставка по Україні від 90 грн"
+      },
+      "limit": "The API key is made inside a Nova Poshta business account, so the owner has to open one first."
+    }
+  },
+  "urls": {
+    "site": "https://novaposhta.ua/",
+    "docs": "https://developers.novaposhta.ua/",
+    "pricing": "https://novaposhta.ua/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

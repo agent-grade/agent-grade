@@ -1,0 +1,44 @@
+{
+  "id": "sms-fly",
+  "name": "SMS-fly",
+  "needs": [
+    "message to the customer"
+  ],
+  "what": "An SMS, Viber and RCS gateway the site can call to send order and booking messages.",
+  "api": {
+    "answer": "yes",
+    "source": "https://sms-fly.ua/gateway/",
+    "quote": "Ви можете почати користуватися нашим API відразу після реєстрації в нашій системі",
+    "english": "You can start using our API right after registering in our system."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://sms-fly.ua/",
+        "quote": "Всі статуси повідомлень отримані від мобільних операторів України",
+        "english": "All message statuses come from Ukraine's mobile operators."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://sms-fly.ua/oferta/",
+        "quote": "пропонує юридичним особам, фізичним особам — підприємцям",
+        "english": "It offers [the contract] to legal entities and to sole traders (фізичні особи — підприємці)."
+      },
+      "price": {
+        "sentence": "1.289 UAH per SMS in Ukraine at up to 1,000 a month.",
+        "source": "https://sms-fly.ua/prices/",
+        "quote": "Ваш об'єм до 1 000 SMS на місяць по Україні 1,289 грн/SMS"
+      },
+      "limit": "Activating the shop's own sender name takes 5 to 10 working days."
+    }
+  },
+  "urls": {
+    "site": "https://sms-fly.ua/",
+    "docs": "https://sms-fly.ua/gateway/",
+    "pricing": "https://sms-fly.ua/prices/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

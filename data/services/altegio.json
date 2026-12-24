@@ -1,0 +1,43 @@
+{
+  "id": "altegio",
+  "name": "Altegio",
+  "needs": [
+    "online booking"
+  ],
+  "what": "A booking and client-management system for salons, with a booking widget for the shop's site.",
+  "api": {
+    "answer": "yes",
+    "source": "https://alteg.io/uk/pricing",
+    "quote": "Відкритий API для підключення сторонніх сервісів і власних застосунків",
+    "english": "An open API for connecting third-party services and your own apps."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://alteg.io/uk/info/terms",
+        "quote": "повноваження на продаж та розповсюдження продукції Altegio на території України",
+        "english": "The authority to sell and distribute Altegio products in Ukraine (held by its Ukrainian company, Altegio Ukraine LLC)."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://alteg.io/uk/info/terms",
+        "quote": "Розділ може бути заповнений фізичною особою, фізичною особою-підприємцем або юридичною особою",
+        "english": "The [registration] section may be filled in by an individual, a sole trader (ФОП) or a legal entity."
+      },
+      "price": {
+        "sentence": null,
+        "source": null,
+        "quote": null
+      },
+      "limit": "Only a 7-day free trial was found, no free plan. The price depends on team size and licence length."
+    }
+  },
+  "urls": {
+    "site": "https://alteg.io/uk",
+    "docs": "https://developer.alteg.io/en"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

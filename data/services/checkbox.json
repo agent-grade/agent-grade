@@ -1,0 +1,44 @@
+{
+  "id": "checkbox",
+  "name": "Checkbox",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "A cloud cash register (ПРРО) that a site can call to make a fiscal receipt for each paid order.",
+  "api": {
+    "answer": "yes",
+    "source": "https://wiki.checkbox.ua/uk/api",
+    "quote": "реалізації функції реєстрації розрахункових операцій (фіскалізації) у вигляді відкритого RESTful API",
+    "english": "It provides registration of payments (fiscalisation) as an open RESTful API."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://checkbox.ua/pricing/",
+        "quote": "220 000+ бізнесів в Україні вже користуються касами Чекбоксу",
+        "english": "220,000+ businesses in Ukraine already use Checkbox cash registers."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://checkbox.ua/prro-dlya-fop/",
+        "quote": "Скільки коштує ПРРО для ФОП? Ціна — 348 грн/міс за касу",
+        "english": "How much is a ПРРО for a sole trader (ФОП)? The price is 348 UAH a month per cash register."
+      },
+      "price": {
+        "sentence": "348 UAH a month per cash register, VAT included, first 30 days free.",
+        "source": "https://checkbox.ua/pricing/",
+        "quote": "Стандартний 348 гривень (з ПДВ) / місяць / каса Почніть безкоштовно До 6 000 чеків / місяць"
+      },
+      "limit": "The standard plan covers up to 6,000 receipts a month. A shop point, a cash register and a cashier with a signing key must be set up first."
+    }
+  },
+  "urls": {
+    "site": "https://checkbox.ua/",
+    "docs": "https://wiki.checkbox.ua/uk/api",
+    "pricing": "https://checkbox.ua/pricing/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}
