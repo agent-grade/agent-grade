@@ -17,7 +17,7 @@ COUNTRIES = {"ME": "Montenegro", "UA": "Ukraine"}
 def load(root: Path = PROVIDERS) -> list[dict]:
     manifests = []
     for path in sorted(root.glob("*.json")):
-        manifest = json.loads(path.read_text())
+        manifest = json.loads(path.read_text(encoding="utf-8"))
         problems = check(manifest)
         if manifest.get("id") != path.stem:
             problems.append(f"id {manifest.get('id')!r} differs from the file name")
@@ -78,11 +78,16 @@ def _market_problems(country: str, market: dict) -> list[str]:
 
 def _evidence_problems(name: str, evidence: dict | None) -> list[str]:
     evidence = evidence or {}
-    return [f"{name}.{field} missing" for field in ("source", "quote", "english") if not _text(evidence.get(field))]
+    return [f"{name}.{field} missing" for field in ("source", "quote", "english") if not _text(evidence.get(field))] + (
+        [f"{name}.source is not an https URL"] if evidence.get("source") and not _https(evidence["source"]) else [])
 
 
 def _text(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def _https(value: object) -> bool:
+    return isinstance(value, str) and bool(re.fullmatch(r"https://[^\s<>\[\]\\`\"]+", value)) and value.isprintable()
 
 
 def _url_problems(slot: dict | None) -> list[str]:
@@ -92,7 +97,7 @@ def _url_problems(slot: dict | None) -> list[str]:
     url, status = slot.get("url", ""), slot.get("status")
     if status not in STATUSES:
         problems.append(f"status is not one of {sorted(STATUSES)}")
-    if url is not None and not str(url).startswith("https://"):
+    if url is not None and not _https(url):
         problems.append("url is neither an https URL nor null")
     if status == "ok" and url is None:
         problems.append("an ok slot has no url")
@@ -109,7 +114,7 @@ def _url_problems(slot: dict | None) -> list[str]:
 
 def _probe_problems(probe: dict) -> list[str]:
     problems = [] if probe.get("method") in ("GET", "POST") else ["method is not GET or POST"]
-    if not str(probe.get("url", "")).startswith("https://"):
+    if not _https(probe.get("url")):
         problems.append("url is not an https URL")
     if probe.get("format") not in ("json", "form"):
         problems.append("format is not json or form")
@@ -121,13 +126,13 @@ def _probe_problems(probe: dict) -> list[str]:
 
 
 def _sourced(entry: dict, key: str) -> bool:
-    return _text(entry.get(key)) and str(entry.get("source", "")).startswith("https://")
+    return _text(entry.get(key)) and _https(entry.get("source"))
 
 
 def load_receipts(root: Path = RECEIPTS) -> dict[str, dict]:
     notes = {}
     for path in sorted(root.glob("*.json")):
-        note = json.loads(path.read_text())
+        note = json.loads(path.read_text(encoding="utf-8"))
         problems = receipts_problems(note)
         if note.get("country") != path.stem:
             problems.append(f"country {note.get('country')!r} differs from the file name")

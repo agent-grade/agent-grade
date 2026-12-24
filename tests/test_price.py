@@ -5,7 +5,7 @@ import os
 import anthropic
 import pytest
 
-from agent_grade import price
+from agent_grade import frame, price
 
 from test_check import Web, offline
 from test_manifest import TAKER
@@ -116,6 +116,11 @@ def test_a_model_answer_lifts_its_score_to_the_entry(tmp_path):
     assert (found["status"], found["fits_one_sentence"]) == ("ok", True)
 
 
+@pytest.mark.parametrize("excerpts", [[""], ["  "], ["1.3%", ""]])
+def test_an_empty_excerpt_is_not_found_on_the_page(excerpts):
+    assert not price.verified(excerpts, "1.3% per payment")
+
+
 def test_an_answer_without_excerpts_is_not_verified():
     assert price.verified([], "1.3% per payment") is False
 
@@ -127,6 +132,16 @@ def test_a_page_with_amounts_is_judged_once_then_served_from_the_cache(tmp_path)
     assert len(api.calls) == 1 and (first["cached"], again["cached"]) == (False, True)
     assert first["sentence"] == ANSWER["sentence"] and first["excerpts_found_on_page"] is True
     assert api.calls[0]["system"][0]["cache_control"] == {"type": "ephemeral"}
+
+
+def test_a_cached_answer_cut_short_is_asked_for_again(tmp_path):
+    web, api = Web({"https://example.com/pricing": (200, "text/html", "<p>1.3% за операцію</p>".encode())}), Api()
+    price.price(web.client(), api, provider(), tmp_path)
+    kept = next(tmp_path.iterdir())
+    whole = kept.read_text()
+    kept.write_text(whole[:40])
+    assert price.price(web.client(), api, provider(), tmp_path)["judgment"]["cached"] is False
+    assert len(api.calls) == 2 and kept.read_text() == whole
 
 
 def test_an_excerpt_the_page_does_not_hold_is_flagged(tmp_path):
@@ -160,8 +175,8 @@ def test_cost_counts_cache_writes_and_reads_at_their_own_rates():
 
 def test_the_run_reports_only_new_spend(tmp_path):
     web = Web({"https://example.com/pricing": (200, "text/html", b"<p>2% per payment</p>")})
-    first = price.run(web.client(), Api(), [provider()], "2026-11-07", tmp_path)
-    again = price.run(web.client(), Api(), [provider()], "2026-11-07", tmp_path)
+    first = price.run(web.client(), Api(), [provider()], "2026-11-07", tmp_path, frame.here)
+    again = price.run(web.client(), Api(), [provider()], "2026-11-07", tmp_path, frame.here)
     assert first["cost_usd_this_run"] > 0 and again["cost_usd_this_run"] == 0
 
 
@@ -179,7 +194,7 @@ def test_an_answer_that_is_not_json_is_not_judged_and_does_not_stop_the_night(tm
             return type("Message", (), {"to_dict": lambda _: reply})()
 
     web = Web({"https://example.com/pricing": (200, "text/html", b"<p>2% per payment</p>")})
-    night = price.run(web.client(), Prose(), [provider()], "2026-11-07", tmp_path)
+    night = price.run(web.client(), Prose(), [provider()], "2026-11-07", tmp_path, frame.here)
     assert night["providers"]["example-pay"]["status"] == "not judged"
     assert night["cost_usd_this_run"] > 0 and list(tmp_path.iterdir()) == []
 
@@ -190,6 +205,7 @@ def test_an_answer_that_is_not_json_is_not_judged_and_does_not_stop_the_night(tm
     {**ANSWER, "excerpts": None},
     {**ANSWER, "fits_one_sentence": "yes"},
     {**ANSWER, "sentence": None},
+    {**ANSWER, "sentence": "  "},
     {**ANSWER, "sentence": 1.3},
     {**ANSWER, "fits_one_sentence": False},
     {**ANSWER, "status": "not judged"},
@@ -197,7 +213,7 @@ def test_an_answer_that_is_not_json_is_not_judged_and_does_not_stop_the_night(tm
 ])
 def test_an_answer_of_the_wrong_shape_is_not_judged_not_cached_and_stops_no_night(answer, tmp_path):
     web = Web({"https://example.com/pricing": (200, "text/html", "<p>1.3% за операцію</p>".encode())})
-    found = price.run(web.client(), Api(answer), [provider()], "2026-11-07", tmp_path)["providers"]["example-pay"]
+    found = price.run(web.client(), Api(answer), [provider()], "2026-11-07", tmp_path, frame.here)["providers"]["example-pay"]
     assert (found["status"], found["fits_one_sentence"]) == ("not judged", None)
     assert found["judgment"]["cost_usd"] > 0 and list(tmp_path.iterdir()) == []
 
@@ -213,7 +229,7 @@ def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_
     monkeypatch.setattr(price, "api_client", lambda key: Api())
     (tmp_path / "key").write_text("test-key")
     monkeypatch.setattr("sys.argv", ["agent-grade-price", "--key-file", str(tmp_path / "key")])
-    with pytest.raises(SystemExit, match="no host answered"):
+    with pytest.raises(SystemExit, match="no host is known to have answered"):
         price.main()
     assert list(tmp_path.iterdir()) == [tmp_path / "key"]
 
