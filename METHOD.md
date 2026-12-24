@@ -112,9 +112,11 @@ available.
 ## Manifests
 
 An answer about who a provider takes is "yes" only where a quoted line from the provider's own pages says
-so; otherwise it is "not found". A provider that takes no business in a country is kept, with the source
-that says so. Every URL slot has a status: `ok`, `not found` (the URL is `null`), or `unreadable` (the page
-exists or may exist but the client could not read it, with the reason in a note).
+so, and "no" only where a quoted line shuts that kind of business out ("only", "not", "except"). A line that
+merely names another kind is neither: a bank that says its service is meant for legal entities has not said
+no to a sole trader. Everything else is "not found". A provider that takes no business in a country is kept,
+with the source that says so. Every URL slot has a status: `ok`, `not found` (the URL is `null`), or
+`unreadable` (the page exists or may exist but the client could not read it, with the reason in a note).
 
 ## Receipts notes
 

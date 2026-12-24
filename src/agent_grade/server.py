@@ -24,9 +24,10 @@ MEASURED = ", ".join(f"{name} ({code})" for code, name in manifest.COUNTRIES.ite
 METHOD = "https://github.com/agent-grade/agent-grade/blob/main/METHOD.md"
 HOW_TO_READ = (
     "Listed by name, not ranked, no overall score; a provider not named here was not measured for this country. "
-    "\"Not stated\" means its own pages do not answer it, which is not a no. Who it takes was read from its pages "
-    "once and is not read again every night. A model wrote the price lines from the pricing pages. A model also wrote "
-    "the first request, from the docs page alone, and another call of the same model judged it; nobody sent it.")
+    "\"Yes\" and \"no\" each rest on a line quoted from its own pages; \"not stated\" means no line there answers it, "
+    "which is not a no. Who it takes was read once and is not read again every night. A model wrote the price lines "
+    "from the pricing pages. A model also wrote the first request, from the docs page alone, and another call of the "
+    "same model judged it; nobody sent it.")
 
 LINKS = {"signup": "sign-up", "docs": "docs", "api_reference": "API reference", "pricing": "pricing"}
 
@@ -131,8 +132,8 @@ def find(country: str, task: str, data: Path = DATA) -> str:
         unread.append("the receipt notes")
     return "\n\n".join([
         f"# {task.capitalize()}: a business registered in {names[code]}",
-        "Do this: drop the providers whose limit rules this owner out; tell the owner what is not stated and has to be "
-        "asked; plan the receipt below before taking the first payment.",
+        "Do this: drop the providers whose limit or \"no\" rules this owner out; tell the owner what is not "
+        "stated and has to be asked; plan the receipt below before taking the first payment.",
         "## Providers that may take the business",
         *takers,
         *(["## Do not take a business registered there", "\n".join(refusers)] if refusers else []),
@@ -170,7 +171,7 @@ def taker(provider: dict, market: dict, checked: dict | None, priced: dict | Non
 
 
 def taken(answer: dict) -> str:
-    return "yes" if answer["answer"] == "yes" else "not stated"
+    return "not stated" if answer["answer"] == "not found" else answer["answer"]
 
 
 def dated(entry: dict | None) -> str:

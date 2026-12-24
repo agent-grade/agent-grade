@@ -8,7 +8,7 @@ PROVIDERS = Path(__file__).resolve().parents[2] / "data" / "payments" / "provide
 RECEIPTS = PROVIDERS.parent / "receipts"
 KINDS = {"bank-acquirer", "gateway", "aggregator", "merchant-of-record", "wallet"}
 URL_SLOTS = ("docs", "api_reference", "status", "pricing", "signup", "llms_txt")
-ANSWERS = {"yes", "not found"}
+ANSWERS = {"yes", "no", "not found"}
 STATUSES = {"ok", "not found", "unreadable"}
 COUNTRY = re.compile(r"[A-Z]{2}")
 COUNTRIES = {"ME": "Montenegro", "UA": "Ukraine"}
@@ -71,6 +71,8 @@ def _market_problems(country: str, market: dict) -> list[str]:
                 problems.append(f"{who}.answer is not one of {sorted(ANSWERS)}")
             if answer.get("answer") != "not found":
                 problems += _evidence_problems(who, answer)
+        if all((market.get(who) or {}).get("answer") == "no" for who in ("sole_trader", "company")):
+            problems.append("takes is true, but both answers are no")
     return problems
 
 

@@ -49,6 +49,13 @@ def test_a_country_is_found_by_code_or_name_and_split_into_takers_and_refusers(d
     assert "- Example Global: Not on its supported-countries list." in refusers
 
 
+def test_a_refusal_is_told_as_a_no(data):
+    refuser = copy.deepcopy(TAKER)
+    refuser["markets"]["ME"]["sole_trader"]["answer"] = "no"
+    write(data / "providers" / "example-pay.json", refuser)
+    assert "Sole trader: no. Company: not stated." in server.find("ME", TASK, data)
+
+
 def test_an_unmeasured_country_is_said_to_be_unmeasured(data):
     found = server.find("Kenya", TASK, data)
     assert "No measured country matches 'Kenya'" in found and "Montenegro (ME)" in found
