@@ -140,6 +140,11 @@ def test_an_llms_txt_answered_with_html_is_not_an_llms_txt():
     assert found == {"status": "ok", "present": True, "links": 2}
 
 
+def test_an_llms_txt_may_link_its_pages_by_path():
+    body = b"# Pay\n- [Cards](/docs/cards.md)\n- [Refunds](refunds.md)\n- [API](https://a.example/api)"
+    assert check.llms_txt({"status": "ok", "content_type": "text/plain", "body": body})["links"] == 3
+
+
 @pytest.mark.parametrize("read", [check.llms_txt, check.spec])
 def test_a_check_over_an_unread_page_keeps_its_status_word_and_reason(read):
     assert read({"status": "unreadable", "note": "HTTP 403"}) == {"status": "unreadable", "note": "HTTP 403"}
