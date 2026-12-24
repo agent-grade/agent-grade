@@ -8,6 +8,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
 from importlib.metadata import version
@@ -376,11 +377,11 @@ def _probed(reply: Response, url: str, call: dict) -> dict:
 
 def registries(client: Client, provider: dict) -> dict:
     found = {}
-    names = set()
+    names, pages = set(), iter(range(MAX_REGISTRY_PAGES))
     github = (provider.get("github") or {}).get("account")
     for term in [provider["search"], *(".".join(reversed(d.split("."))) for d in provider.get("domains", [])),
                  *([f"io.github.{github}"] if github else [])]:
-        matches = _registry_names(client, term)
+        matches = _registry_names(client, term, pages)
         if isinstance(matches, dict):
             found["mcp"] = matches
             break
@@ -400,9 +401,9 @@ def registries(client: Client, provider: dict) -> dict:
     return found
 
 
-def _registry_names(client: Client, term: str) -> set[str] | dict:
+def _registry_names(client: Client, term: str, pages: Iterator[int]) -> set[str] | dict:
     names, query = set(), {"search": term, "limit": 100}
-    for _ in range(MAX_REGISTRY_PAGES):
+    for _ in pages:
         reply = client.request("GET", MCP_REGISTRY + urlencode(query, errors="replace"))
         servers = _json(reply).get("servers") if reply.status == 200 else None
         if not isinstance(servers, list):
