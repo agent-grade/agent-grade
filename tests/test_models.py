@@ -107,6 +107,14 @@ def test_a_first_try_is_written_from_the_task_page_then_judged_against_it():
     assert all(text.count("</documentation_page>") == 1 for text in asked) and asked[1].endswith("</request>")
 
 
+@pytest.mark.parametrize("verdict", [None, [], {}, {**VERDICT, "correct": "false"}, {**VERDICT, "excerpts": [1]}])
+def test_a_verdict_of_the_wrong_shape_judges_nothing(verdict):
+    web = Web({"https://example.com/docs/pay": (200, "text/html", PAGE.encode())})
+    api = Api([json.dumps(REQUEST), json.dumps(verdict)])
+    found = models.first_try(web.client(), api, models.Budget(), provider(), dry_run=False)
+    assert found["status"] == "not judged" and "correct" not in found and found["attempt"]["json"] == REQUEST
+
+
 def test_a_provider_that_breaks_the_run_costs_its_own_line_and_keeps_the_spend(tmp_path):
     class Breaking(Api):
         def create(self, **request):

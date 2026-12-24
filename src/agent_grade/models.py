@@ -145,9 +145,12 @@ def ask(api, budget: Budget, request: dict[str, Any], dry_run: bool) -> dict[str
     if "format" not in request["output_config"]:
         return {**found, "status": "ok", "text": text}
     try:
-        return {**found, "status": "ok", "json": json.loads(text)}
-    except ValueError:
+        answer = json.loads(text)
+    except (ValueError, RecursionError):
+        answer = None
+    if not price.matches(answer, request["output_config"]["format"]["schema"]):
         return {**found, "status": "not measured", "note": "the answer was not the JSON asked for", "text": text}
+    return {**found, "status": "ok", "json": answer}
 
 
 def task_page(provider: dict) -> tuple[str | None, str | None]:
@@ -218,9 +221,6 @@ def labelled(api, budget: Budget, providers: list[dict], market: str, text: str,
                                         schema), dry_run)
     if labelling["status"] != "ok":
         return {"named": ids, "labelling": labelling}
-    if set(labelling["json"]) != set(ids):
-        return {"named": ids, "labelling": {**labelling, "status": "not measured",
-                                            "note": "the labels did not cover each provider mentioned"}}
     return {"named": ids, "labelling": labelling, "labelled_on": date.today().isoformat(),
             "labels": {i: {**labelling["json"][i], "quote_found": price.verified([labelling["json"][i]["quote"]], text)}
                        for i in ids}}

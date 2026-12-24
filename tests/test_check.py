@@ -1,5 +1,7 @@
 import copy
 import json
+import re
+import time
 from urllib.parse import urljoin
 
 import pytest
@@ -153,6 +155,13 @@ def test_a_spec_the_lint_rules_cannot_read_is_unreadable_and_does_not_stop_the_n
     assert found == {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
 
 
+def test_a_spec_counts_only_http_methods_and_repeats_no_text_of_its_own():
+    paths = {"/pay": {"post": {"summary": "P", "responses": {"400": {}}}, "x-internal": {"owner": "ops"}}, "/gone": None}
+    read = check.spec({"status": "ok", "body": json.dumps({"openapi": "3.0.0 New rules", "paths": paths}).encode()})
+    assert (read["lint"]["operations"], read["format"]) == (1, "openapi, unknown version")
+    assert check.spec({"status": "ok", "body": b'{"openapi": null}'})["present"] is False
+
+
 def test_json_nested_too_deep_to_read_stops_no_night():
     deep = b"[" * 200_000
     assert check.spec({"status": "ok", "body": deep})["present"] is False
@@ -210,6 +219,50 @@ def test_a_registry_reply_of_another_shape_stops_no_night(reply):
     found = check.registries(Registry({}).client(), {"search": "pay", "urls": {}, "npm": [{"name": "pay"}]})
     assert found["mcp"] == {"status": "ok", "servers": []}
     assert found["npm"] == [{"name": "pay", "status": "ok", "latest": None}]
+
+
+def test_only_a_whole_number_a_text_and_a_named_server_are_kept_from_the_registries():
+    class Registries(Web):
+        def send(self, method, url, body, headers):
+            reply = (b'{"public_repos": NaN}' if "github" in url else b'{"dist-tags": {"latest": Infinity}}' if "npmjs" in url
+                     else b'{"servers": [{"server": {"name": ["pay"]}}, {"name": "io.example/pay"}]}')
+            self.pages[url] = (200, "application/json", reply)
+            return super().send(method, url, body, headers)
+
+    found = check.registries(Registries({}).client(), {"search": "pay", "urls": {}, "npm": [{"name": "pay"}],
+                                                       "github": {"account": "example"}})
+    assert found["mcp"]["servers"] == ["io.example/pay"]
+    assert (found["github"]["public_repos"], found["npm"][0]["latest"]) == (None, None)
+
+
+def test_a_content_type_in_capitals_is_the_same_type():
+    web = Web({"https://example.com/llms.txt": (200, "TEXT/HTML; charset=utf-8", b"<p>[a](https://a.example)</p>")})
+    read = check.page(web.client(), {"url": "https://example.com/llms.txt"}, None)
+    assert read["content_type"] == "text/html" and check.llms_txt(read)["present"] is False
+
+
+@pytest.mark.parametrize("pattern", ["", "/", "/a", "/a*", "*", "/*b$", "/a*b", "/a*b$", "/ab$", "/a$", "*$", "/*a*b*", "/**b$", "/a**$"])
+@pytest.mark.parametrize("path", ["/", "/a", "/ab", "/aab", "/abab", "/abc", "/b"])
+def test_a_robots_pattern_matches_what_its_regex_would(pattern, path):
+    regex = re.escape(pattern.rstrip("$")).replace(r"\*", ".*") + ("$" if pattern.endswith("$") else "")
+    assert check.robots_match(pattern, path) == bool(re.match(regex, path))
+
+
+@pytest.mark.parametrize("body", [
+    "<p>a</p><script>b</script>c<STYLE>d</style>e", "<script>a<style>b</script>c</style>d", "<style>a<script>b</style>c</script>d",
+    "a<script>b<style>c</style>d", "<script>a<script>b</script>c</script>", "a < b and <> c > d <e", "<a<b>c<", "<scripts>a</script>b"])
+def test_the_visible_text_is_what_the_two_regexes_would_leave(body):
+    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", body, flags=re.S | re.I)
+    assert check.visible_text(body.encode()) == re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
+
+
+@pytest.mark.parametrize("work", [
+    lambda: check.visible_text(b"<script" * 100_000), lambda: check.visible_text(b"<" * 700_000),
+    lambda: check.robots_allow([(False, "/" + "*a" * 300 + "*b")], "/" + "a" * 3000)], ids=["scripts", "tags", "robots"])
+def test_a_text_made_to_be_slow_is_read_at_once(work):
+    started = time.monotonic()
+    work()
+    assert time.monotonic() - started < 5
 
 
 def test_every_requirement_test_is_either_informed_or_marked_undecided():

@@ -97,15 +97,25 @@ def cost(usage: dict[str, Any]) -> float:
 
 def verified(excerpts: list[str], text: str) -> bool:
     flat = re.sub(r"\s+", " ", text).lower()
-    return bool(excerpts) and all(re.sub(r"\s+", " ", e).strip().lower() in flat for e in excerpts)
+    return bool(excerpts) and all(e.strip() and re.sub(r"\s+", " ", e).strip().lower() in flat for e in excerpts)
+
+
+def matches(answer: Any, schema: dict[str, Any]) -> bool:
+    kinds = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
+    kind = schema["type"]
+    if not isinstance(answer, tuple(kinds[k] for k in ([kind] if isinstance(kind, str) else kind))):
+        return False
+    if isinstance(answer, dict):
+        parts = schema["properties"]
+        return answer.keys() == parts.keys() and all(matches(answer[name], part) for name, part in parts.items())
+    if isinstance(answer, list):
+        return all(matches(item, schema["items"]) for item in answer)
+    return answer in schema.get("enum", [answer])
 
 
 def well_formed(answer: Any) -> bool:
-    return (isinstance(answer, dict) and answer.keys() == SCHEMA["properties"].keys()
-            and isinstance(answer["fits_one_sentence"], bool)
-            and all(isinstance(answer[key], str | None) for key in ("sentence", "why_not"))
-            and bool(answer["sentence" if answer["fits_one_sentence"] else "why_not"])
-            and isinstance(answer["excerpts"], list) and all(isinstance(excerpt, str) for excerpt in answer["excerpts"]))
+    return matches(answer, SCHEMA) and bool(
+        (answer["sentence" if answer["fits_one_sentence"] else "why_not"] or "").strip())
 
 
 def judgment(api, text: str, cache: Path) -> dict[str, Any]:
@@ -118,7 +128,7 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
     except anthropic.APIError as error:
         return {"status": "not judged", "note": f"the API call failed: {type(error).__name__}", "cached": False}
     if message["stop_reason"] != "end_turn":
-        return {"status": "unreadable", "note": f"the model stopped with {message['stop_reason']}",
+        return {"status": "not judged", "note": f"the model stopped with {message['stop_reason']}",
                 "usage": message["usage"], "cost_usd": cost(message["usage"]), "cached": False}
     try:
         answer = json.loads("".join(block["text"] for block in message["content"] if block["type"] == "text"))

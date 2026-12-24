@@ -116,6 +116,11 @@ def test_a_model_answer_lifts_its_score_to_the_entry(tmp_path):
     assert (found["status"], found["fits_one_sentence"]) == ("ok", True)
 
 
+@pytest.mark.parametrize("excerpts", [[""], ["  "], ["1.3%", ""]])
+def test_an_empty_excerpt_is_not_found_on_the_page(excerpts):
+    assert not price.verified(excerpts, "1.3% per payment")
+
+
 def test_an_answer_without_excerpts_is_not_verified():
     assert price.verified([], "1.3% per payment") is False
 
@@ -135,11 +140,11 @@ def test_an_excerpt_the_page_does_not_hold_is_flagged(tmp_path):
     assert found["excerpts_found_on_page"] is False
 
 
-def test_a_refused_or_cut_answer_is_unreadable_and_not_cached(tmp_path):
+def test_a_refused_or_cut_answer_is_not_judged_and_not_cached(tmp_path):
     web = Web({"https://example.com/pricing": (200, "text/html", b"<p>2% per payment</p>")})
     found = price.price(web.client(), Api(stop_reason="max_tokens"), provider(), tmp_path)
-    assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None)
-    assert found["judgment"]["status"] == "unreadable" and list(tmp_path.iterdir()) == []
+    assert (found["status"], found["fits_one_sentence"]) == ("not judged", None)
+    assert found["judgment"]["status"] == "not judged" and list(tmp_path.iterdir()) == []
 
 
 @pytest.mark.parametrize("status", ["not found", "unreadable"])
@@ -190,6 +195,7 @@ def test_an_answer_that_is_not_json_is_not_judged_and_does_not_stop_the_night(tm
     {**ANSWER, "excerpts": None},
     {**ANSWER, "fits_one_sentence": "yes"},
     {**ANSWER, "sentence": None},
+    {**ANSWER, "sentence": "  "},
     {**ANSWER, "sentence": 1.3},
     {**ANSWER, "fits_one_sentence": False},
     {**ANSWER, "status": "not judged"},
