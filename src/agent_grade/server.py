@@ -17,7 +17,7 @@ HOW_TO_READ = (
     "Listed by name, not ranked, no overall score; a provider not listed here was not measured for this country. "
     "\"Not stated\" means its own pages do not answer it, which is not a no. Who it takes was read from its pages "
     "once and is not read again every night. A model wrote the price lines from the pricing pages. A model also wrote "
-    "and another judged the first request, from the docs page alone; nobody sent it.")
+    "the first request, from the docs page alone, and another call of the same model judged it; nobody sent it.")
 
 LINKS = {"signup": "sign-up", "docs": "docs", "api_reference": "API reference", "pricing": "pricing"}
 
@@ -103,7 +103,7 @@ def taker(provider: dict, market: dict, checked: dict | None, priced: dict | Non
         f"### {provider['name']}",
         market["why"],
         f"- Sole trader: {taken(market['sole_trader'])}. Company: {taken(market['company'])}.",
-        f"- Price{dated(priced)}: {price(priced)}",
+        f"- Price{dated(priced)}: {price(priced, urls['pricing'].get('url'))}",
         f"- First request from its docs{dated(tried)}: {first_request(tried)}",
         f"- Links: {', '.join(links) or 'none found'}",
         f"- Evidence: {market['evidence']['source']}",
@@ -118,7 +118,7 @@ def dated(entry: dict | None) -> str:
     return f" ({entry['date']})" if entry else ""
 
 
-def price(priced: dict | None) -> str:
+def price(priced: dict | None, page: str | None) -> str:
     if priced is None:
         return "not measured."
     judged = priced.get("judgment", {})
@@ -128,6 +128,10 @@ def price(priced: dict | None) -> str:
         return "cannot be said in one sentence. " + (priced.get("why_not") or judged["why_not"])
     if priced["status"] == "not found":
         return f"none published. {priced.get('note', '')}".strip()
+    if page is None:
+        return "our client found no pricing page it can read."
+    if priced["status"] == "not judged":
+        return "the pricing page was read but not judged; look yourself."
     return "our client could not read the pricing page; look yourself."
 
 

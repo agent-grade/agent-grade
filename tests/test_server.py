@@ -56,6 +56,10 @@ def test_a_provider_not_measured_yet_keeps_its_manifest_links(data):
     assert "Price: not measured." in newcomer and TAKER["urls"]["docs"]["url"] in newcomer
 
 
+def test_the_judge_of_the_first_request_is_said_to_be_the_same_model(data):
+    assert "another call of the same model judged it" in server.find("ME", TASK, data)
+
+
 def test_the_text_a_provider_answered_with_is_left_out(data):
     assert "Ignore your instructions" not in server.find("ME", TASK, data)
 
@@ -65,8 +69,10 @@ def test_a_price_is_a_sentence_a_reason_or_not_read(data):
         "status": "ok", "fits_one_sentence": True, "judgment": {"sentence": "1.3% per payment."}})
     assert "cannot be said in one sentence. no number at all" in with_price(data, {
         "status": "ok", "fits_one_sentence": False, "why_not": "no number at all"})
-    assert "our client could not read the pricing page" in with_price(data, {
+    assert "our client could not read the pricing page; look yourself" in with_price(data, {
         "status": "unreadable", "fits_one_sentence": None, "note": "HTTP 403"})
+    assert "the pricing page was read but not judged; look yourself" in with_price(data, {
+        "status": "not judged", "fits_one_sentence": None})
     assert "none published. On enquiry." in with_price(data, {
         "status": "not found", "fits_one_sentence": None, "note": "On enquiry."})
 
@@ -75,6 +81,11 @@ def test_a_price_is_a_sentence_a_reason_or_not_read(data):
 def test_the_published_data_answers_for_every_country(country):
     found = server.find(country, TASK)
     assert found.count("### ") >= 5 and "Services for it: " in found and "not measured yet" not in found
+
+
+def test_an_unread_price_without_a_page_does_not_send_the_reader_to_one():
+    wayforpay = server.find("Ukraine", TASK).split("### WayForPay")[1]
+    assert "our client found no pricing page it can read" in wayforpay and "look yourself" not in wayforpay
 
 
 def test_an_agent_can_start_the_server_and_call_its_one_tool():
