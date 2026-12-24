@@ -54,6 +54,12 @@ def test_robots_rules_follow_wildcards_anchors_and_the_longest_match(path, allow
     assert check.robots_allow(rules, path) is allowed
 
 
+def test_only_the_first_500_kib_of_a_robots_txt_are_read():
+    long = b"User-agent: *\nDisallow: /a\n" + b"#" * check.MAX_ROBOTS_BYTES + b"\nDisallow: /b\n"
+    client = Web({"https://a.example/robots.txt": (200, "text/plain", long)}).client()
+    assert client.refusal("https://a.example/a") and client.refusal("https://a.example/b") is None
+
+
 def test_a_group_naming_our_product_wins_over_the_wildcard_group():
     rules = check.robots_rules("User-agent: *\nDisallow: /\n\nUser-agent: Agent-Grade\nDisallow: /admin\n")
     assert check.robots_allow(rules, "/docs") and not check.robots_allow(rules, "/admin")
@@ -387,6 +393,6 @@ def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_
     offline(monkeypatch)
     monkeypatch.setattr(check, "RESULTS", tmp_path)
     monkeypatch.setattr("sys.argv", ["agent-grade-check"])
-    with pytest.raises(SystemExit, match="no host answered"):
+    with pytest.raises(SystemExit, match="no host is known to have answered"):
         check.main()
     assert list(tmp_path.iterdir()) == []

@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 SECONDS = 180
+GRACE = 30
 SPAWN = multiprocessing.get_context("spawn")
 
 
@@ -26,19 +27,28 @@ def here(work: Callable, *args: Any) -> Any:
 def alone(work: Callable, client: Any, *args: Any, seconds: int = SECONDS) -> Any:
     ours, theirs = SPAWN.Pipe(duplex=False)
     child = SPAWN.Process(target=_child, args=(theirs, seconds, work, client, *args))
-    child.start()
-    theirs.close()
+    before = signal.signal(signal.SIGALRM, _give_up)
+    signal.alarm(seconds + GRACE)
     try:
+        child.start()
+        theirs.close()
         found, after = ours.recv()
-    except EOFError:
+        child.join()
+    except (EOFError, OSError):
         child.join()
         raise Lost(f"stopped after {seconds} seconds" if child.exitcode == -signal.SIGALRM else
                    f"ended with exit code {child.exitcode}") from None
-    child.join()
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, before)
+    vars(client).update((name, value) for name, value in vars(after).items() if not callable(value))
     if isinstance(found, Lost):
         raise found
-    vars(client).update((name, value) for name, value in vars(after).items() if not callable(value))
     return found
+
+
+def _give_up(*_: Any) -> None:
+    raise Lost("never started or never ended")
 
 
 def _child(out, seconds: int, work: Callable, client: Any, *args: Any) -> None:

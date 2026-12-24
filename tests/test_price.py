@@ -134,6 +134,16 @@ def test_a_page_with_amounts_is_judged_once_then_served_from_the_cache(tmp_path)
     assert api.calls[0]["system"][0]["cache_control"] == {"type": "ephemeral"}
 
 
+def test_a_cached_answer_cut_short_is_asked_for_again(tmp_path):
+    web, api = Web({"https://example.com/pricing": (200, "text/html", "<p>1.3% за операцію</p>".encode())}), Api()
+    price.price(web.client(), api, provider(), tmp_path)
+    kept = next(tmp_path.iterdir())
+    whole = kept.read_text()
+    kept.write_text(whole[:40])
+    assert price.price(web.client(), api, provider(), tmp_path)["judgment"]["cached"] is False
+    assert len(api.calls) == 2 and kept.read_text() == whole
+
+
 def test_an_excerpt_the_page_does_not_hold_is_flagged(tmp_path):
     web = Web({"https://example.com/pricing": (200, "text/html", b"<p>2% per payment</p>")})
     found = price.price(web.client(), Api(), provider(), tmp_path)["judgment"]
@@ -219,7 +229,7 @@ def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_
     monkeypatch.setattr(price, "api_client", lambda key: Api())
     (tmp_path / "key").write_text("test-key")
     monkeypatch.setattr("sys.argv", ["agent-grade-price", "--key-file", str(tmp_path / "key")])
-    with pytest.raises(SystemExit, match="no host answered"):
+    with pytest.raises(SystemExit, match="no host is known to have answered"):
         price.main()
     assert list(tmp_path.iterdir()) == [tmp_path / "key"]
 

@@ -9,7 +9,7 @@ import pytest
 
 from agent_grade import check, frame, price
 
-from in_a_child import Judge, at_once, hang, learn, leave, to_the_site
+from in_a_child import DiesOnArrival, Judge, at_once, cut_short, hang, learn, leave, to_the_site
 from test_manifest import TAKER
 
 BRIEFLY = partial(frame.alone, seconds=4)
@@ -57,16 +57,24 @@ def provider(name):
 
 
 @pytest.mark.parametrize("work, reason", [
-    (hang, "stopped after 1 seconds"), (leave, "ended with exit code 3"),
+    (hang, "stopped after 1 seconds"), (leave, "ended with exit code 3"), (cut_short, "ended with exit code 5"),
     (partial(learn, answer=float("nan")), "failed with ValueError"), (partial(learn, answer=object), "failed with TypeError")])
 def test_work_that_hangs_dies_or_cannot_be_written_is_lost_with_its_reason(work, reason):
-    client = check.Client()
     with pytest.raises(frame.Lost, match=reason):
-        frame.alone(work, client, seconds=1)
-    assert not client.answered
+        frame.alone(work, check.Client(), seconds=1)
 
 
-def test_what_a_client_learned_about_a_host_comes_back():
+def test_a_child_that_dies_at_its_start_is_given_up(monkeypatch):
+    monkeypatch.setattr(frame, "GRACE", 1)
+    with pytest.raises(frame.Lost):
+        frame.alone(learn, check.Client(), DiesOnArrival(), seconds=1)
+
+
+def test_what_a_client_learned_about_a_host_comes_back_even_when_the_work_is_lost():
+    client = check.Client()
+    with pytest.raises(frame.Lost):
+        frame.alone(learn, client, float("nan"))
+    assert client.answered
     client = check.Client()
     assert frame.alone(learn, client, {"status": "ok"}) == {"status": "ok"}
     assert client.answered and client.robots == {"https://a.example": [[True, "/"]]} and client.send is check.urlopen

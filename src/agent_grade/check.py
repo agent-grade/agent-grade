@@ -22,6 +22,7 @@ USER_AGENT = f"Agent-Grade/{version(PRODUCT)} (+https://agent-grade.com)"
 GAP_SECONDS = 1.0
 TIMEOUT_SECONDS = 20
 MAX_BYTES = 20_000_000
+MAX_ROBOTS_BYTES = 500 * 1024
 STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
@@ -165,7 +166,7 @@ class Client:
             if reply.status is None or reply.status >= 500:
                 self.robots[origin] = f"robots.txt unreachable ({reply.note or f'HTTP {reply.status}'}), so all disallowed"
             else:
-                self.robots[origin] = robots_rules(reply.body.decode("utf-8", "replace")) if reply.status == 200 else []
+                self.robots[origin] = robots_rules(reply.body[:MAX_ROBOTS_BYTES].decode("utf-8", "replace")) if reply.status == 200 else []
         rules = self.robots[origin]
         if isinstance(rules, str):
             return rules
@@ -457,7 +458,7 @@ def main() -> None:
     client = Client()
     results = run(client, providers, day, latest_before(day))
     if not client.answered:
-        sys.exit("no host answered a single request, so nothing was written" + frame.told(results))
+        sys.exit("no host is known to have answered, so nothing was written" + frame.told(results))
     checked = len(results["providers"])
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / f"{day}.json"
