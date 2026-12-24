@@ -37,8 +37,8 @@ writes the sentence as an agent would say it to the owner, or says why it can't,
 the page its answer rests on. Each excerpt is checked against the page text, and the result records whether
 all were found. Answers are kept in `data/payments/prices/judged/`, keyed by the hash of the page text and
 of the method, so an unchanged page is not judged twice and each night records what it spent. A page that
-could not be read, or whose API call failed (`not judged`), has `fits_one_sentence: null`; "can't be said
-in one sentence" is `false`, a score, not a gap.
+could not be read, or whose API call failed or gave no usable answer (`not judged`), has
+`fits_one_sentence: null`; "can't be said in one sentence" is `false`, a score, not a gap.
 
 Each night's results file lists every test under `tests`, with the checks that inform it:
 
