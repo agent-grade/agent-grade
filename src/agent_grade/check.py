@@ -300,10 +300,15 @@ def _probed(reply: Response, url: str, call: dict) -> dict:
 
 def registries(client: Client, provider: dict) -> dict:
     found = {}
-    term = provider["search"]
-    names = _registry_names(client, term)
-    found["mcp"] = names if isinstance(names, dict) else {
-        "status": "ok", "servers": sorted(n for n in names if _published_by(provider, n))}
+    names = set()
+    for term in [provider["search"], *(".".join(reversed(d.split("."))) for d in provider.get("domains", []))]:
+        matches = _registry_names(client, term)
+        if isinstance(matches, dict):
+            found["mcp"] = matches
+            break
+        names |= matches
+    else:
+        found["mcp"] = {"status": "ok", "servers": sorted(n for n in names if published_by(provider, n))}
     github = (provider.get("github") or {}).get("account")
     if not github:
         found["github"] = {"status": "not found", "note": "the manifest names no GitHub account"}
@@ -332,13 +337,14 @@ def _registry_names(client: Client, term: str) -> set[str] | dict:
     return {"status": "unreadable", "note": f"more than {MAX_REGISTRY_PAGES} pages of matches"}
 
 
-def _published_by(provider: dict, server: str) -> bool:
+def published_by(provider: dict, server: str) -> bool:
     namespace = server.partition("/")[0].lower()
     if namespace.startswith("io.github."):
         account = (provider.get("github") or {}).get("account")
         return bool(account) and namespace == f"io.github.{account}".lower()
     owner = "." + ".".join(reversed(namespace.split(".")))
     hosts = {urlsplit(slot["url"]).hostname.removeprefix("www.") for slot in provider["urls"].values() if slot.get("url")}
+    hosts |= set(provider.get("domains", []))
     return any(owner.endswith(f".{host}") for host in hosts)
 
 

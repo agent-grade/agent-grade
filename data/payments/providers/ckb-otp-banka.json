@@ -23,6 +23,9 @@
     }
   },
   "search": "ckb",
+  "domains": [
+    "otpbanka.me"
+  ],
   "urls": {
     "docs": {
       "url": null,

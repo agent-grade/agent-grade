@@ -208,6 +208,12 @@ def test_only_a_server_in_the_providers_own_namespace_counts_from_any_page():
     assert check.registries(web.client(), provider)["mcp"]["servers"] == ["example.pay.mcp/server"]
 
 
+def test_a_manifest_domain_is_searched_and_owns_its_namespace():
+    provider = {"search": "ckb", "domains": ["otpbanka.me"], "urls": {"docs": {"url": "https://docs.otpbanka.me/"}}}
+    web = Web({**registry("ckb", ["io.github.stranger/ckb"]), **registry("me.otpbanka", ["me.otpbanka/pay"])})
+    assert check.registries(web.client(), provider)["mcp"]["servers"] == ["me.otpbanka/pay"]
+
+
 def test_a_registry_page_that_fails_makes_the_search_unreadable():
     pages = registry("pay", ["io.example/pay"], ["io.example/pay-2"])
     last = list(pages)[-1]

@@ -7,7 +7,7 @@ from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from . import manifest
+from . import check, manifest
 
 DATA = manifest.PROVIDERS.parent
 RECORDS = "https://github.com/agent-grade/agent-grade/blob/main/data/payments"
@@ -94,16 +94,17 @@ def taker(provider: dict, market: dict, checked: dict | None, priced: dict | Non
         "price": price(priced),
         "links": {slot: _present((checked or provider)["urls"][slot], "url", "status", "note")
                   for slot in manifest.URL_SLOTS},
-        "checks": checked and checks(checked),
+        "checks": checked and checks(provider, checked),
         "first_request_from_docs_alone": tried and _present(tried, "date", "status", "correct", "errors",
                                                             "excerpts_found_on_page", "page", "note"),
         "record": f"{RECORDS}/providers/{provider['id']}.json",
     }
 
 
-def checks(checked: dict) -> dict[str, Any]:
+def checks(provider: dict, checked: dict) -> dict[str, Any]:
     found = checked["checks"]
-    return {"date": checked["date"], **found,
+    own = {"servers": [name for name in found["mcp"].get("servers", []) if check.published_by(provider, name)]}
+    return {"date": checked["date"], **found, "mcp": {**found["mcp"], **(own if "servers" in found["mcp"] else {})},
             "probe": {k: v for k, v in found["probe"].items() if k != "error"}}
 
 

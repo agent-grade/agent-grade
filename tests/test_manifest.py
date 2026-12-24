@@ -57,6 +57,7 @@ def test_a_url_can_be_not_found_or_unreadable_with_its_reason():
                                "base": {"quote": "https://api.example.com"}}), "probe: a probe's base needs"),
     (lambda m: m.update(npm=[{"name": "pay"}]), "npm: a package needs a name and an https source"),
     (lambda m: m.pop("search"), "no search term for the registries"),
+    (lambda m: m.update(domains=["example.org"]), "domains: 'example.org' is not the domain of any of its URLs"),
 ])
 def test_a_damaged_manifest_names_what_is_wrong(damage, problem):
     taker = copy.deepcopy(TAKER)

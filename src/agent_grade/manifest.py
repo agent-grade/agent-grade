@@ -2,6 +2,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 PROVIDERS = Path(__file__).resolve().parents[2] / "data" / "payments" / "providers"
 RECEIPTS = PROVIDERS.parent / "receipts"
@@ -49,6 +50,9 @@ def check(manifest: dict) -> list[str]:
         urls = manifest.get("urls") or {}
         for slot in URL_SLOTS:
             problems += [f"urls.{slot}: {p}" for p in _url_problems(urls.get(slot))]
+        hosts = [f".{urlsplit(slot['url']).hostname}" for slot in urls.values() if slot.get("url")]
+        problems += [f"domains: {domain!r} is not the domain of any of its URLs" for domain in manifest.get("domains", [])
+                     if not any(host.endswith(f".{domain}") for host in hosts)]
     return problems
 
 

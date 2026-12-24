@@ -27,8 +27,9 @@ where they exist, and lints the spec by rules. It asks the status page's host fo
 (`/api/v2/summary.json`) and times the answer. It sends one deliberately bad, unauthenticated call to the API
 endpoint the manifest names, and judges the error by coarse keyword rules: does it name a field, the rule
 broken, a valid example. It lists the MCP registry's servers whose namespace is the provider's own domain or
-GitHub account, and looks up the GitHub account and the npm packages the manifest names, each with its source.
-PyPI is not checked: its project pages answer this client with a JavaScript challenge.
+GitHub account; where the manifest names no GitHub account, a server published under one is missed. It looks
+up the GitHub account and the npm packages the manifest names, each with its source. PyPI is not checked: its
+project pages answer this client with a JavaScript challenge.
 
 `agent-grade-price` reads each provider's pricing page (HTML or PDF) and decides whether the price a small
 shop pays to accept card payments can be told to the owner in one sentence. A page that states no number
