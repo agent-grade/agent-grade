@@ -229,7 +229,11 @@ def spec(result: dict) -> dict:
         return {"status": "ok", "present": False, "note": "the API reference is a page, not a spec file"}
     if not isinstance(document, dict) or not ({"openapi", "swagger"} & document.keys()):
         return {"status": "ok", "present": False, "note": "JSON, but not an OpenAPI or Swagger document"}
-    return {"status": "ok", "present": True, "lint": lint(document),
+    try:
+        linted = lint(document)
+    except (AttributeError, TypeError):
+        return {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
+    return {"status": "ok", "present": True, "lint": linted,
             "format": f"openapi {document.get('openapi') or document.get('swagger')}"}
 
 

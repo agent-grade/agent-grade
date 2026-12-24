@@ -128,8 +128,8 @@ def price(client: check.Client, api, provider: dict, cache: Path) -> dict[str, A
         return {"url": slot["url"], **check._carried(fetched), **unread}
     try:
         text = page_text(fetched["body"], fetched["content_type"])
-    except pypdf.errors.PyPdfError as error:
-        return {"url": slot["url"], "status": "unreadable", "note": f"the PDF could not be read: {error}", **unread}
+    except Exception as error:
+        return {"url": slot["url"], "status": "unreadable", "note": f"the page could not be read: {error!r}", **unread}
     if not text:
         return {"url": slot["url"], "status": "unreadable", "note": "the page has no readable text", **unread}
     found = {"url": slot["url"], "sha256": hashlib.sha256(text.encode()).hexdigest(), "chars": len(text),

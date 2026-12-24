@@ -58,6 +58,16 @@ def test_a_pdf_pricing_page_is_read_as_text():
     assert price.page_text(pdf("E-COMMERCE 4.00%"), "application/pdf") == "E-COMMERCE 4.00%"
 
 
+def test_a_pdf_that_breaks_the_reader_is_unreadable_and_does_not_stop_the_night(monkeypatch, tmp_path):
+    def broken(stream):
+        raise KeyError("/Root")
+
+    monkeypatch.setattr(price.pypdf, "PdfReader", broken)
+    web = Web({"https://example.com/pricing": (200, "application/pdf", b"%PDF-1.4")})
+    found = price.price(web.client(), Api(), provider(), tmp_path)
+    assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None) and "KeyError" in found["note"]
+
+
 def test_a_page_with_no_number_is_decided_by_rule_without_the_model(tmp_path):
     web, api = Web({"https://example.com/pricing": (200, "text/html", b"<p>Contact our sales team</p>")}), Api()
     found = price.price(web.client(), api, provider(), tmp_path)

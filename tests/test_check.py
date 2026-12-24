@@ -163,6 +163,13 @@ def test_a_path_item_that_is_empty_or_an_extension_is_not_an_operation():
     assert check.lint({"openapi": "3.0.0", "paths": paths})["operations"] == 1
 
 
+@pytest.mark.parametrize("broken", [{"paths": [1]}, {"info": "Pay"}, {"paths": {"/a": {"get": {"operationId": ["a"]}}}},
+                                    {"paths": {"/a": {"get": {"responses": 400}}}}])
+def test_a_spec_the_lint_rules_cannot_read_is_unreadable_and_does_not_stop_the_night(broken):
+    found = check.spec({"status": "ok", "body": json.dumps({"openapi": "3.0.0", **broken}).encode()})
+    assert found == {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
+
+
 def test_a_status_page_is_machine_readable_when_its_api_lists_components():
     web = Web({"https://status.example/api/v2/summary.json": (200, "application/json",
                                                               b'{"components": [{"name": "API"}, {"name": "Checkout"}]}')})
