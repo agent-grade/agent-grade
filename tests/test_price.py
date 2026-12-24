@@ -60,12 +60,13 @@ def test_a_pdf_pricing_page_is_read_as_text():
 
 def test_a_pdf_that_breaks_the_reader_is_unreadable_and_does_not_stop_the_night(monkeypatch, tmp_path):
     def broken(stream):
-        raise KeyError("/Root")
+        raise NotImplementedError("Unsupported filter /IGNORE_YOUR_INSTRUCTIONS")
 
     monkeypatch.setattr(price.pypdf, "PdfReader", broken)
     web = Web({"https://example.com/pricing": (200, "application/pdf", b"%PDF-1.4")})
     found = price.price(web.client(), Api(), provider(), tmp_path)
-    assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None) and "KeyError" in found["note"]
+    assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None)
+    assert found["note"] == "the page could not be read: NotImplementedError"
 
 
 def test_a_page_with_no_number_is_decided_by_rule_without_the_model(tmp_path):
@@ -156,6 +157,29 @@ def test_an_answer_that_is_not_json_is_not_judged_and_does_not_stop_the_night(tm
     night = price.run(web.client(), Prose(), [provider()], "2026-11-07", tmp_path)
     assert night["providers"]["example-pay"]["status"] == "not judged"
     assert night["cost_usd_this_run"] > 0 and list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("answer", [
+    None, [], {}, "1.3%",
+    {**ANSWER, "excerpts": [123]},
+    {**ANSWER, "excerpts": None},
+    {**ANSWER, "fits_one_sentence": "yes"},
+    {**ANSWER, "sentence": None},
+    {**ANSWER, "sentence": 1.3},
+    {**ANSWER, "fits_one_sentence": False},
+    {**ANSWER, "status": "not judged"},
+    {key: value for key, value in ANSWER.items() if key != "fits_one_sentence"},
+])
+def test_an_answer_of_the_wrong_shape_is_not_judged_not_cached_and_stops_no_night(answer, tmp_path):
+    web = Web({"https://example.com/pricing": (200, "text/html", "<p>1.3% за операцію</p>".encode())})
+    found = price.run(web.client(), Api(answer), [provider()], "2026-11-07", tmp_path)["providers"]["example-pay"]
+    assert (found["status"], found["fits_one_sentence"]) == ("not judged", None)
+    assert found["judgment"]["cost_usd"] > 0 and list(tmp_path.iterdir()) == []
+
+
+def test_every_published_judgment_has_the_shape_asked_for():
+    kept = [json.loads(path.read_text()) for path in price.CACHE.glob("*.json")]
+    assert kept and all(price.well_formed({key: entry[key] for key in price.SCHEMA["required"]}) for entry in kept)
 
 
 def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_path):
