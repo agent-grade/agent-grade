@@ -14,13 +14,14 @@ from importlib.metadata import version
 from pathlib import Path
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
-from . import manifest
+from . import frame, manifest
 
 RESULTS = manifest.PROVIDERS.parent / "results"
 PRODUCT = "agent-grade"
 USER_AGENT = f"Agent-Grade/{version(PRODUCT)} (+https://agent-grade.com)"
 GAP_SECONDS = 1.0
 TIMEOUT_SECONDS = 20
+MAX_BYTES = 20_000_000
 STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
@@ -78,7 +79,10 @@ def urlopen(method: str, url: str, body: bytes | None, headers: dict[str, str]) 
         except urllib.error.HTTPError as error:
             reply = error
         with reply:
-            return Response(reply.status, url, reply.headers.get("content-type", ""), reply.read(),
+            read = reply.read(MAX_BYTES + 1)
+            if len(read) > MAX_BYTES:
+                return Response(None, url, "", b"", time.monotonic() - started, f"longer than {MAX_BYTES} bytes")
+            return Response(reply.status, url, reply.headers.get("content-type", ""), read,
                             time.monotonic() - started, location=reply.headers.get("location"))
     except (OSError, ValueError, http.client.HTTPException) as error:
         reason = getattr(error, "reason", error)
@@ -362,6 +366,14 @@ def check(client: Client, provider: dict, previous: dict | None) -> dict:
     return {"urls": urls, "checks": checks}
 
 
+def lost(provider: dict, reason: str) -> dict:
+    unread = {"status": "unreadable", "note": f"our check of this provider {reason}"}
+    return {"urls": {slot: {"url": listed["url"], **unread} if listed["url"] else _carried(listed)
+                     for slot, listed in provider["urls"].items()},
+            "checks": {**dict.fromkeys(("llms_txt", "spec", "status", "probe", "mcp", "github"), unread),
+                       "npm": [{"name": package["name"], **unread} for package in provider.get("npm", [])]}}
+
+
 def tests() -> dict:
     return {test: {"undecided": f"needs {informed_by}, beyond no-account checks"} if isinstance(informed_by, str)
             else {"informed_by": informed_by} for test, informed_by in TESTS.items()}
@@ -374,10 +386,18 @@ def latest_before(day: str, root: Path = RESULTS) -> dict:
     return latest
 
 
-def run(client: Client, providers: list[dict], day: str, previous: dict) -> dict:
-    return {"date": day, "user_agent": USER_AGENT, "tests": tests(),
-            "providers": {p["id"]: check(client, p, previous.get(p["id"])) for p in providers
-                          if any(market["takes"] for market in p["markets"].values())}}
+def run(client: Client, providers: list[dict], day: str, previous: dict, apart=frame.alone) -> dict:
+    found, reasons = {}, {}
+    for provider in providers:
+        if any(market["takes"] for market in provider["markets"].values()):
+            name = provider["id"]
+            try:
+                found[name] = apart(check, client, provider, previous.get(name))
+            except frame.Lost as loss:
+                reasons[name] = str(loss)
+                found[name] = lost(provider, str(loss))
+    return {"date": day, "user_agent": USER_AGENT, "tests": tests(), "providers": found,
+            **({"lost": reasons} if reasons else {})}
 
 
 def main() -> None:
@@ -396,11 +416,15 @@ def main() -> None:
     client = Client()
     results = run(client, providers, day, latest_before(day))
     if not client.answered:
-        sys.exit("no host answered a single request, so nothing was written")
+        sys.exit("no host answered a single request, so nothing was written" + frame.told(results))
     checked = len(results["providers"])
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / f"{day}.json"
     if args.providers and out.exists():
-        results["providers"] = {**json.loads(out.read_text())["providers"], **results["providers"]}
+        before = json.loads(out.read_text())
+        still = {name: why for name, why in before.get("lost", {}).items() if name not in results["providers"]}
+        results["providers"] = {**before["providers"], **results["providers"]}
+        if still or "lost" in results:
+            results["lost"] = {**still, **results.get("lost", {})}
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
-    print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}")
+    print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}{frame.told(results)}")

@@ -138,3 +138,7 @@ Each command writes that date's file, and a second run on the same date overwrit
 `agent-grade-check --providers <ids>` instead merges the named providers into it. Both use the current
 date, so a night can be rerun only on its own date. The price judgments are cached, so a rerun over
 unchanged pages costs nothing. A run in which no host answered at all exits non-zero and writes nothing.
+
+Each provider is read in a process of its own, for at most three minutes, and a reply for at most 20 MB. A
+provider that runs over, or whose reply breaks the reader, costs the night only its own entry: that is marked
+`unreadable`, and `lost` in the same file names the provider and the reason. A file without `lost` lost none.

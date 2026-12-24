@@ -4,7 +4,7 @@ from urllib.parse import urljoin
 
 import pytest
 
-from agent_grade import check, manifest
+from agent_grade import check, frame, manifest
 
 from test_manifest import TAKER
 
@@ -223,8 +223,8 @@ def test_every_requirement_test_is_either_informed_or_marked_undecided():
 def test_the_same_replies_give_the_same_results_and_refusers_are_skipped():
     refuser = {"id": "global", "name": "Global", "kind": "gateway", "markets": {"ME": {"takes": False}}}
     web = Web({"https://example.com/docs": (200, "text/html", b"<p>docs</p>")})
-    first = check.run(web.client(), [TAKER, refuser], "2026-11-07", {})
-    again = check.run(web.client(), [copy.deepcopy(TAKER), refuser], "2026-11-07", {})
+    first = check.run(web.client(), [TAKER, refuser], "2026-11-07", {}, frame.here)
+    again = check.run(web.client(), [copy.deepcopy(TAKER), refuser], "2026-11-07", {}, frame.here)
     assert json.dumps(first, sort_keys=True) == json.dumps(again, sort_keys=True)
     assert list(first["providers"]) == ["example-pay"]
 
@@ -307,10 +307,17 @@ def test_the_exemption_neither_overrides_an_unreachable_robots_txt_nor_marks_an_
     assert "robots_exemption" not in found and len(web.sent) == sent
 
 
+def refused(method, url, body, headers):
+    return check.Response(None, url, "", b"", 0.0, "ConnectionRefusedError")
+
+
+def at_once(seconds):
+    pass
+
+
 def offline(monkeypatch):
-    real = check.Client
-    refused = lambda method, url, body, headers: check.Response(None, url, "", b"", 0.0, "ConnectionRefusedError")
-    monkeypatch.setattr(check, "Client", lambda: real(refused, lambda seconds: None))
+    real = check.Client.__init__
+    monkeypatch.setattr(check.Client, "__init__", lambda self: real(self, refused, at_once))
     monkeypatch.setattr(check.manifest, "load", lambda: [TAKER])
 
 
