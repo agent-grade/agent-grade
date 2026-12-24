@@ -61,6 +61,22 @@ def test_only_the_first_500_kib_of_a_robots_txt_are_read():
     assert client.refusal("https://a.example/a") and client.refusal("https://a.example/b") is None
 
 
+@pytest.mark.parametrize("end", [b"\n", b"\r\n", b"\r"])
+def test_a_long_robots_txt_is_cut_at_the_end_of_a_line_and_told(end):
+    head = b"User-agent: *" + end + b"Disallow: /admin" + end
+    rule = b"Disallow: /private"
+    filler = b"#" * (check.MAX_ROBOTS_BYTES - len(head) - len(end) - len(b"Disallow: /")) + end
+    client = Web({"https://a.example/robots.txt": (200, "text/plain", head + filler + rule + end)}).client()
+    assert client.refusal("https://a.example/docs") is None and client.refusal("https://a.example/admin")
+    assert client.losses() == ["https://a.example/robots.txt was read only to byte 512000"] and client.losses() == []
+
+
+def test_a_page_over_the_limit_is_told_and_its_host_has_answered():
+    client = Web({"https://a.example/x": (None, "", check.TOO_LONG)}).client()
+    client.request("GET", "https://a.example/x")
+    assert client.losses() == [f"https://a.example/x is {check.TOO_LONG}"]
+
+
 def test_a_group_naming_our_product_wins_over_the_wildcard_group():
     rules = check.robots_rules("User-agent: *\nDisallow: /\n\nUser-agent: Agent-Grade\nDisallow: /admin\n")
     assert check.robots_allow(rules, "/docs") and not check.robots_allow(rules, "/admin")
@@ -207,6 +223,19 @@ def test_a_broken_http_reply_is_named_but_its_words_are_not_repeated(monkeypatch
 
     monkeypatch.setattr(check.OPENER, "open", broken)
     assert check.urlopen("GET", "https://example.com/", None, {}).note == "BadStatusLine"
+
+
+@pytest.mark.parametrize("version", ["true", "[1]", "3", '""'])
+def test_a_version_that_is_no_text_makes_no_spec(version):
+    body = f'{{"openapi": {version}, "paths": {{}}}}'.encode()
+    assert check.spec({"status": "ok", "body": body})["present"] is False
+
+
+@pytest.mark.parametrize("text, links", [
+    ("[a](https://a.example) [b](/docs)", 2), ("[a](#x) [b](mailto:a) [c](/c d)", 0), ("[a](#x](/b)", 1), ("[a](/b](/c)", 1),
+    ("![a](/a.png) [b](/b) [![c](/c.png)](/c)", 2), ("[a](/b", 0)])
+def test_the_links_of_an_llms_txt_are_counted_in_one_pass(text, links):
+    assert check.count_links(text) == links
 
 
 def test_a_spec_counts_only_http_methods_and_repeats_no_text_of_its_own():
@@ -361,7 +390,8 @@ def test_the_visible_text_is_what_the_two_regexes_would_leave(body):
 
 @pytest.mark.parametrize("work", [
     lambda: check.visible_text(b"<script" * 100_000), lambda: check.visible_text(b"<" * 700_000),
-    lambda: check.robots_allow([(False, "/" + "*a" * 300 + "*b")], "/" + "a" * 3000)], ids=["scripts", "tags", "robots"])
+    lambda: check.robots_allow([(False, "/" + "*a" * 300 + "*b")], "/" + "a" * 3000),
+    lambda: check.count_links("](https://" * 100_000)], ids=["scripts", "tags", "robots", "links"])
 def test_a_text_made_to_be_slow_is_read_at_once(work):
     started = time.monotonic()
     work()

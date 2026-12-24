@@ -1,10 +1,12 @@
 import json
 import os
 import re
+import subprocess
 import sys
+import time
 from urllib.parse import urlsplit
 
-from agent_grade import check
+from agent_grade import check, frame, price
 
 
 def to_the_site(method, url, body, headers):
@@ -38,12 +40,33 @@ class DiesOnArrival:
         return os._exit, (4,), self.much
 
 
-def cut_short(client):
+def write_as_answer(client, said, code):
     caller = sys._getframe()
-    while "out" not in caller.f_locals:
+    while "asked" not in caller.f_locals:
         caller = caller.f_back
-    os.write(caller.f_locals["out"].fileno(), b"\x00\x00\x10\x00half an answer")
-    os._exit(5)
+    os.write(caller.f_locals["answer"].fileno(), said)
+    os._exit(code)
+
+
+def start_a_stubborn_process(client, pids, then):
+    code = "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print(1, flush=True); time.sleep(60)"
+    started = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE)
+    started.stdout.readline()
+    pids.write_text(f"{os.getpid()} {started.pid}")
+    return then(client)
+
+
+def sleep(client, seconds):
+    time.sleep(seconds)
+    return "done"
+
+
+def nothing(client):
+    return {}
+
+
+def wait_for_it(pids):
+    frame.alone(start_a_stubborn_process, check.Client(), pids, hang, seconds=60)
 
 
 class Judge:
@@ -54,5 +77,10 @@ class Judge:
         return self
 
     def to_dict(self):
-        return {"model": "judge", "stop_reason": "end_turn", "usage": {},
+        return {"model": "judge", "stop_reason": "end_turn", "usage": {"output_tokens": 100},
                 "content": [{"type": "text", "text": json.dumps(self.answer)}]}
+
+
+def judge_then_hang(client, api, provider, cache):
+    price.price(client, api, provider, cache)
+    hang(client)
