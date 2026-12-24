@@ -9,29 +9,29 @@
   "api": {
     "answer": "yes",
     "source": "https://dev.ukrposhta.ua/for-business",
-    "quote": "Дає змогу клієнту обмінюватись даними у форматі JSON з інформаційною системою Укрпошти",
-    "english": "Lets the client exchange data in JSON with Ukrposhta's information system."
+    "quote": "API для внутрішніх та міжнародних відправлень Дає змогу клієнту обмінюватись даними у форматі JSON з інформаційною системою Укрпошти",
+    "english": "API for domestic and international shipments: lets the client exchange data in JSON with Ukrposhta's information system."
   },
   "markets": {
     "UA": {
       "serves": {
         "answer": "yes",
-        "source": "https://dev.ukrposhta.ua/documentation",
-        "quote": "Відправлення по Україні",
-        "english": "Shipments within Ukraine."
+        "source": "https://dev.ukrposhta.ua/uploads/API_documentation_15122026_ua.pdf",
+        "quote": "COMPANY – юридична особа PRIVATE_ENTREPRENEUR – фізична особа підприємець. За замовчуванням встановлено тип COMPANY … Якщо resident – true, клієнт є резидентом України. При створенні клієнта поле resident за замовчуванням має значення true",
+        "english": "COMPANY – legal entity, PRIVATE_ENTREPRENEUR – sole trader. The default type is COMPANY … If resident is true, the client is a resident of Ukraine. When a client is created, the resident field is true by default."
       },
       "sole_trader": {
         "answer": "yes",
         "source": "https://dev.ukrposhta.ua/uploads/API_documentation_15122026_ua.pdf",
-        "quote": "PRIVATE_ENTREPRENEUR – фізична особа підприємець",
-        "english": "PRIVATE_ENTREPRENEUR – sole trader (one of the client types in the API)."
+        "quote": "Для відправників з типом «ФОП» або «компанія» отримання післяплати готівкою заборонено. Можливо лише на рахунок за IBAN",
+        "english": "For senders of the type \"sole trader (ФОП)\" or \"company\", receiving cash on delivery in cash is forbidden. It is possible only to an account by IBAN."
       },
       "limits": [
         {
           "text": "The API keys are issued by an Ukrposhta manager after a contract is signed.",
           "source": "https://dev.ukrposhta.ua/faq",
-          "quote": "Після підписання договору bearer і token видаються вашим менеджером",
-          "english": "After the contract is signed, the bearer and token are issued by your manager."
+          "quote": "Де можливо отримати bearer і token для використання всіх можливостей API? Після підписання договору bearer і token видаються вашим менеджером",
+          "english": "Where can one get the bearer and token to use all the features of the API? After the contract is signed, the bearer and token are issued by your manager."
         },
         {
           "text": "Tracking needs a separate key from the manager.",

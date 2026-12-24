@@ -30,7 +30,8 @@ issue for each card payment.
 - [data/services/](data/services/) — a draft list for Ukraine and Montenegro of the other services such a
   site needs (receipts, messages, booking, delivery, a domain name): one file per service, its countries under
   `markets`, what holds in every country beside them. Each answer, price and limit has its source and quote.
-  Not measured.
+  `serves` is "yes" only where the quoted line shows that it takes customers from that country; a parcel
+  delivered or a message sent there is a limit, not a "yes". Not measured.
 - [llms.txt](llms.txt) — the same list for an agent that reads this repository by URL.
 - [METHOD.md](METHOD.md) — the six requirements, which check informs which test, what is not measured
   and why, and the rules the measuring client follows.

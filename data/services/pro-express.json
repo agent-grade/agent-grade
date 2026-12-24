@@ -4,8 +4,8 @@
   "needs": [
     "delivery"
   ],
-  "what": "A licensed Podgorica courier that carries parcels between cities, with a published price list.",
-  "note": "The page title also names Bar. The page does not say whether the prices include VAT.",
+  "what": "A Podgorica courier that carries parcels between cities, with a published price list.",
+  "note": "No page read says which businesses, by country of registration, it takes as customers. The page title also names Bar. The page does not say whether the prices include VAT.",
   "api": {
     "answer": "not found",
     "source": null,
@@ -15,10 +15,10 @@
   "markets": {
     "ME": {
       "serves": {
-        "answer": "yes",
-        "source": "https://pro-express.me/",
-        "quote": "pružanje kurirskih i cargo usluga na teritoriji Crne Gore",
-        "english": "Providing courier and cargo services in Montenegro."
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
       },
       "sole_trader": {
         "answer": "not found",
@@ -28,6 +28,12 @@
       },
       "limits": [
         {
+          "text": "It carries parcels in Montenegro and offers firms regular collection and delivery.",
+          "source": "https://pro-express.me/",
+          "quote": "pružanje kurirskih i cargo usluga na teritoriji Crne Gore … Dostava za firme Redovno preuzimanje i isporuka poslovne pošte, dokumenata i paketa",
+          "english": "… providing courier and cargo services in the territory of Montenegro … Delivery for firms: regular collection and delivery of business mail, documents and parcels."
+        },
+        {
           "text": "Its description names six cities, not the whole country.",
           "source": "https://pro-express.me/",
           "quote": "specijalizovana za ekspresnu dostavu paketa, dokumenata i robe između gradova: Podgorica, Cetinje, Budva, Tivat, Kotor i Herceg Novi",
@@ -35,7 +41,7 @@
         }
       ],
       "price": {
-        "sentence": "EUR 4.00 for a parcel of 200 g to 2 kg.",
+        "sentence": "EUR 4.00 for a parcel of 200 g to 2 kg, on a price list that gives no date.",
         "source": "https://pro-express.me/",
         "quote": "Zvaničan cjenovnik Masa (kg) Cijena 0–200g 3.50€ 200g–2kg 4.00€",
         "english": "Official price list, weight (kg) and price: 0–200 g EUR 3.50, 200 g–2 kg EUR 4.00."

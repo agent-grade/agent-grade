@@ -8,16 +8,16 @@
   "api": {
     "answer": "yes",
     "source": "https://novaposhta.ua/for-business/cooperation/integration/",
-    "quote": "Автоматично створюйте ЕН під час оформлення замовлення на сайті",
-    "english": "Create waybills automatically when an order is placed on the site."
+    "quote": "Інтегруйте свій сайт та систему обліку через API та програмні модулі",
+    "english": "Integrate your site and accounting system through the API and software modules."
   },
   "markets": {
     "UA": {
       "serves": {
         "answer": "yes",
-        "source": "https://novaposhta.ua/",
-        "quote": "Доставка по Україні від 90 грн",
-        "english": "Delivery within Ukraine from 90 UAH."
+        "source": "https://novaposhta.ua/for-business/cooperation/contract/",
+        "quote": "Договір не має кінцевого строку дії для ФОП та юридичних осіб, що не фінансуються за рахунок державного чи місцевого бюджету, а також не підпадають під дію Закону України «Про публічні закупівлі»",
+        "english": "The contract has no end date for sole traders (ФОП) and legal entities that are not financed from the state or a local budget and do not fall under the Law of Ukraine on Public Procurement."
       },
       "sole_trader": {
         "answer": "yes",
@@ -29,8 +29,8 @@
         {
           "text": "The API key is free, but it is created inside a Nova Poshta business account.",
           "source": "https://novaposhta.ua/for-business/cooperation/integration/",
-          "quote": "Щоб розпочати роботу, згенеруйте ключ. Це безплатно. Як згенерувати ключ: 1 Увійдіть у бізнес-кабінет",
-          "english": "To start, generate a key. It is free. How to generate a key: 1. Sign in to the business account."
+          "quote": "Щоб розпочати роботу, згенеруйте ключ. Це безплатно. Як згенерувати ключ: 1 Увійдіть у бізнес-кабінет … Перейдіть за посиланням «Отримати API Key»",
+          "english": "To start, generate a key. It is free. How to generate a key: 1. Sign in to the business account … Follow the link \"Get API Key\"."
         }
       ],
       "price": {

@@ -31,6 +31,7 @@ def test_one_service_can_meet_two_needs():
     (lambda s: s.pop("what"), "no what"),
     (lambda s: s["markets"]["UA"]["serves"].pop("quote"), "UA: serves.quote missing"),
     (lambda s: s["markets"]["UA"]["price"].pop("quote"), "UA: price.quote missing"),
+    (lambda s: s["markets"]["UA"]["price"].pop("sentence"), "UA: price: no sentence"),
     (lambda s: s["markets"]["UA"]["limits"][0].pop("quote"), "UA: limit 1.quote missing"),
     (lambda s: s.update(limits=[{"text": "Only on weekdays."}]), "everywhere: limit 1.source missing"),
     (lambda s: s.update(price={"sentence": "Free."}), "everywhere: price.source missing"),

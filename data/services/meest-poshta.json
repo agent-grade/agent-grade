@@ -16,9 +16,9 @@
     "UA": {
       "serves": {
         "answer": "yes",
-        "source": "https://meestposhta.com.ua/",
-        "quote": "Поштові та Транспортні Послуги в Україні",
-        "english": "Postal and transport services in Ukraine."
+        "source": "https://meestposhta.com.ua/storage/pdf/contract-in-the-office.pdf?_t=1736868090",
+        "quote": "ЗАПОВНІТЬ ФОРМУ ДОГОВОРУ, ВКАЗАВШИ: 1. І ДЕНТИФІКАЦІЙНИЙ КОД (ЄДРПОУ ДЛЯ ЮРИДИЧНИХ ОСІБ АБО ІПН ДЛЯ ФІЗИЧНИХ ОСІБ)",
+        "english": "Fill in the contract form, giving: 1. the identification code (ЄДРПОУ [the code in Ukraine's state register of enterprises and organisations] for legal entities, or ІПН [tax number] for natural persons)."
       },
       "sole_trader": {
         "answer": "not found",

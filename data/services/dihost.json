@@ -5,7 +5,7 @@
     "domain name"
   ],
   "what": "A hosting company with a Montenegrin site that registers .me names; DNS and a small mailbox package are included.",
-  "note": "'Serves' rests on the company's site for Montenegro; its terms are a separate PDF that was not read. The page says the company is an authorised registrar.",
+  "note": "No page read says which businesses it takes: neither the .me page nor its general terms (a PDF, in force from 1 November 2023) say it. The terms name the company as DIHOST e.U. of Innsbruck, Austria. The .me page says the company is an authorised registrar.",
   "api": {
     "answer": "not found",
     "source": null,
@@ -15,10 +15,10 @@
   "markets": {
     "ME": {
       "serves": {
-        "answer": "yes",
-        "source": "https://dihost.me/domene/me-domena",
-        "quote": "Registracija .ME domene | DIHOST Crna Gora",
-        "english": "Registration of a .ME domain | DIHOST Montenegro."
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
       },
       "sole_trader": {
         "answer": "not found",
@@ -27,6 +27,12 @@
         "english": null
       },
       "limits": [
+        {
+          "text": "Its site for Montenegro offers registration of .me names.",
+          "source": "https://dihost.me/domene/me-domena",
+          "quote": "Registracija .ME domene | DIHOST Crna Gora",
+          "english": "Registration of a .ME domain | DIHOST Montenegro."
+        },
         {
           "text": "Prices are without VAT.",
           "source": "https://dihost.me/domene/me-domena",
@@ -45,7 +51,8 @@
         "source": "https://dihost.me/domene/me-domena",
         "quote": "Registracija 17.00€ Nova registracija .ME domena. Obnova 17.00€ Obnavljanje .ME domena godišnje … Sve cijene bez PDV-a",
         "english": "Registration EUR 17.00, new registration of a .ME domain. Renewal EUR 17.00, yearly renewal of a .ME domain … All prices without VAT."
-      }
+      },
+      "note": "No page read says whether a business registered in Montenegro can open an account."
     }
   },
   "urls": {

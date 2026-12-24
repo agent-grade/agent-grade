@@ -17,14 +17,14 @@
       "serves": {
         "answer": "yes",
         "source": "https://alteg.io/uk/info/terms",
-        "quote": "повноваження на продаж та розповсюдження продукції Altegio на території України",
-        "english": "The authority to sell and distribute Altegio products in Ukraine (held by its Ukrainian company, Altegio Ukraine LLC)."
+        "quote": "надала Субліцензіату повноваження на продаж та розповсюдження продукції Altegio на території України. 2.5. Субліцензіат – будь-яка фізична або юридична особа, яка має право користуватися Програмою Altegio в своїх інтересах",
+        "english": "… granted the sublicensee the authority to sell and distribute Altegio products in Ukraine. 2.5. Sublicensee – any natural person or legal entity that has the right to use the Altegio software in its own interests."
       },
       "sole_trader": {
         "answer": "yes",
         "source": "https://alteg.io/uk/info/terms",
-        "quote": "Розділ може бути заповнений фізичною особою, фізичною особою-підприємцем або юридичною особою",
-        "english": "The [registration] section may be filled in by an individual, a sole trader (ФОП) or a legal entity."
+        "quote": "Якщо Ви фізична особа, що діє від імені корпорації/мережі або іншої юридичної особи, фізичної особи-підприємця, Ви підтверджуєте, що маєте повноваження погоджуватися на цю Угоду користувача",
+        "english": "If you are an individual acting on behalf of a corporation/chain or another legal entity, or of a sole trader (фізична особа-підприємець), you confirm that you have the authority to agree to this User Agreement."
       },
       "limits": [
         {

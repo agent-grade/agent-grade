@@ -17,8 +17,8 @@
       "serves": {
         "answer": "yes",
         "source": "https://easyweek.com.ua/business/pricing",
-        "quote": "В Україні каса інтегрована з ПРРО Checkbox: кожна оплата отримує фіскальний чек",
-        "english": "In Ukraine the till is integrated with the Checkbox ПРРО: every payment gets a fiscal receipt."
+        "quote": "ви продаєте послуги, товари та подарункові сертифікати в одному місці й приймаєте оплату готівкою, карткою та онлайн. В Україні каса інтегрована з ПРРО Checkbox: кожна оплата отримує фіскальний чек",
+        "english": "You sell services, goods and gift certificates in one place and take payment in cash, by card and online. In Ukraine the till is integrated with the Checkbox ПРРО: every payment gets a fiscal receipt."
       },
       "sole_trader": {
         "answer": "not found",
@@ -35,7 +35,7 @@
         }
       ],
       "price": {
-        "sentence": "The free Basic plan includes up to 30 bookings a month.",
+        "sentence": "The free Basic plan includes up to 30 bookings a month; the prices of the paid plans could not be read.",
         "source": "https://easyweek.com.ua/business/pricing",
         "quote": "Безкоштовний тариф Basic включає до 30 записів на місяць",
         "english": "The free Basic plan includes up to 30 bookings a month."

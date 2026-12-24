@@ -16,8 +16,8 @@
       "serves": {
         "answer": "yes",
         "source": "https://cashalot.ua/",
-        "quote": "Реєстрація чеків безпосередньо в ДПС",
-        "english": "Receipts are registered directly with the ДПС (Ukraine's State Tax Service)."
+        "quote": "Програмний РРО для будь-якого бізнесу в Україні",
+        "english": "A software cash register for any business in Ukraine."
       },
       "sole_trader": {
         "answer": "yes",
@@ -33,10 +33,10 @@
           "english": "200 UAH a month if a yearly licence of 2,400 UAH is paid."
         },
         {
-          "text": "Before using the API, the shop point, cash registers and cashiers must be registered in the account and the cash-register licences downloaded.",
+          "text": "Before starting, the shop must register its business unit, cash registers and cashiers in the account and download the cash-register licences.",
           "source": "https://cashalot.ua/instructions/api-webapi-cashalot",
-          "quote": "В кабінеті користувача потрібно зареєструвати ГО , каси та касирів … необхідно завантажити та зберегти ліцензії для ПРРО",
-          "english": "In the user account, register the business unit, cash registers and cashiers … the ПРРО licences must be downloaded and saved."
+          "quote": "Перед початком роботи … В кабінеті користувача потрібно зареєструвати ГО , каси та касирів … необхідно завантажити та зберегти ліцензії для ПРРО",
+          "english": "Before starting work … In the user account, register the business unit, cash registers and cashiers … the ПРРО licences must be downloaded and saved."
         }
       ],
       "price": {

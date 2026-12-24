@@ -8,16 +8,16 @@
   "api": {
     "answer": "yes",
     "source": "https://turbosms.ua/ua/api.html",
-    "quote": "Метод дозволяє надсилати SMS і Viber повідомлення",
-    "english": "The method lets you send SMS and Viber messages."
+    "quote": "HTTP API для SMS та Viber-розсилок",
+    "english": "HTTP API for SMS and Viber mailings."
   },
   "markets": {
     "UA": {
       "serves": {
         "answer": "yes",
-        "source": "https://turbosms.ua/ua/",
-        "quote": "Офіційний партнер Rakuten Viber та операторів мобільного зв'язку України",
-        "english": "Official partner of Rakuten Viber and of Ukraine's mobile operators."
+        "source": "https://turbosms.ua/ua/guide.html",
+        "quote": "Замовником може бути дієздатна фізична особа, яка діє у власних інтересах або виступає від імені та в інтересах юридичної або іншої фізичної особи / фізичної особи-підприємця. 1.2. Дані Правила є публічним договором та публічною офертою відповідно до ст.ст.633, 641 Цивільного кодексу України",
+        "english": "The customer may be a legally capable person acting in their own interest, or on behalf and in the interest of a legal entity or another natural person / sole trader (фізична особа-підприємець). 1.2. These Rules are a public contract and a public offer under Articles 633 and 641 of the Civil Code of Ukraine."
       },
       "sole_trader": {
         "answer": "yes",
@@ -33,10 +33,10 @@
           "english": "By default all messages are sent with the service's shared signature. To send in your company's name, add your own sender signature in the control panel and wait for the mobile operators to activate it."
         },
         {
-          "text": "An own Viber sender costs at least 10,000 UAH a month.",
+          "text": "An own Viber sender costs at least 10,000 UAH a month, which can be spent on messages in that month.",
           "source": "https://turbosms.ua/ua/price.html",
-          "quote": "Вартість місячного мінімального пакету за користування Viber-відправником становить 10 000 гривень",
-          "english": "The minimum monthly package for using a Viber sender costs 10,000 UAH."
+          "quote": "Вартість місячного мінімального пакету за користування Viber-відправником становить 10 000 гривень (200 € за курсом НБУ на момент списання коштів). Цю суму можна витратити на відправку повідомлень та чат-сесії протягом оплаченого місяця",
+          "english": "The minimum monthly package for using a Viber sender costs 10,000 UAH (200 EUR at the National Bank's rate when the money is charged). This sum can be spent on sending messages and chat sessions during the paid month."
         },
         {
           "text": "A Viber business account needs a contract with TurboSMS.",

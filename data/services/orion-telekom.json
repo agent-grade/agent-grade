@@ -5,7 +5,7 @@
     "domain name"
   ],
   "what": "A Montenegrin internet provider that also registers domain names and sells hosting.",
-  "note": "The price list gives a day and month (15 July) and no year. It does not list co.me.",
+  "note": "The price list gives a day and month (15 July) and no year. It does not list co.me. The company's page of general terms does not say which businesses it takes for domain names.",
   "api": {
     "answer": "not found",
     "source": null,
@@ -15,10 +15,10 @@
   "markets": {
     "ME": {
       "serves": {
-        "answer": "yes",
-        "source": "https://oriontelekom.me/hosting/poslovni-korisnici-registracija-domena/",
-        "quote": "Orion telekom Crna Gora | Pravna lica – registracija domena",
-        "english": "Orion telekom Montenegro | Legal entities – domain registration."
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
       },
       "sole_trader": {
         "answer": "not found",
@@ -28,18 +28,19 @@
       },
       "limits": [
         {
-          "text": "This price list is for legal entities.",
+          "text": "Orion telekom Montenegro offers this domain registration to legal entities.",
           "source": "https://oriontelekom.me/hosting/poslovni-korisnici-registracija-domena/",
-          "quote": "Registracija domena za pravna lica",
-          "english": "Domain registration for legal entities."
+          "quote": "Orion telekom Crna Gora | Pravna lica – registracija domena",
+          "english": "Orion telekom Montenegro | Legal entities – domain registration."
         }
       ],
       "price": {
-        "sentence": "EUR 40.02 a year for a .me name, without VAT (legal entities).",
+        "sentence": "EUR 40.02 a year for a .me name, without VAT, for legal entities, on a price list dated 15 July with no year.",
         "source": "https://oriontelekom.me/hosting/poslovni-korisnici-registracija-domena/",
-        "quote": ".me 1 godina 40.02 … Sve cijene su izražene u EUR bez uračunatog PDV-a (21%)",
-        "english": ".me, 1 year, 40.02 … All prices are in EUR without VAT (21%)."
-      }
+        "quote": "15 Jul Pravna lica – registracija domena … .me 1 godina 40.02 … Sve cijene su izražene u EUR bez uračunatog PDV-a (21%)",
+        "english": "15 Jul, Legal entities – domain registration … .me, 1 year, 40.02 … All prices are in EUR without VAT (21%)."
+      },
+      "note": "No page read says whether a business registered in Montenegro can open an account."
     }
   },
   "urls": {

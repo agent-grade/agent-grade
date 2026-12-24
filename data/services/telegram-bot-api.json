@@ -23,8 +23,8 @@
   "price": {
     "sentence": "Free for users and developers.",
     "source": "https://core.telegram.org/bots",
-    "quote": "is free for both users and developers",
-    "english": "[The Telegram Bot Platform] is free for both users and developers."
+    "quote": "The Telegram Bot Platform hosts more than 10 million bots and is free for both users and developers",
+    "english": "The Telegram Bot Platform hosts more than 10 million bots and is free for both users and developers."
   },
   "markets": {
     "UA": {

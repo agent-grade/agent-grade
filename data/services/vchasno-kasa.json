@@ -7,9 +7,9 @@
   "what": "A cash register (ПРРО) that a site or CRM can use to make fiscal receipts as orders come in.",
   "api": {
     "answer": "yes",
-    "source": "https://kasa.vchasno.com.ua/tariffs",
-    "quote": "Підключіть ПРРО до ПЗ, сайту чи CRM і видавайте чеки під час замовлень",
-    "english": "Connect the ПРРО to your software, site or CRM and issue receipts as orders come in."
+    "source": "https://help.vchasno.ua/kasa/check-list/",
+    "quote": "Як налаштувати інтеграцію по API … Ознайомтесь із описом API , інтегруйте вашу облікову систему із Device Manager",
+    "english": "How to set up integration through the API … Read the API description, integrate your accounting system with Device Manager."
   },
   "markets": {
     "UA": {
@@ -29,8 +29,8 @@
         {
           "text": "The API guide has you download and install the Device Manager app and connect your system to it.",
           "source": "https://help.vchasno.ua/kasa/check-list/",
-          "quote": "Завантажте та встановіть застосунок Device Manager … інтегруйте вашу облікову систему із Device Manager",
-          "english": "Download and install the Device Manager app … integrate your accounting system with Device Manager."
+          "quote": "Як налаштувати інтеграцію по API … Завантажте та встановіть застосунок Device Manager … інтегруйте вашу облікову систему із Device Manager",
+          "english": "How to set up integration through the API … Download and install the Device Manager app … integrate your accounting system with Device Manager."
         },
         {
           "text": "The 348 UAH plan covers 6,000 receipts a month.",

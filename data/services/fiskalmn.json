@@ -17,8 +17,8 @@
       "serves": {
         "answer": "yes",
         "source": "https://fiskalmn.me/",
-        "quote": "Cloud softver usklađen sa Poreskom upravom Crne Gore",
-        "english": "Cloud software aligned with the Tax Administration of Montenegro."
+        "quote": "Dizajniran za preduzetnike, knjigovođe, kafiće, salone i DOO firme u Crnoj Gori",
+        "english": "Designed for sole traders (preduzetnici), bookkeepers, cafés, salons and limited companies (DOO) in Montenegro."
       },
       "sole_trader": {
         "answer": "yes",
@@ -28,16 +28,16 @@
       },
       "limits": [
         {
-          "text": "The vendor sets the business up first, with its digital certificate and tax codes, and issues the API keys.",
+          "text": "The vendor sets the business up first, with its certificate and fiscal (EFI) codes, and generates the API keys.",
           "source": "https://docs.fiskalmn.me/",
-          "quote": "Fiskal MN admin postavlja firmu: sertifikat + EFI kodove … Admin generiše Test ( fk_test_ ) i Live ( fk_live_ ) API ključeve",
-          "english": "The Fiskal MN admin sets up the business: certificate and EFI codes … The admin generates the Test (fk_test_) and Live (fk_live_) API keys."
+          "quote": "Prije nego počnete Fiskal MN admin postavlja firmu: sertifikat + EFI kodove … Admin generiše Test ( fk_test_ ) i Live ( fk_live_ ) API ključeve",
+          "english": "Before you start, the Fiskal MN admin sets up the business: certificate and EFI codes … The admin generates the Test (fk_test_) and Live (fk_live_) API keys."
         },
         {
-          "text": "The business needs a digital certificate, issued by other companies.",
+          "text": "Every fiscal receipt is signed with a digital certificate, which other companies issue.",
           "source": "https://fiskalmn.me/",
-          "quote": "Izdaju ga Pošta Crne Gore, Crnogorski Telekom ili CoreIT",
-          "english": "It is issued by Pošta Crne Gore, Crnogorski Telekom or CoreIT."
+          "quote": "Digitalni (soft) sertifikat je elektronski potpis kojim se ovjerava svaki fiskalni račun pred Poreskom upravom. Izdaju ga Pošta Crne Gore, Crnogorski Telekom ili CoreIT",
+          "english": "A digital (soft) certificate is an electronic signature that validates every fiscal receipt before the Tax Administration. It is issued by Pošta Crne Gore, Crnogorski Telekom or CoreIT."
         },
         {
           "text": "The subscription is billed by the year.",

@@ -8,22 +8,22 @@
   "api": {
     "answer": "yes",
     "source": "https://www.ukraine.com.ua/domains/apiv2/",
-    "quote": "автоматизований інтерфейс для реєстрації та управління доменними іменами",
-    "english": "An automated interface for registering and managing domain names."
+    "quote": "Керування доменами здійснюється через простий програмний інтерфейс за протоколом HTTP. Запит до API передбачає надсилання специфічно сформованого POST-запиту на URL-адресу API",
+    "english": "Domains are managed through a simple programming interface over HTTP. A request to the API means sending a specially formed POST request to the API's URL."
   },
   "markets": {
     "UA": {
       "serves": {
         "answer": "yes",
-        "source": "https://www.ukraine.com.ua/domains/zone/com-ua/",
-        "quote": "Українська зона допомагає користувачеві швидко зрозуміти географію проєкту та ринок",
-        "english": "The Ukrainian zone helps users quickly understand a project's geography and market (from its .com.ua sales page)."
+        "source": "https://www.ukraine.com.ua/wiki/account/types/",
+        "quote": "Виберіть країну Україну . Увімкніть опцію « Компанія або ФОП ». Вкажіть ЄДРПОУ вашої компанії",
+        "english": "Choose the country Ukraine. Turn on the option \"Company or sole trader (ФОП)\". Enter your company's ЄДРПОУ [state register code]."
       },
       "sole_trader": {
         "answer": "yes",
-        "source": "https://www.ukraine.com.ua/domains/zone/com-ua/",
-        "quote": "Підходить компаніям, ФОП, приватним особам",
-        "english": "Suits companies, sole traders (ФОП) and private individuals."
+        "source": "https://www.ukraine.com.ua/wiki/account/types/",
+        "quote": "Увімкніть опцію « Компанія або ФОП ». Вкажіть ваш ІПН. Збережіть зміни. Відразу після збереження змін на основі вказаного ІПН у нашу систему з держреєстру автоматично завантажаться всі необхідні дані ФОП",
+        "english": "Turn on the option \"Company or sole trader (ФОП)\". Enter your tax number. Save the changes. Right after that, all the necessary data of the sole trader (ФОП) is loaded into our system from the state register by that number."
       },
       "limits": [
         {

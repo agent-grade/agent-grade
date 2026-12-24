@@ -55,6 +55,7 @@ def _answer_problems(name: str, answer: dict | None) -> list[str]:
 
 def _claim_problems(entry: dict) -> list[str]:
     problems = manifest._evidence_problems("price", entry["price"]) if "price" in entry else []
+    problems += ["price: no sentence"] if "price" in entry and not entry["price"].get("sentence") else []
     for number, limit in enumerate(entry.get("limits", []), 1):
         problems += manifest._evidence_problems(f"limit {number}", limit)
         problems += [] if limit.get("text") else [f"limit {number}: no text"]

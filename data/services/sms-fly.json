@@ -15,9 +15,9 @@
     "UA": {
       "serves": {
         "answer": "yes",
-        "source": "https://sms-fly.ua/",
-        "quote": "Всі статуси повідомлень отримані від мобільних операторів України",
-        "english": "All message statuses come from Ukraine's mobile operators."
+        "source": "https://sms-fly.ua/oferta/",
+        "quote": "пропонує юридичним особам, фізичним особам — підприємцям … відповідна веб-адреса зареєстрована за Замовником — резидентом України",
+        "english": "… offers [the contract] to legal entities and sole traders (фізичні особи — підприємці) … the web address is registered to a Customer who is a resident of Ukraine."
       },
       "sole_trader": {
         "answer": "yes",

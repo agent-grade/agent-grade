@@ -15,10 +15,10 @@
   "markets": {
     "ME": {
       "serves": {
-        "answer": "yes",
-        "source": "https://domain.me/files/online%20service%20and%20fee%20schedule.pdf",
-        "quote": "TLD: .ME Country: Montenegro … Registration is open, worldwide. There are no nexus requirements for second-level registrations",
-        "english": "TLD: .ME, country: Montenegro … Registration is open, worldwide. There are no nexus requirements for second-level registrations."
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
       },
       "sole_trader": {
         "answer": "not found",
@@ -28,7 +28,13 @@
       },
       "limits": [
         {
-          "text": "A name is registered through an authorised registrar.",
+          "text": "Registration of .me names is open worldwide; no link to the country is required.",
+          "source": "https://domain.me/files/online%20service%20and%20fee%20schedule.pdf",
+          "quote": "TLD: .ME Country: Montenegro … Registration is open, worldwide. There are no nexus requirements for second-level registrations",
+          "english": "TLD: .ME, country: Montenegro … Registration is open, worldwide. There are no nexus requirements for second-level registrations."
+        },
+        {
+          "text": "A name is registered through any authorised registrar, for at least one year.",
           "source": "https://domain.me/files/online%20service%20and%20fee%20schedule.pdf",
           "quote": "Open Any Authorized Registrar Minimum 1 Year Registration",
           "english": "Open, any authorized registrar, minimum 1 year registration."
@@ -42,10 +48,11 @@
         {
           "text": "Names directly under .me are open to legal entities and natural persons on equal terms.",
           "source": "https://ekip.me/media/documents/general/1614237900_Odluka%20o%20koriscenju%20Nacionalnog%20Internet%20domena%20Crne%20Gore%20%20me.pdf",
-          "quote": "mogu da koriste pravna i fizička lica pod jednakim uslovima",
-          "english": "May be used by legal entities and natural persons on equal terms."
+          "quote": "Domen ispod nacionalnog internet domena \".me\" mogu da koriste pravna i fizička lica pod jednakim uslovima",
+          "english": "A domain under the national internet domain \".me\" may be used by legal entities and natural persons on equal terms."
         }
-      ]
+      ],
+      "note": "A shop does not sign up with the registry: a name is registered through a registrar."
     }
   },
   "urls": {

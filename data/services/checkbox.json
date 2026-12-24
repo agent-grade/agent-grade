@@ -33,10 +33,10 @@
           "english": "Standard: 348 UAH (with VAT) a month per cash register, start free, up to 6,000 receipts a month."
         },
         {
-          "text": "Before using the API, the shop must enter its shop point, a cash register and a cashier, whose receipts are signed with a key.",
+          "text": "To connect through the API, the shop enters its shop point, a cash register and a cashier, whose receipts are signed with a key.",
           "source": "https://checkbox.ua/api-integration/",
-          "quote": "Внесіть дані вашої торгової точки, додайте касу та касира. Для реєстрації касира та підпису чеків оберіть один із способів: зчитати файл ключа ЕЦП або створити хмарний ключ DepositSign",
-          "english": "Enter your shop point's details, add a cash register and a cashier. To register the cashier and sign receipts, choose one way: read an e-signature key file or create a DepositSign cloud key."
+          "quote": "Інтеграція через API … Внесіть дані вашої торгової точки, додайте касу та касира. Для реєстрації касира та підпису чеків оберіть один із способів: зчитати файл ключа ЕЦП або створити хмарний ключ DepositSign",
+          "english": "Integration through the API … Enter your shop point's details, add a cash register and a cashier. To register the cashier and sign receipts, choose one way: read an e-signature key file or create a DepositSign cloud key."
         }
       ],
       "price": {

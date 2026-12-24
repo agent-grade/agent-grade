@@ -27,7 +27,7 @@
       },
       "limits": [
         {
-          "text": "It sends SMS to Montenegrin numbers.",
+          "text": "It offers SMS across Montenegro.",
           "source": "https://d7networks.com/sms/montenegro/",
           "quote": "Ensure fast and reliable customer communication with compliant SMS solutions across Montenegro",
           "english": "Ensure fast and reliable customer communication with compliant SMS solutions across Montenegro."
@@ -39,17 +39,17 @@
           "english": "The companies that are planning to send SMS in the Montenegro must register their Sender ID."
         },
         {
-          "text": "Customers cannot reply: two-way SMS is not supported.",
+          "text": "Two-way SMS is not supported.",
           "source": "https://d7networks.com/sms/montenegro/",
           "quote": "Two Way SMS supported No",
           "english": "Two Way SMS supported: No."
         }
       ],
       "price": {
-        "sentence": "USD 0.16 per SMS to Montenegro.",
+        "sentence": "USD 0.16 per SMS, local or international, on its page for Montenegro.",
         "source": "https://d7networks.com/sms/montenegro/",
-        "quote": "SMS API Pricing Local $0.16 / SMS",
-        "english": "SMS API Pricing: Local $0.16 / SMS."
+        "quote": "SMS Services in Montenegro … SMS API Pricing Local $0.16 / SMS Buy Now International $0.16 / SMS",
+        "english": "SMS Services in Montenegro … SMS API Pricing: Local $0.16 / SMS, International $0.16 / SMS."
       },
       "note": "No page read says whether a business registered in Montenegro can open an account."
     }

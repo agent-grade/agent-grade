@@ -40,10 +40,10 @@
   "markets": {
     "UA": {
       "serves": {
-        "answer": "yes",
-        "source": "https://www.forbusiness.viber.com/documents/chatbots.pdf",
-        "quote": "Country Cost per chatbot- initiated message Monthly fee … Switzerland Ukraine Vietnam",
-        "english": "Viber's chatbot rate card lists Ukraine among the countries with a price per message and a monthly fee."
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
       },
       "sole_trader": {
         "answer": "not found",
@@ -51,7 +51,15 @@
         "quote": null,
         "english": null
       },
-      "limits": []
+      "limits": [
+        {
+          "text": "Its price list for bot messages names Ukraine.",
+          "source": "https://www.forbusiness.viber.com/documents/chatbots.pdf",
+          "quote": "Country Cost per chatbot- initiated message Monthly fee … Ukraine",
+          "english": "Country, cost per chatbot-initiated message, monthly fee … Ukraine."
+        }
+      ],
+      "note": "No page read says whether a business registered in Ukraine can open an account."
     },
     "ME": {
       "serves": {
@@ -71,7 +79,7 @@
           "text": "Its price list for bot messages names Montenegro.",
           "source": "https://www.forbusiness.viber.com/documents/chatbots.pdf",
           "quote": "Country Cost per chatbot- initiated message Monthly fee … Montenegro",
-          "english": "Viber's chatbot rate card lists Montenegro among the countries with a price per message and a monthly fee."
+          "english": "Country, cost per chatbot-initiated message, monthly fee … Montenegro."
         }
       ],
       "note": "No page read says whether a business registered in Montenegro can open an account."

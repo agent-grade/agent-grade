@@ -16,9 +16,9 @@
     "UA": {
       "serves": {
         "answer": "yes",
-        "source": "https://cleverbox-crm.com/",
-        "quote": "Найкраща українська CRM для салонів краси і клінік",
-        "english": "The best Ukrainian CRM for beauty salons and clinics (the vendor's own words)."
+        "source": "https://cleverbox-crm.com/dogovir-oferty.html",
+        "quote": "керуючись чинним законодавством України пропонує (публічна оферта) фізичній особі – підприємцю та/або юридичній особі",
+        "english": "… acting under the current law of Ukraine, offers (public offer) to a sole trader (фізична особа – підприємець) and/or a legal entity …"
       },
       "sole_trader": {
         "answer": "yes",
@@ -41,10 +41,10 @@
         }
       ],
       "price": {
-        "sentence": "34 EUR a month for 1 to 3 specialists per shift, 408 EUR in all for 12 months.",
+        "sentence": "34 EUR a month for 1 to 3 specialists per shift at the 12-month rate, which is marked 20% lower: 408 EUR in all for 12 months.",
         "source": "https://cleverbox-crm.com/price.html",
-        "quote": "Стартап 1–3 спеціалісти на зміні € 34 /міс Всього за 12 міс: € 408",
-        "english": "Startup: 1–3 specialists per shift, 34 EUR a month, 408 EUR in all for 12 months."
+        "quote": "12 місяців -20% Стартап 1–3 спеціалісти на зміні € 34 /міс Всього за 12 міс: € 408",
+        "english": "12 months -20%. Startup: 1–3 specialists per shift, 34 EUR a month, 408 EUR in all for 12 months."
       }
     }
   },

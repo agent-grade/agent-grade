@@ -17,8 +17,8 @@
       "serves": {
         "answer": "yes",
         "source": "https://e-invoices.online/sr-Latn-ME/blog/fiskalizacija-automata-vending-naprave-crna-gora",
-        "quote": "Ubacite vaše digitalen certifikate za Crnu Goru",
-        "english": "Upload your digital certificates for Montenegro."
+        "quote": "Ubacite vaše digitalen certifikate za Crnu Goru ili bilokoju zemlju. 4. Prebacite sistem u produkcijsko okruženje! Tako, umjesto da se vi povezujete sa poreskom upravom, možete se jednostavno vezati na naš API",
+        "english": "Upload your digital certificates for Montenegro or any other country. 4. Switch the system to the production environment! So, instead of connecting to the tax administration yourself, you can simply connect to our API."
       },
       "sole_trader": {
         "answer": "yes",
@@ -28,20 +28,20 @@
       },
       "limits": [
         {
-          "text": "The cheapest plan stops at 10 invoices a month; the next one, at EUR 11.99, stops at 150.",
+          "text": "The EUR 5.99 plan covers up to 10 invoices and the EUR 11.99 plan up to 150.",
           "source": "https://e-invoices.online/sr-Latn-ME/pricing",
           "quote": "5.99€ mesečno / do 10 računa … 11.99€ mesečno / do 150 računa",
           "english": "EUR 5.99 a month / up to 10 invoices … EUR 11.99 a month / up to 150 invoices."
         },
         {
-          "text": "Using the API needs the shop's own digital certificate.",
+          "text": "To use the API, the shop adds its own certificate.",
           "source": "https://e-invoices.online/sr-Latn-ME/blog/fiskalizacija-automata-vending-naprave-crna-gora",
           "quote": "možete se jednostavno vezati na naš API, staviti vaš certifikat",
           "english": "You can simply connect to our API and add your certificate."
         }
       ],
       "price": {
-        "sentence": "From EUR 5.99 a month for up to 10 invoices.",
+        "sentence": "EUR 5.99 a month for up to 10 invoices (Light plan).",
         "source": "https://e-invoices.online/sr-Latn-ME/pricing",
         "quote": "Light Najbolje za freelancere i male biznise 5.99€ mesečno / do 10 računa",
         "english": "Light: best for freelancers and small businesses, EUR 5.99 a month / up to 10 invoices."

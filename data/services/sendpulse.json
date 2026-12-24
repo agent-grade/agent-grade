@@ -9,8 +9,8 @@
   "api": {
     "answer": "yes",
     "source": "https://sendpulse.ua/integrations/api/bulk-sms",
-    "quote": "To create a campaign for a list of phone numbers, send a POST request to",
-    "english": "To create a campaign for a list of phone numbers, send a POST request to [the address given]."
+    "quote": "Bulk SMS Service API … To create a campaign for a list of phone numbers, send a POST request to",
+    "english": "Bulk SMS Service API … To create a campaign for a list of phone numbers, send a POST request to [the address given]."
   },
   "markets": {
     "UA": {
@@ -18,7 +18,7 @@
         "answer": "yes",
         "source": "https://sendpulse.ua/knowledge-base/sms-service/register-sender-id",
         "quote": "Реєстрація необхідна лише для надсилання SMS через національний маршрут та доступна виключно для резидентів України",
-        "english": "Registration is needed only to send SMS over the national route and is open only to residents of Ukraine."
+        "english": "Registration [of a sender name] is needed only to send SMS over the national route and is open only to residents of Ukraine."
       },
       "sole_trader": {
         "answer": "yes",
@@ -74,17 +74,17 @@
       },
       "limits": [
         {
-          "text": "It sends SMS to Montenegrin numbers.",
+          "text": "Its SMS price list includes Montenegro.",
           "source": "https://sendpulse.com/pricing/sms",
-          "quote": "Montenegro ME 382 €0.11",
-          "english": "SendPulse's SMS price list names Montenegro (country code 382) as a destination, at EUR 0.11."
+          "quote": "SMS MESSAGING COSTS Country Code Price per SMS … Montenegro ME 382 €0.11",
+          "english": "SMS messaging costs: country, code, price per SMS … Montenegro ME 382 €0.11."
         }
       ],
       "price": {
         "sentence": "EUR 0.11 per SMS to Montenegro.",
         "source": "https://sendpulse.com/pricing/sms",
-        "quote": "Montenegro ME 382 €0.11",
-        "english": "Montenegro, ME, 382, EUR 0.11 (price per message)."
+        "quote": "SMS MESSAGING COSTS Country Code Price per SMS … Montenegro ME 382 €0.11",
+        "english": "SMS messaging costs: country, code, price per SMS … Montenegro ME 382 €0.11."
       },
       "note": "No page read says whether a business registered in Montenegro can open an account."
     }
