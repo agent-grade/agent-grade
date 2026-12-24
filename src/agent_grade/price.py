@@ -103,7 +103,7 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
     except anthropic.APIError as error:
         return {"status": "not judged", "note": f"the API call failed: {type(error).__name__}", "cached": False}
     if message["stop_reason"] != "end_turn":
-        return {"status": "unreadable", "note": f"the model stopped with {message['stop_reason']}",
+        return {"status": "not judged", "note": f"the model stopped with {message['stop_reason']}",
                 "usage": message["usage"], "cost_usd": cost(message["usage"]), "cached": False}
     try:
         answer = json.loads("".join(block["text"] for block in message["content"] if block["type"] == "text"))

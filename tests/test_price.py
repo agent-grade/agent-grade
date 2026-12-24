@@ -115,11 +115,11 @@ def test_an_excerpt_the_page_does_not_hold_is_flagged(tmp_path):
     assert found["excerpts_found_on_page"] is False
 
 
-def test_a_refused_or_cut_answer_is_unreadable_and_not_cached(tmp_path):
+def test_a_refused_or_cut_answer_is_not_judged_and_not_cached(tmp_path):
     web = Web({"https://example.com/pricing": (200, "text/html", b"<p>2% per payment</p>")})
     found = price.price(web.client(), Api(stop_reason="max_tokens"), provider(), tmp_path)
-    assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None)
-    assert found["judgment"]["status"] == "unreadable" and list(tmp_path.iterdir()) == []
+    assert (found["status"], found["fits_one_sentence"]) == ("not judged", None)
+    assert found["judgment"]["status"] == "not judged" and list(tmp_path.iterdir()) == []
 
 
 @pytest.mark.parametrize("status", ["not found", "unreadable"])
