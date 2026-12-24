@@ -75,12 +75,17 @@ def method_sha256() -> str:
     return hashlib.sha256(json.dumps([MODEL, EFFORT, RUBRIC, SCHEMA], sort_keys=True).encode()).hexdigest()
 
 
+def fenced(tag: str, text: str, attributes: str = "") -> str:
+    inside = re.sub(rf"<(?=\s*/\s*{tag}\b)", "(", text, flags=re.I)
+    return f"<{tag}{attributes}>\n{inside}\n</{tag}>"
+
+
 def params(text: str) -> dict[str, Any]:
     return {
         "model": MODEL,
         "max_tokens": 4000,
         "system": [{"type": "text", "text": RUBRIC, "cache_control": {"type": "ephemeral"}}],
-        "messages": [{"role": "user", "content": f"<pricing_page>\n{text}\n</pricing_page>"}],
+        "messages": [{"role": "user", "content": fenced("pricing_page", text)}],
         "output_config": {"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
     }
 

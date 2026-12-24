@@ -183,13 +183,14 @@ def first_try(client: check.Client, api, budget: Budget, provider: dict, dry_run
     found = {"page": url, **({"page_note": note} if note else {})}
     if read is None:
         return {**found, "status": "not measured", "note": unread}
-    page = f"<documentation_page url=\"{url}\">\n{read['text']}\n</documentation_page>"
+    page = price.fenced("documentation_page", read["text"], f' url="{url}"')
     found.update(chars=len(read["text"]), page_sha256=read["sha256"])
     attempt = ask(api, budget, params(R1_MODEL, R1_TASK.format(name=provider["name"]), page, 12000, R1_SCHEMA),
                   dry_run)
     request = attempt.get("json", {})
     verdict = ask(api, budget, params(R1_JUDGE, R1_RUBRIC, f"{page}\n<request>\n"
-                                      f"{json.dumps(request, ensure_ascii=False)}\n</request>", 12000, R1_VERDICT),
+                                      f"{json.dumps(request, ensure_ascii=False).replace('</', '<\\/')}\n</request>",
+                                      12000, R1_VERDICT),
                   dry_run) if attempt["status"] in ("ok", "dry run") else None
     found.update(attempt=attempt, verdict=verdict)
     if attempt["status"] != "ok" or verdict["status"] != "ok":
