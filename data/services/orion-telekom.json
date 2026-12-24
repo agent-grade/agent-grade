@@ -1,0 +1,52 @@
+{
+  "id": "orion-telekom",
+  "name": "Orion telekom",
+  "needs": [
+    "domain name"
+  ],
+  "what": "A Montenegrin internet provider that also registers domain names and sells hosting.",
+  "note": "The price list gives a day and month (15 July) and no year. It does not list co.me.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://oriontelekom.me/hosting/poslovni-korisnici-registracija-domena/",
+        "quote": "Orion telekom Crna Gora | Pravna lica – registracija domena",
+        "english": "Orion telekom Montenegro | Legal entities – domain registration."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "This price list is for legal entities.",
+          "source": "https://oriontelekom.me/hosting/poslovni-korisnici-registracija-domena/",
+          "quote": "Registracija domena za pravna lica",
+          "english": "Domain registration for legal entities."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 40.02 a year for a .me name, without VAT (legal entities).",
+        "source": "https://oriontelekom.me/hosting/poslovni-korisnici-registracija-domena/",
+        "quote": ".me 1 godina 40.02 … Sve cijene su izražene u EUR bez uračunatog PDV-a (21%)",
+        "english": ".me, 1 year, 40.02 … All prices are in EUR without VAT (21%)."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://oriontelekom.me/",
+    "pricing": "https://oriontelekom.me/hosting/poslovni-korisnici-registracija-domena/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

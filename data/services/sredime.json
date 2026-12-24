@@ -1,0 +1,70 @@
+{
+  "id": "sredime",
+  "name": "SrediMe / Buker",
+  "needs": [
+    "online booking"
+  ],
+  "what": "A booking calendar for salons (Buker) with a widget for the salon's own site, and an optional listing on the SrediMe marketplace.",
+  "note": "The price list also says that all plans are free during a promotional period in Montenegro and gives no end date for it. The booking widget needs no API. The Solo plan is offered to 'independent professionals'; no page read names the legal form of the business.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://www.sredime.me/partner/pricelist",
+        "quote": "Tokom promotivnog perioda u Crnoj Gori, svi SrediMe paketi su besplatni",
+        "english": "During the promotional period in Montenegro, all SrediMe plans are free."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "It is made for salons and beauty or aesthetic centres.",
+          "source": "https://www.sredime.me/partner",
+          "quote": "Za sve vrste salona i estetskih centara",
+          "english": "For all kinds of salons and aesthetic centres."
+        },
+        {
+          "text": "The free Solo plan covers one employee.",
+          "source": "https://www.sredime.me/partner/pricelist",
+          "quote": "Solo Besplatno i idealno za jednu osobu. 0 € mjesečno 0% po zakazivanju 1 zaposleni",
+          "english": "Solo: free and ideal for one person. EUR 0 a month, 0% per booking, 1 employee."
+        },
+        {
+          "text": "The plans that bring new clients take a commission: 15% of each completed marketplace booking (Standard) or 30% of a new client's first one (Neon).",
+          "source": "https://www.sredime.me/partner/pricelist",
+          "quote": "Standard je jednostavan model sa 15% na realizovana SrediMe zakazivanja. Neon naplaćuje 30% samo za prvo realizovano zakazivanje novog klijenta",
+          "english": "Standard is a simple model with 15% on completed SrediMe bookings. Neon charges 30% only for a new client's first completed booking."
+        },
+        {
+          "text": "SMS reminders to the salon's direct clients cost EUR 0.09 each.",
+          "source": "https://www.sredime.me/partner/pricelist",
+          "quote": "Za direktne klijente koštaju 0,09 EUR po poruci",
+          "english": "For direct clients they cost EUR 0.09 a message."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 0 a month for one employee (Solo), EUR 17 a month for a team (Basic).",
+        "source": "https://www.sredime.me/partner/pricelist",
+        "quote": "Mjesečna pretplata 0 € 17 € 0 € 0 €",
+        "english": "Monthly subscription: EUR 0 (Solo), EUR 17 (Basic), EUR 0 (Standard), EUR 0 (Neon)."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://www.sredime.me/partner",
+    "pricing": "https://www.sredime.me/partner/pricelist"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

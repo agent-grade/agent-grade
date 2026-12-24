@@ -1,0 +1,66 @@
+{
+  "id": "twilio",
+  "name": "Twilio",
+  "needs": [
+    "message to the customer"
+  ],
+  "what": "A messaging service the site can call to send SMS to customers.",
+  "note": "Its country page marks advance registration of a sender name as not required.",
+  "api": {
+    "answer": "yes",
+    "source": "https://www.twilio.com/docs/messaging/api",
+    "quote": "Use the Programmable Messaging API Send messages",
+    "english": "Use the Programmable Messaging API: send messages."
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "It sends SMS to Montenegrin numbers.",
+          "source": "https://www.twilio.com/en-us/sms/pricing/me",
+          "quote": "Send and receive messages in Montenegro",
+          "english": "Send and receive messages in Montenegro."
+        },
+        {
+          "text": "A changing numeric sender is not supported on one network, Telenor; the sender is replaced with a general name there.",
+          "source": "https://www.twilio.com/en-us/guidelines/me/sms",
+          "quote": "Dynamic Numeric Sender IDs are not supported by Telenor Montegro. Sender IDs will be overwritten with a Generic Alphanumeric Sender ID",
+          "english": "Dynamic Numeric Sender IDs are not supported by Telenor Montegro. Sender IDs will be overwritten with a Generic Alphanumeric Sender ID."
+        },
+        {
+          "text": "A long text is charged as several messages.",
+          "source": "https://www.twilio.com/en-us/sms/pricing/me",
+          "quote": "Text messages are charged per segment",
+          "english": "Text messages are charged per segment."
+        }
+      ],
+      "price": {
+        "sentence": "USD 0.2044 per SMS segment sent to Montenegro.",
+        "source": "https://www.twilio.com/en-us/sms/pricing/me",
+        "quote": "International Numbers $0.2044 Alphanumeric Sender IDs $0.2044",
+        "english": "International Numbers $0.2044, Alphanumeric Sender IDs $0.2044 (outbound SMS)."
+      },
+      "note": "No page read says whether a business registered in Montenegro can open an account."
+    }
+  },
+  "urls": {
+    "site": "https://www.twilio.com/",
+    "docs": "https://www.twilio.com/docs/messaging/api",
+    "pricing": "https://www.twilio.com/en-us/sms/pricing/me"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

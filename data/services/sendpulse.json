@@ -58,6 +58,35 @@
         "quote": "Розсилка SMS cповіщень Країни Код країни Ціна за 1 сповіщення … Ukraine UA 380 0.13 €",
         "english": "SMS sending: countries, country code, price per message … Ukraine UA 380 0.13 EUR."
       }
+    },
+    "ME": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "It sends SMS to Montenegrin numbers.",
+          "source": "https://sendpulse.com/pricing/sms",
+          "quote": "Montenegro ME 382 €0.11",
+          "english": "SendPulse's SMS price list names Montenegro (country code 382) as a destination, at EUR 0.11."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 0.11 per SMS to Montenegro.",
+        "source": "https://sendpulse.com/pricing/sms",
+        "quote": "Montenegro ME 382 €0.11",
+        "english": "Montenegro, ME, 382, EUR 0.11 (price per message)."
+      },
+      "note": "No page read says whether a business registered in Montenegro can open an account."
     }
   },
   "urls": {

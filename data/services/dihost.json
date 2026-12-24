@@ -1,0 +1,58 @@
+{
+  "id": "dihost",
+  "name": "DIHOST",
+  "needs": [
+    "domain name"
+  ],
+  "what": "A hosting company with a Montenegrin site that registers .me names; DNS and a small mailbox package are included.",
+  "note": "'Serves' rests on the company's site for Montenegro; its terms are a separate PDF that was not read. The page says the company is an authorised registrar.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://dihost.me/domene/me-domena",
+        "quote": "Registracija .ME domene | DIHOST Crna Gora",
+        "english": "Registration of a .ME domain | DIHOST Montenegro."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "Prices are without VAT.",
+          "source": "https://dihost.me/domene/me-domena",
+          "quote": "Sve cijene bez PDV-a",
+          "english": "All prices without VAT."
+        },
+        {
+          "text": "A name is registered for 1 to 10 years.",
+          "source": "https://dihost.me/domene/me-domena",
+          "quote": "Period registracije 1 do 10 godina",
+          "english": "Registration period 1 to 10 years."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 17.00 a year for a .me name, the same on renewal, without VAT.",
+        "source": "https://dihost.me/domene/me-domena",
+        "quote": "Registracija 17.00€ Nova registracija .ME domena. Obnova 17.00€ Obnavljanje .ME domena godišnje … Sve cijene bez PDV-a",
+        "english": "Registration EUR 17.00, new registration of a .ME domain. Renewal EUR 17.00, yearly renewal of a .ME domain … All prices without VAT."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://dihost.me/",
+    "pricing": "https://dihost.me/domene/me-domena"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

@@ -32,6 +32,7 @@ def check(service: dict) -> list[str]:
     problems += [f"no {field}" for field in ("name", "what") if not service.get(field)]
     if not service.get("needs") or not set(service["needs"]) <= NEEDS:
         problems.append(f"needs are not among {sorted(NEEDS)}")
+    problems += [f"everywhere: {p}" for p in _claim_problems(service)]
     if not service.get("markets"):
         problems.append("no markets")
     for country, market in (service.get("markets") or {}).items():

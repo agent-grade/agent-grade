@@ -1,0 +1,64 @@
+{
+  "id": "messaggio",
+  "name": "Messaggio",
+  "needs": [
+    "message to the customer"
+  ],
+  "what": "A messaging service that sends SMS, Viber and WhatsApp messages to customers from a dashboard, a plug-in or an API.",
+  "api": {
+    "answer": "yes",
+    "source": "https://messaggio.com/messaging/montenegro/",
+    "quote": "Create an SMS campaign in Messaggio Dashboard, setup plugin or integrate an API",
+    "english": "Create an SMS campaign in Messaggio Dashboard, setup plugin or integrate an API."
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "It sends SMS and Viber messages to Montenegrin numbers.",
+          "source": "https://messaggio.com/messaging/montenegro/",
+          "quote": "High-quality SMS delivery to Montenegro and multichannel business messages routing to Whatsapp, Viber and RCS",
+          "english": "High-quality SMS delivery to Montenegro and multichannel business messages routing to Whatsapp, Viber and RCS."
+        },
+        {
+          "text": "A sender name has to be registered before sending SMS.",
+          "source": "https://messaggio.com/messaging/montenegro/",
+          "quote": "Register a Sender name Choose a Sender name for SMS channel",
+          "english": "Register a Sender name. Choose a Sender name for SMS channel."
+        },
+        {
+          "text": "The published price is a guide; the company asks buyers to confirm it.",
+          "source": "https://messaggio.com/messaging/montenegro/",
+          "quote": "The price is flexible, please confirm the current price per message with the manager",
+          "english": "The price is flexible, please confirm the current price per message with the manager."
+        }
+      ],
+      "price": {
+        "sentence": "From EUR 0.17833 per SMS and from EUR 0.01240 per Viber message to Montenegro.",
+        "source": "https://messaggio.com/messaging/montenegro/",
+        "quote": "SMS from € 0.17833 Viber from € 0.01240",
+        "english": "SMS from € 0.17833, Viber from € 0.01240."
+      },
+      "note": "No page read says whether a business registered in Montenegro can open an account."
+    }
+  },
+  "urls": {
+    "site": "https://messaggio.com/",
+    "pricing": "https://messaggio.com/messaging/montenegro/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

@@ -1,0 +1,58 @@
+{
+  "id": "kurir-express",
+  "name": "Kurir.express",
+  "needs": [
+    "delivery"
+  ],
+  "what": "A platform where couriers take delivery orders, with cash on delivery, a tracking link and an API for online shops.",
+  "note": "No price list was found on the pages read; the amount shown on the home page is marked there as demonstration data. The API documentation is linked from the business page and was not opened.",
+  "api": {
+    "answer": "yes",
+    "source": "https://kurir.express/me/business",
+    "quote": "Online prodavnica šalje porudžbine za dostavu direktno iz svog sistema, bez aplikacije",
+    "english": "An online shop sends delivery orders straight from its own system, without the app."
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://kurir.express/me",
+        "quote": "Crna Gora Kuriri aktivni Podgorica, Nikšić, Herceg Novi, Bar, Budva, Kotor, Tivat, Ulcinj, Cetinje, Danilovgrad, Bijelo Polje, Berane, Pljevlja, Rožaje, Tuzi",
+        "english": "Montenegro, couriers active: Podgorica, Nikšić, Herceg Novi, Bar, Budva, Kotor, Tivat, Ulcinj, Cetinje, Danilovgrad, Bijelo Polje, Berane, Pljevlja, Rožaje, Tuzi."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "It delivers only where couriers have joined the platform.",
+          "source": "https://kurir.express/me",
+          "quote": "dostavljamo tamo gdje rade priključeni prevoznici",
+          "english": "We deliver where the carriers that have joined us work."
+        },
+        {
+          "text": "The API key is issued by the company's team, one per shop.",
+          "source": "https://kurir.express/me/business",
+          "quote": "Jedan ključ po prodavnici ili kurirskoj službi, izdajemo ga mi",
+          "english": "One key per shop or courier service, issued by us."
+        },
+        {
+          "text": "The price is shown before the order is confirmed; larger loads get offers from couriers.",
+          "source": "https://kurir.express/me",
+          "quote": "Sitne svakodnevne dostave unutar grada imaju jednu jasnu cijenu koju vidite prije potvrde. Za palete, kombi tovar, teretni prevoz, selidbe i prevoz vozila kuriri vam šalju ponude",
+          "english": "Small everyday deliveries within a city have one clear price that you see before confirming. For pallets, van loads, freight, removals and vehicle transport, couriers send you offers."
+        }
+      ]
+    }
+  },
+  "urls": {
+    "site": "https://kurir.express/me",
+    "docs": "https://api.kurir.express/v1/partner/docs"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

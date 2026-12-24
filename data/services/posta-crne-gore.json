@@ -1,0 +1,64 @@
+{
+  "id": "posta-crne-gore",
+  "name": "Pošta Crne Gore",
+  "needs": [
+    "delivery"
+  ],
+  "what": "The national post, with a price list for online orders and an express service that can collect the money from the buyer.",
+  "note": "The page with the online-order prices does not say whether VAT is included; the general Post Express price page says its own prices exclude it. No page read says what a business must sign to get the online-order prices.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://www.postacg.me/usluge/express-usluge/crna-gora/",
+        "quote": "Pouzdanu dostavu pošiljaka na teritoriji Crne Gore istog ili narednog dana",
+        "english": "Reliable delivery of parcels in Montenegro on the same or the next day."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "The price list for online orders stops at 20 kg.",
+          "source": "https://www.postacg.me/usluge/express-usluge/dostava-onlajn-porudzbi/",
+          "quote": "Do 5 kg 2.00€ Od 5,001 kg do 10 kg 3.30€ Od 10.001 kg do 20 kg 4.00€",
+          "english": "Up to 5 kg EUR 2.00, from 5.001 to 10 kg EUR 3.30, from 10.001 to 20 kg EUR 4.00."
+        },
+        {
+          "text": "Online orders arrive the day after they are sent; same-day delivery is a separate, dearer service.",
+          "source": "https://www.postacg.me/usluge/express-usluge/dostava-onlajn-porudzbi/",
+          "quote": "Rok dostave ove vrste pošiljaka na teritori Crne Gore je sjutradan u odnosu na dan slanja",
+          "english": "The delivery time for this kind of parcel in Montenegro is the day after sending."
+        },
+        {
+          "text": "When the courier collects the money, a fee for transferring it is added.",
+          "source": "https://www.postacg.me/usluge/express-usluge/pakovanje-rokovi-i-cijene/",
+          "quote": "Dostavljač od primaoca naplaćuje otkupni iznos, uz poštarinu za prenos otkupnog iznosa",
+          "english": "The courier collects the amount due from the recipient, plus postage for transferring that amount."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 2.00 for an online order of up to 5 kg.",
+        "source": "https://www.postacg.me/usluge/express-usluge/dostava-onlajn-porudzbi/",
+        "quote": "Dostava onlajn porudžbi/danas -sjutra Do 5 kg 2.00€",
+        "english": "Delivery of online orders, today for tomorrow: up to 5 kg EUR 2.00."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://www.postacg.me/",
+    "pricing": "https://www.postacg.me/usluge/express-usluge/dostava-onlajn-porudzbi/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

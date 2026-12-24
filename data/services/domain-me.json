@@ -1,0 +1,57 @@
+{
+  "id": "domain-me",
+  "name": ".ME registry (doMEn)",
+  "needs": [
+    "domain name"
+  ],
+  "what": "The registry of Montenegro's .me names; a shop registers its name through a registrar, not here.",
+  "note": "The registry's web pages answered our client with a redirect (HTTP 307) and were not read; the registry quotes come from its fee schedule, an undated PDF. Its only price is what registrars pay, so no price is recorded. The co.me and .me rules come from the Government decision of 2014, as published by the regulator EKIP; whether it was changed later was not established. Neither text names sole traders.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://domain.me/files/online%20service%20and%20fee%20schedule.pdf",
+        "quote": "TLD: .ME Country: Montenegro … Registration is open, worldwide. There are no nexus requirements for second-level registrations",
+        "english": "TLD: .ME, country: Montenegro … Registration is open, worldwide. There are no nexus requirements for second-level registrations."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "A name is registered through an authorised registrar.",
+          "source": "https://domain.me/files/online%20service%20and%20fee%20schedule.pdf",
+          "quote": "Open Any Authorized Registrar Minimum 1 Year Registration",
+          "english": "Open, any authorized registrar, minimum 1 year registration."
+        },
+        {
+          "text": "Names under co.me are for legal entities; its.me and pri.me are for natural persons.",
+          "source": "https://ekip.me/media/documents/general/1614237900_Odluka%20o%20koriscenju%20Nacionalnog%20Internet%20domena%20Crne%20Gore%20%20me.pdf",
+          "quote": "co.me - pravna lica; 7) its.me i pri.me - fizička lica",
+          "english": "co.me – legal entities; 7) its.me and pri.me – natural persons."
+        },
+        {
+          "text": "Names directly under .me are open to legal entities and natural persons on equal terms.",
+          "source": "https://ekip.me/media/documents/general/1614237900_Odluka%20o%20koriscenju%20Nacionalnog%20Internet%20domena%20Crne%20Gore%20%20me.pdf",
+          "quote": "mogu da koriste pravna i fizička lica pod jednakim uslovima",
+          "english": "May be used by legal entities and natural persons on equal terms."
+        }
+      ]
+    }
+  },
+  "urls": {
+    "site": "https://domain.me/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

@@ -1,0 +1,52 @@
+{
+  "id": "pro-express",
+  "name": "Pro Express",
+  "needs": [
+    "delivery"
+  ],
+  "what": "A licensed Podgorica courier that carries parcels between cities, with a published price list.",
+  "note": "The page title also names Bar. The page does not say whether the prices include VAT.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://pro-express.me/",
+        "quote": "pružanje kurirskih i cargo usluga na teritoriji Crne Gore",
+        "english": "Providing courier and cargo services in Montenegro."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "Its description names six cities, not the whole country.",
+          "source": "https://pro-express.me/",
+          "quote": "specijalizovana za ekspresnu dostavu paketa, dokumenata i robe između gradova: Podgorica, Cetinje, Budva, Tivat, Kotor i Herceg Novi",
+          "english": "Specialised in express delivery of parcels, documents and goods between the cities of Podgorica, Cetinje, Budva, Tivat, Kotor and Herceg Novi."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 4.00 for a parcel of 200 g to 2 kg.",
+        "source": "https://pro-express.me/",
+        "quote": "Zvaničan cjenovnik Masa (kg) Cijena 0–200g 3.50€ 200g–2kg 4.00€",
+        "english": "Official price list, weight (kg) and price: 0–200 g EUR 3.50, 200 g–2 kg EUR 4.00."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://pro-express.me/",
+    "pricing": "https://pro-express.me/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}
