@@ -1,7 +1,10 @@
 import asyncio
 import copy
+import http.client
 import json
+import shutil
 import sys
+import tarfile
 
 import pytest
 from mcp import Client, StdioServerParameters
@@ -24,6 +27,7 @@ def night(day, **providers):
 
 @pytest.fixture
 def data(tmp_path):
+    write(tmp_path / "countries.json", manifest.COUNTRIES)
     write(tmp_path / "providers" / "example-pay.json", TAKER)
     write(tmp_path / "providers" / "example-global.json", REFUSER)
     checked = {"urls": TAKER["urls"], "checks": {
@@ -99,7 +103,108 @@ def test_an_agent_can_start_the_server_and_call_its_one_tool():
     assert not answer.is_error and "a business registered in Ukraine" in answer.content[0].text
 
 
-def test_a_package_installed_without_the_data_says_so(monkeypatch, tmp_path):
-    monkeypatch.setattr(server, "DATA", tmp_path / "data")
-    with pytest.raises(SystemExit, match="clone"):
-        server.main()
+def archive(tmp_path, *left_out, **changed):
+    data = tmp_path / "published"
+    shutil.copytree(manifest.PROVIDERS, data / "providers")
+    shutil.copytree(manifest.RECEIPTS, data / "receipts")
+    shutil.copy(server.DATA / "countries.json", data)
+    (data / "results").mkdir()
+    shutil.copy(max((server.DATA / "results").glob("*.json")), data / "results")
+    for name, entry in changed.items():
+        (data / "providers" / f"{name}.json").write_text(json.dumps(entry))
+    packed = tmp_path / "main.tar.gz"
+    with tarfile.open(packed, "w:gz") as out:
+        out.add(data, "agent-grade-main/data/" + ("elsewhere" if left_out else "payments"))
+    return packed
+
+
+def older(tmp_path):
+    last = tmp_path / "copies" / "2026-11-07"
+    last.mkdir(parents=True)
+    return last
+
+
+def test_a_package_without_the_data_downloads_it_once_a_day_and_drops_the_older_copy(monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "ARCHIVE", archive(tmp_path).as_uri())
+    copies = older(tmp_path).parent
+    folder = server.data_folder(tmp_path / "no-clone", copies)
+    assert (folder / "providers" / "liqpay.json").is_file() and list(copies.iterdir()) == [folder]
+    monkeypatch.setattr(server, "ARCHIVE", "file:///gone")
+    assert server.data_folder(tmp_path / "no-clone", copies) == folder
+
+
+def cut(packed):
+    packed.write_bytes(packed.read_bytes()[:-9])
+
+
+@pytest.mark.parametrize("damage", [
+    pytest.param(lambda packed: packed.unlink(), id="gone"),
+    pytest.param(cut, id="cut in its last bytes"),
+    pytest.param(lambda packed: packed.write_bytes(packed.read_bytes()[:3000]), id="cut early"),
+    pytest.param(lambda packed: packed.write_bytes(b"<html>busy</html>"), id="a web page"),
+])
+def test_a_broken_download_falls_back_to_the_last_copy_and_fails_without_one(damage, monkeypatch, tmp_path):
+    packed = archive(tmp_path)
+    damage(packed)
+    monkeypatch.setattr(server, "ARCHIVE", packed.as_uri())
+    with pytest.raises(OSError, match="could not download"):
+        server.data_folder(tmp_path / "no-clone", tmp_path / "copies")
+    last = older(tmp_path)
+    assert server.data_folder(tmp_path / "no-clone", last.parent) == last
+    assert list(last.parent.iterdir()) == [last]
+
+
+def test_a_reply_cut_by_the_server_and_an_archive_without_the_data_fall_back_too(monkeypatch, tmp_path):
+    last = older(tmp_path)
+    monkeypatch.setattr(server, "ARCHIVE", archive(tmp_path, "payments").as_uri())
+    assert server.data_folder(tmp_path / "no-clone", last.parent) == last
+
+    def cut_reply(url, timeout):
+        raise http.client.IncompleteRead(b"")
+
+    monkeypatch.setattr(server.urllib.request, "urlopen", cut_reply)
+    assert server.data_folder(tmp_path / "no-clone", last.parent) == last
+
+
+def test_an_old_install_reads_newer_data_and_names_what_it_cannot(monkeypatch, tmp_path):
+    newer = {**copy.deepcopy(TAKER), "id": "example-new", "name": "Example New", "kind": "stablecoin"}
+    monkeypatch.setattr(server, "ARCHIVE", archive(tmp_path, **{"example-new": newer}).as_uri())
+    folder = server.data_folder(tmp_path / "no-clone", tmp_path / "copies")
+    found = server.find("ME", TASK, folder)
+    assert "too new for this version of the tool\n\nExample New. Update the tool" in found and "### CKB" in found
+    (folder / "countries.json").write_text('{"ME": "Montenegro", "KE": "Kenya"}')
+    assert "a business registered in Kenya" in server.find("Kenya", TASK, folder)
+
+
+def test_a_receipts_note_an_old_install_cannot_read_stops_no_answer(tmp_path):
+    folder = tmp_path / "copy"
+    shutil.copytree(manifest.PROVIDERS, folder / "providers")
+    shutil.copytree(manifest.RECEIPTS, folder / "receipts")
+    write(folder / "results" / "2026-11-07.json", night("2026-11-07", liqpay={"urls": {}, "checks": {}}))
+    write(folder / "countries.json", manifest.COUNTRIES)
+    write(folder / "receipts" / "KE.json", {"country": "KE", "claims": []})
+    write(folder / "providers" / "example-new.json", {"id": "example-new", "name": "Example New"})
+    assert "too new" not in server.find("ME", TASK, folder)
+    write(folder / "receipts" / "ME.json", {"country": "ME", "claims": []})
+    found = server.find("ME", TASK, folder)
+    assert "## The receipt" not in found and "the receipt notes. Update the tool" in found
+
+
+def test_a_damaged_manifest_in_a_clone_is_named_not_blamed_on_the_version(monkeypatch, data):
+    monkeypatch.setattr(server, "DATA", data)
+    write(data / "providers" / "example-pay.json", {**TAKER, "kind": "stablecoin"})
+    with pytest.raises(ValueError, match="example-pay.json: kind 'stablecoin'"):
+        server.find("ME", TASK, data)
+
+
+def test_an_agent_is_told_that_newer_countries_may_be_measured():
+    tool = asyncio.run(server.server.list_tools())[0]
+    assert "ask for any country" in tool.input_schema["properties"]["country"]["description"]
+
+
+def test_the_published_country_list_is_the_one_in_the_code():
+    assert server.countries(server.DATA) == manifest.COUNTRIES
+
+
+def test_a_clone_is_read_in_place(tmp_path):
+    assert server.data_folder(copies=tmp_path) == server.DATA and list(tmp_path.iterdir()) == []

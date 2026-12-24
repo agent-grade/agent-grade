@@ -15,7 +15,7 @@ dependencies = [
 agent-grade-check = "agent_grade.check:main"
 agent-grade-price = "agent_grade.price:main"
 agent-grade-models = "agent_grade.models:main"
-agent-grade-mcp = "agent_grade.server:main"
+agent-grade = "agent_grade.server:main"
 
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]

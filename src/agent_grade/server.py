@@ -1,5 +1,12 @@
+import gzip
+import http.client
 import json
-import sys
+import shutil
+import tarfile
+import tempfile
+import urllib.request
+import zlib
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -10,11 +17,13 @@ from pydantic import Field
 from . import manifest
 
 DATA = manifest.PROVIDERS.parent
+ARCHIVE = "https://codeload.github.com/agent-grade/agent-grade/tar.gz/refs/heads/main"
+COPIES = Path.home() / ".cache" / "agent-grade"
 RECORDS = "https://github.com/agent-grade/agent-grade/blob/main/data/payments"
 MEASURED = ", ".join(f"{name} ({code})" for code, name in manifest.COUNTRIES.items())
 METHOD = "https://github.com/agent-grade/agent-grade/blob/main/METHOD.md"
 HOW_TO_READ = (
-    "Listed by name, not ranked, no overall score; a provider not listed here was not measured for this country. "
+    "Listed by name, not ranked, no overall score; a provider not named here was not measured for this country. "
     "\"Not stated\" means its own pages do not answer it, which is not a no. Who it takes was read from its pages "
     "once and is not read again every night. A model wrote the price lines from the pricing pages. A model also wrote "
     "the first request, from the docs page alone, and another call of the same model judged it; nobody sent it.")
@@ -25,14 +34,15 @@ server = MCPServer(
     "agent-grade",
     website_url="https://agent-grade.com",
     instructions="Dated measurements of the providers a small business can use, by the country it is registered in. "
-                 f"Measured so far: accepting card payments online in {MEASURED}.",
+                 f"Measured when this version was made: accepting card payments online in {MEASURED}.",
 )
 
 
 @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
 def find_provider(
     country: Annotated[str, Field(description="Where the business is registered: an ISO 3166 alpha-2 code or the "
-                                              f"English name. Measured: {MEASURED}.")],
+                                              f"English name. Measured when this version was made: {MEASURED}; "
+                                              "others may have been added since, so ask for any country.")],
     task: Annotated[Literal["accept card payments online"],
                     Field(description="What the business needs a provider for.")] = "accept card payments online",
 ) -> str:
@@ -43,37 +53,84 @@ def find_provider(
     there; its price in one sentence, or why there is none; its docs and sign-up links; and whether a model could
     write a first request from its docs alone. It also returns the receipt the seller must issue for a card payment.
     """
-    return find(country, task)
+    return find(country, task, data_folder())
 
 
-def unmeasured(country: str) -> str:
-    return (f"No measured country matches {country!r}, which says nothing about who serves it. "
-            f"Measured: {MEASURED}.")
+def data_folder(clone: Path = DATA, copies: Path = COPIES) -> Path:
+    if clone.is_dir():
+        return clone
+    today = copies / date.today().isoformat()
+    if not today.is_dir():
+        try:
+            download(today)
+        except OSError:
+            older = sorted(copies.glob("20*"))
+            if not older:
+                raise
+            return older[-1]
+        for copy in copies.glob("20*"):
+            if copy != today:
+                shutil.rmtree(copy, ignore_errors=True)
+    return today
 
 
-def gather(code: str, data: Path) -> tuple[list[dict], dict[str, dict], dict[str, dict], dict[str, dict]]:
-    here = [p for p in manifest.load(data / "providers") if code in p["markets"]]
-    return here, *(latest(data / folder) for folder in ("results", "prices", "models"))
+def download(folder: Path) -> None:
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as scratch:
+        packed = Path(scratch) / "main.tar.gz"
+        try:
+            with urllib.request.urlopen(ARCHIVE, timeout=30) as reply, packed.open("wb") as out:
+                shutil.copyfileobj(reply, out)
+            with gzip.open(packed) as whole:
+                while whole.read(1 << 20):
+                    pass
+            with tarfile.open(packed) as archive:
+                archive.extractall(scratch, filter="data")
+            next(Path(scratch).glob("*/data/payments")).rename(folder)
+        except (OSError, EOFError, zlib.error, http.client.HTTPException, tarfile.TarError, StopIteration) as error:
+            raise OSError(f"could not download the data from {ARCHIVE}: {error!r}") from error
 
 
-def country_code(country: str) -> str | None:
+def country_code(country: str, names: dict[str, str]) -> str | None:
     wanted = country.strip().casefold()
-    return next((c for c, name in manifest.COUNTRIES.items()
-                 if wanted in (c.casefold(), name.casefold(), f"{name} ({c})".casefold())), None)
+    return next((code for code, name in names.items()
+                 if wanted in (code.casefold(), name.casefold(), f"{name} ({code})".casefold())), None)
+
+
+def countries(data: Path) -> dict[str, str]:
+    return json.loads((data / "countries.json").read_text())
+
+
+def readable(data: Path) -> tuple[list[dict], list[dict]]:
+    if data == DATA:
+        return manifest.load(data / "providers"), []
+    read, newer = [], []
+    for path in sorted((data / "providers").glob("*.json")):
+        provider = json.loads(path.read_text())
+        (newer if manifest.check(provider) else read).append(provider)
+    return read, newer
 
 
 def find(country: str, task: str, data: Path = DATA) -> str:
-    code = country_code(country)
+    names = countries(data)
+    code = country_code(country, names)
     if code is None:
-        return unmeasured(country)
-    here, checked, priced, tried = gather(code, data)
-    name = manifest.COUNTRIES[code]
+        return (f"No measured country matches {country!r}, which says nothing about who serves it. "
+                f"Measured: {', '.join(f'{name} ({c})' for c, name in names.items())}.")
+    checked, priced, tried = (latest(data / folder) for folder in ("results", "prices", "models"))
+    read, newer = readable(data)
+    here = [p for p in read if code in p["markets"]]
     takers = [taker(p, p["markets"][code], checked.get(p["id"]), priced.get(p["id"]), tried.get(p["id"]))
               for p in here if p["markets"][code]["takes"]]
     refusers = [f"- {p['name']}: {p['markets'][code]['why']}" for p in here if not p["markets"][code]["takes"]]
-    note = manifest.load_receipts(data / "receipts").get(code)
+    unread = [p["name"] for p in newer if code in p.get("markets", {})]
+    path = data / "receipts" / f"{code}.json"
+    note = json.loads(path.read_text()) if path.is_file() else None
+    if note and manifest.receipts_problems(note):
+        note = None
+        unread.append("the receipt notes")
     return "\n\n".join([
-        f"# {task.capitalize()}: a business registered in {name}",
+        f"# {task.capitalize()}: a business registered in {names[code]}",
         "Do this: drop the providers whose limit rules this owner out; tell the owner what is not stated and has to be "
         "asked; plan the receipt below before taking the first payment.",
         "## Providers that may take the business",
@@ -82,6 +139,8 @@ def find(country: str, task: str, data: Path = DATA) -> str:
         *([f"## The receipt the seller must issue (read {note['checked']})", note["summary"],
            "Services for it: " + "; ".join(f"{s['name']} {s['source']}" for s in note["services"]) + ".",
            f"Open questions and sources: {RECORDS}/receipts/{code}.json"] if note else []),
+        *(["## Measured, but too new for this version of the tool",
+           f"{', '.join(unread)}. Update the tool to read them."] if unread else []),
         "## How far to trust this", HOW_TO_READ,
         f"Source: Agent-Grade (agent-grade.com). Method: {METHOD}",
     ])
@@ -144,6 +203,4 @@ def first_request(tried: dict | None) -> str:
 
 
 def main() -> None:
-    if not DATA.is_dir():
-        sys.exit(f"no data at {DATA}: run agent-grade-mcp from a clone of the repository, which holds the data")
     server.run()
