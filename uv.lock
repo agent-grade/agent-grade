@@ -17,25 +17,27 @@ name = "agent-grade"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "anthropic" },
     { name = "mcp" },
-    { name = "pypdf" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
 ]
+measure = [
+    { name = "anthropic" },
+    { name = "pypdf" },
+]
 
 [package.metadata]
-requires-dist = [
-    { name = "anthropic", specifier = "==2.3.0" },
-    { name = "mcp", specifier = "==2.4.1" },
-    { name = "pypdf", specifier = "==7.0.0" },
-]
+requires-dist = [{ name = "mcp", specifier = "==2.4.1" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+measure = [
+    { name = "anthropic", specifier = "==2.3.0" },
+    { name = "pypdf", specifier = "==7.0.0" },
+]
 
 [[package]]
 name = "annotated-types"
