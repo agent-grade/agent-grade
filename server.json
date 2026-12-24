@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.agent-grade/find-provider",
+  "title": "Agent-Grade",
+  "description": "Who takes card payments for a small business, by country: measured, sourced, dated.",
+  "version": "0.1.0",
+  "websiteUrl": "https://agent-grade.com",
+  "repository": {"url": "https://github.com/agent-grade/agent-grade", "source": "github"},
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "agent-grade",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [{"type": "named", "name": "--from", "value": "agent-grade"}],
+      "transport": {"type": "stdio"}
+    }
+  ]
+}

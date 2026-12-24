@@ -2,6 +2,7 @@ import asyncio
 import copy
 import json
 import sys
+import tarfile
 
 import pytest
 from mcp import Client, StdioServerParameters
@@ -106,7 +107,32 @@ def test_an_agent_can_start_the_server_and_call_its_one_tool():
     assert not answer.is_error and answer.structured_content["country"] == "Ukraine"
 
 
-def test_a_package_installed_without_the_data_says_so(monkeypatch, tmp_path):
-    monkeypatch.setattr(server, "DATA", tmp_path / "data")
-    with pytest.raises(SystemExit, match="clone"):
-        server.main()
+def archive(tmp_path):
+    packed = tmp_path / "main.tar.gz"
+    with tarfile.open(packed, "w:gz") as out:
+        out.add(manifest.PROVIDERS, "agent-grade-main/data/payments/providers")
+        out.add(manifest.RECEIPTS, "agent-grade-main/data/payments/receipts")
+    return packed.as_uri()
+
+
+def test_a_package_without_the_data_downloads_it_once_a_day_and_drops_the_older_copy(monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "ARCHIVE", archive(tmp_path))
+    copies = tmp_path / "copies"
+    (copies / "2026-11-07").mkdir(parents=True)
+    folder = server.data_folder(tmp_path / "no-clone", copies)
+    assert (folder / "providers" / "liqpay.json").is_file() and [path for path in copies.iterdir()] == [folder]
+    monkeypatch.setattr(server, "ARCHIVE", "file:///gone")
+    assert server.data_folder(tmp_path / "no-clone", copies) == folder
+
+
+def test_a_failed_download_falls_back_to_the_last_copy_and_fails_without_one(monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "ARCHIVE", "file:///gone")
+    copies = tmp_path / "copies"
+    with pytest.raises(OSError):
+        server.data_folder(tmp_path / "no-clone", copies)
+    (copies / "2026-11-07").mkdir(parents=True)
+    assert server.data_folder(tmp_path / "no-clone", copies) == copies / "2026-11-07"
+
+
+def test_a_clone_is_read_in_place(tmp_path):
+    assert server.data_folder(copies=tmp_path) == server.DATA and list(tmp_path.iterdir()) == []

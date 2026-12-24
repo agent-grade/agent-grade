@@ -1,5 +1,9 @@
 import json
-import sys
+import shutil
+import tarfile
+import tempfile
+import urllib.request
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -10,6 +14,8 @@ from pydantic import Field
 from . import manifest
 
 DATA = manifest.PROVIDERS.parent
+ARCHIVE = "https://codeload.github.com/agent-grade/agent-grade/tar.gz/refs/heads/main"
+COPIES = Path.home() / ".cache" / "agent-grade"
 RECORDS = "https://github.com/agent-grade/agent-grade/blob/main/data/payments"
 MEASURED = ", ".join(f"{name} ({code})" for code, name in manifest.COUNTRIES.items())
 METHOD = "https://github.com/agent-grade/agent-grade/blob/main/METHOD.md"
@@ -47,7 +53,33 @@ def find_provider(
     latest checks of its docs and API found; and whether a model could write a first request from its docs alone.
     It also returns the receipt the seller must issue for a card payment. Checks, prices, model runs and receipts carry their dates.
     """
-    return find(country, task)
+    return find(country, task, data_folder())
+
+
+def data_folder(clone: Path = DATA, copies: Path = COPIES) -> Path:
+    if clone.is_dir():
+        return clone
+    today = copies / date.today().isoformat()
+    if not today.is_dir():
+        try:
+            download(today)
+        except (OSError, tarfile.TarError):
+            older = sorted(copies.glob("20*"))
+            if not older:
+                raise
+            return older[-1]
+        for copy in copies.glob("20*"):
+            if copy != today:
+                shutil.rmtree(copy, ignore_errors=True)
+    return today
+
+
+def download(folder: Path) -> None:
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as scratch:
+        with urllib.request.urlopen(ARCHIVE, timeout=30) as reply, tarfile.open(fileobj=reply, mode="r|gz") as archive:
+            archive.extractall(scratch, filter="data")
+        next(Path(scratch).glob("*/data/payments")).rename(folder)
 
 
 def find(country: str, task: str, data: Path = DATA) -> dict[str, Any]:
@@ -132,6 +164,4 @@ def _present(entry: dict, *keys: str) -> dict[str, Any]:
 
 
 def main() -> None:
-    if not DATA.is_dir():
-        sys.exit(f"no data at {DATA}: run agent-grade-mcp from a clone of the repository, which holds the data")
     server.run()
