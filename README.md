@@ -38,8 +38,8 @@ history of this repository is the history of each provider's page hashes, status
 
 `agent-grade` is an MCP server with one tool, `find_provider`: given the country where a business is
 registered, it returns the measured providers that take it, with their prices, links and latest checks, the
-ones that don't, and the receipt the seller must issue. It needs [uv](https://docs.astral.sh/uv/) and no key.
-Once a day it downloads this repository's data to `~/.cache/agent-grade`. In a clone, `uv run agent-grade`
+ones that don't, and the receipt the seller must issue. It needs [uv](https://docs.astral.sh/uv/), git and no
+key. Once a day it downloads this repository's data to `~/.cache/agent-grade`. In a clone, `uv run agent-grade`
 starts it on the clone's own data.
 
 ```json

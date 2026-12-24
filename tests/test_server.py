@@ -184,6 +184,33 @@ def test_an_old_install_reads_newer_data_and_names_what_it_cannot(monkeypatch, t
     assert server.find("Kenya", TASK, folder)["measured"] is True
 
 
+def test_a_receipts_note_an_old_install_cannot_read_stops_no_answer(tmp_path):
+    folder = tmp_path / "copy"
+    shutil.copytree(manifest.PROVIDERS, folder / "providers")
+    shutil.copytree(manifest.RECEIPTS, folder / "receipts")
+    write(folder / "results" / "2026-11-07.json", night("2026-11-07", liqpay={"urls": {}, "checks": {}}))
+    write(folder / "countries.json", manifest.COUNTRIES)
+    write(folder / "receipts" / "KE.json", {"country": "KE", "claims": []})
+    write(folder / "providers" / "example-new.json", {"id": "example-new", "name": "Example New"})
+    assert "needs_a_newer_version_of_this_tool" not in server.find("ME", TASK, folder)
+    write(folder / "receipts" / "ME.json", {"country": "ME", "claims": []})
+    found = server.find("ME", TASK, folder)
+    assert found["receipt_the_seller_must_issue"] is None
+    assert found["needs_a_newer_version_of_this_tool"] == ["the receipt notes"]
+
+
+def test_a_damaged_manifest_in_a_clone_is_named_not_blamed_on_the_version(monkeypatch, data):
+    monkeypatch.setattr(server, "DATA", data)
+    write(data / "providers" / "example-pay.json", {**TAKER, "kind": "stablecoin"})
+    with pytest.raises(ValueError, match="example-pay.json: kind 'stablecoin'"):
+        server.find("ME", TASK, data)
+
+
+def test_an_agent_is_told_that_newer_countries_may_be_measured():
+    tool = asyncio.run(server.server.list_tools())[0]
+    assert "ask for any country" in tool.input_schema["properties"]["country"]["description"]
+
+
 def test_the_published_country_list_is_the_one_in_the_code():
     assert server.countries(server.DATA) == manifest.COUNTRIES
 

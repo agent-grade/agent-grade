@@ -23,7 +23,8 @@ RECORDS = "https://github.com/agent-grade/agent-grade/blob/main/data/payments"
 MEASURED = ", ".join(f"{name} ({code})" for code, name in manifest.COUNTRIES.items())
 METHOD = "https://github.com/agent-grade/agent-grade/blob/main/METHOD.md"
 HOW_TO_READ = (
-    "Alphabetical, not ranked, no overall score. A provider that is not listed was not measured for this country. "
+    "Alphabetical, not ranked, no overall score. A provider that is not listed was not measured for this country, "
+    "unless it is named under `needs_a_newer_version_of_this_tool`: this version cannot read its record. "
     "`why` is what the listing rests on, with any limit on the kind of business: check it against what the owner "
     "sells. `why`, `sole_trader` and `company` were read from the pages they cite; they carry no date and are not "
     "read again every night. There 'not found' means no line answers it, not 'no', so ask the provider before relying "
@@ -37,14 +38,15 @@ server = MCPServer(
     "agent-grade",
     website_url="https://agent-grade.com",
     instructions="Dated measurements of the providers a small business can use, by the country it is registered in. "
-                 f"Measured so far: accepting card payments online in {MEASURED}.",
+                 f"Measured when this version was made: accepting card payments online in {MEASURED}.",
 )
 
 
 @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
 def find_provider(
     country: Annotated[str, Field(description="Where the business is registered: an ISO 3166 alpha-2 code or the "
-                                              f"English name. Measured: {MEASURED}.")],
+                                              f"English name. Measured when this version was made: {MEASURED}; "
+                                              "others may have been added since, so ask for any country.")],
     task: Annotated[Literal["accept card payments online"],
                     Field(description="What the business needs a provider for.")] = "accept card payments online",
 ) -> dict[str, Any]:
@@ -98,9 +100,11 @@ def countries(data: Path) -> dict[str, str]:
     return json.loads((data / "countries.json").read_text())
 
 
-def readable(providers: Path) -> tuple[list[dict], list[dict]]:
+def readable(data: Path) -> tuple[list[dict], list[dict]]:
+    if data == DATA:
+        return manifest.load(data / "providers"), []
     read, newer = [], []
-    for path in sorted(providers.glob("*.json")):
+    for path in sorted((data / "providers").glob("*.json")):
         provider = json.loads(path.read_text())
         (newer if manifest.check(provider) else read).append(provider)
     return read, newer
@@ -116,9 +120,14 @@ def find(country: str, task: str, data: Path = DATA) -> dict[str, Any]:
                 "note": "No measured country matches this, which says nothing about who serves it. "
                         f"Measured: {', '.join(f'{name} ({c})' for c, name in names.items())}."}
     checked, priced, tried = (latest(data / folder) for folder in ("results", "prices", "models"))
-    read, newer = readable(data / "providers")
+    read, newer = readable(data)
     here = [p for p in read if code in p["markets"]]
-    unread = [p["name"] for p in newer if code in p["markets"]]
+    unread = [p["name"] for p in newer if code in p.get("markets", {})]
+    note = data / "receipts" / f"{code}.json"
+    receipts = json.loads(note.read_text()) if note.is_file() else None
+    if receipts and manifest.receipts_problems(receipts):
+        receipts = None
+        unread.append("the receipt notes")
     return {
         "task": task,
         "country": names[code],
@@ -130,7 +139,7 @@ def find(country: str, task: str, data: Path = DATA) -> dict[str, Any]:
         "do_not_take_businesses_registered_there": [
             {"name": p["name"], "why": p["markets"][code]["why"], "source": p["markets"][code]["evidence"]["source"]}
             for p in here if not p["markets"][code]["takes"]],
-        "receipt_the_seller_must_issue": receipt(manifest.load_receipts(data / "receipts").get(code)),
+        "receipt_the_seller_must_issue": receipt(receipts),
         "attribution": f"Agent-Grade (agent-grade.com), checks measured {max(c['date'] for c in checked.values())}",
     }
 
