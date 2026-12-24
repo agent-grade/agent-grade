@@ -136,6 +136,41 @@ def test_a_failed_api_call_leaves_the_price_not_judged_and_uncached(tmp_path):
     assert (found["status"], found["fits_one_sentence"]) == ("not judged", None) and list(tmp_path.iterdir()) == []
 
 
+def test_an_answer_that_is_not_json_is_not_judged_and_does_not_stop_the_night(tmp_path):
+    class Prose(Api):
+        def create(self, **params):
+            reply = {**super().create(**params).to_dict(), "content": [{"type": "text", "text": "I cannot say."}]}
+            return type("Message", (), {"to_dict": lambda _: reply})()
+
+    web = Web({"https://example.com/pricing": (200, "text/html", b"<p>2% per payment</p>")})
+    night = price.run(web.client(), Prose(), [provider()], "2026-11-07", tmp_path)
+    assert night["providers"]["example-pay"]["status"] == "not judged"
+    assert night["cost_usd_this_run"] > 0 and list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("answer", [
+    None, [], {}, "1.3%",
+    {**ANSWER, "excerpts": [123]},
+    {**ANSWER, "excerpts": None},
+    {**ANSWER, "fits_one_sentence": "yes"},
+    {**ANSWER, "sentence": None},
+    {**ANSWER, "sentence": 1.3},
+    {**ANSWER, "fits_one_sentence": False},
+    {**ANSWER, "status": "not judged"},
+    {key: value for key, value in ANSWER.items() if key != "fits_one_sentence"},
+])
+def test_an_answer_of_the_wrong_shape_is_not_judged_not_cached_and_stops_no_night(answer, tmp_path):
+    web = Web({"https://example.com/pricing": (200, "text/html", "<p>1.3% за операцію</p>".encode())})
+    found = price.run(web.client(), Api(answer), [provider()], "2026-11-07", tmp_path)["providers"]["example-pay"]
+    assert (found["status"], found["fits_one_sentence"]) == ("not judged", None)
+    assert found["judgment"]["cost_usd"] > 0 and list(tmp_path.iterdir()) == []
+
+
+def test_every_published_judgment_has_the_shape_asked_for():
+    kept = [json.loads(path.read_text()) for path in price.CACHE.glob("*.json")]
+    assert kept and all(price.well_formed({key: entry[key] for key in price.SCHEMA["required"]}) for entry in kept)
+
+
 def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_path):
     offline(monkeypatch)
     monkeypatch.setattr(price, "PRICES", tmp_path / "prices")
