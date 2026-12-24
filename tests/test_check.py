@@ -107,6 +107,14 @@ def test_a_page_is_hashed_on_its_visible_text_and_compared_with_the_last_run():
     assert first["sha256"] == check.hashlib.sha256(b"Pay docs").hexdigest()
 
 
+def test_a_change_behind_an_unread_night_is_still_marked(tmp_path):
+    for day, docs in {"2026-11-07": {"status": "ok", "sha256": "old"}, "2026-11-08": {"status": "unreadable"}}.items():
+        (tmp_path / f"{day}.json").write_text(json.dumps({"providers": {"example-pay": {"urls": {"docs": docs}}}}))
+    previous = check.latest_before("2026-11-09", tmp_path)["example-pay"]["urls"]["docs"]
+    web = Web({"https://a.example/docs": (200, "text/html", b"new")})
+    assert check.page(web.client(), {"url": "https://a.example/docs", "status": "ok"}, previous)["changed"] is True
+
+
 @pytest.mark.parametrize("reply, status, note", [
     ((404, "text/html", b""), "not found", None),
     ((403, "text/html", b""), "unreadable", "HTTP 403"),

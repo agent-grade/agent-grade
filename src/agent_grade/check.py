@@ -193,7 +193,7 @@ def page(client: Client, slot: dict, previous: dict | None) -> dict:
         digest = hashlib.sha256(visible_text(reply.body).encode() if is_html else reply.body).hexdigest()
         result.update(status="ok", content_type=reply.content_type.split(";")[0], sha256=digest,
                       redirected_to=reply.url if reply.url != slot["url"] else None,
-                      changed=None if not previous or "sha256" not in previous else previous["sha256"] != digest)
+                      changed=previous["sha256"] != digest if previous else None)
         result["body"] = reply.body
     elif reply.status in (404, 410):
         result["status"] = "not found"
@@ -362,7 +362,9 @@ def tests() -> dict:
 def latest_before(day: str, root: Path = RESULTS) -> dict:
     latest = {}
     for path in sorted(path for path in root.glob("*.json") if path.stem < day):
-        latest.update(json.loads(path.read_text())["providers"])
+        for provider, entry in json.loads(path.read_text())["providers"].items():
+            read = {slot: result for slot, result in entry["urls"].items() if "sha256" in result}
+            latest.setdefault(provider, {"urls": {}})["urls"].update(read)
     return latest
 
 
