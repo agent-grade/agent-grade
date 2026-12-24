@@ -152,7 +152,7 @@ def test_a_check_over_an_unread_page_keeps_its_status_word_and_reason(read):
 
 
 def test_an_llms_txt_counts_neither_images_nor_anchors_nor_addresses():
-    body = b"[logo](#top) ![x](logo.png) [m](mailto:a@b.c) [a](/b) [![y](y.png)](https://example.com)"
+    body = b"[logo](#top) ![z](#top) ![x](logo.png) [m](mailto:a@b.c) [a](/b) [![y](y.png)](https://example.com)"
     assert check.llms_txt({"status": "ok", "content_type": "text/plain", "body": body})["links"] == 2
 
 
@@ -243,8 +243,8 @@ def registry(term, *pages):
 def test_only_a_server_in_the_providers_own_namespace_counts_from_any_page():
     provider = {"search": "pay", "github": {"account": "ExampleHQ", "source": "https://pay.example/sdk"},
                 "urls": {"docs": {"url": "https://www.pay.example/docs"}, "status": {"url": None}}}
-    web = Web(registry("pay", ["io.github.stranger/pay", "example.notpay/pay", "io.github.none/pay"],
-                       ["example.pay.mcp/server", "io.github.examplehq/pay"]))
+    web = Web({**registry("pay", ["io.github.stranger/pay", "example.notpay/pay", "io.github.none/pay"],
+                       ["example.pay.mcp/server", "io.github.examplehq/pay"]), **registry("io.github.ExampleHQ", [])})
     assert check.registries(web.client(), provider)["mcp"]["servers"] == ["example.pay.mcp/server", "io.github.examplehq/pay"]
     del provider["github"]
     assert check.registries(web.client(), provider)["mcp"]["servers"] == ["example.pay.mcp/server"]
@@ -254,6 +254,12 @@ def test_a_manifest_domain_is_searched_and_owns_its_namespace():
     provider = {"search": "ckb", "domains": ["otpbanka.me"], "urls": {"docs": {"url": "https://docs.otpbanka.me/"}}}
     web = Web({**registry("ckb", ["io.github.stranger/ckb"]), **registry("me.otpbanka", ["me.otpbanka/pay"])})
     assert check.registries(web.client(), provider)["mcp"]["servers"] == ["me.otpbanka/pay"]
+
+
+def test_the_providers_github_namespace_is_searched_when_its_name_is_not_the_search_term():
+    provider = {"search": "pay", "github": {"account": "otpbanka", "source": "https://pay.example/sdk"}, "urls": {}}
+    web = Web({**registry("pay", []), **registry("io.github.otpbanka", ["io.github.otpbanka/mcp"])})
+    assert check.registries(web.client(), provider)["mcp"]["servers"] == ["io.github.otpbanka/mcp"]
 
 
 def test_a_registry_page_that_fails_makes_the_search_unreadable():
@@ -270,6 +276,7 @@ def test_registries_report_mcp_servers_github_and_packages():
                                                      b'{"servers": [{"server": {"name": "io.example/pay"}}, '
                                                      b'{"server": {"name": "io.example/pay"}}, '
                                                      b'{"server": {"name": "com.paypal/payments"}}]}'),
+        **registry("io.github.example", []),
         "https://api.github.com/users/example": (200, "application/json", b'{"public_repos": 7}'),
         "https://registry.npmjs.org/@example%2Fpay": (200, "application/json", b'{"dist-tags": {"latest": "2.1.0"}}'),
     })
@@ -402,6 +409,14 @@ def test_naming_only_providers_that_take_no_business_says_so(monkeypatch, capsys
     with pytest.raises(SystemExit):
         check.main()
     assert "none of these providers takes a business" in capsys.readouterr().err
+
+
+def test_outside_a_clone_the_command_says_where_to_run_it(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["agent-grade-check"])
+    monkeypatch.setattr(check.manifest, "load", lambda: [])
+    with pytest.raises(SystemExit):
+        check.main()
+    assert "run it in a clone of the repository" in capsys.readouterr().err
 
 
 def test_half_a_character_in_a_reply_does_not_cost_the_night_its_file(monkeypatch, tmp_path):

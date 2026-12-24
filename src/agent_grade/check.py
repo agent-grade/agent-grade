@@ -222,7 +222,7 @@ def llms_txt(result: dict) -> dict:
     if "html" in result["content_type"]:
         return {"status": "ok", "present": False, "note": "answers with an HTML page, not an llms.txt"}
     text = result["body"].decode("utf-8", "replace")
-    targets, images = re.findall(r"\]\((?!#|mailto:)[^)\s]+\)", text), re.findall(r"!\[[^\]]*\]\([^)\s]+\)", text)
+    targets, images = (re.findall(before + r"\((?!#|mailto:)[^)\s]+\)", text) for before in (r"\]", r"!\[[^\]]*\]"))
     return {"status": "ok", "present": True, "links": len(targets) - len(images)}
 
 
@@ -307,7 +307,9 @@ def _probed(reply: Response, url: str, call: dict) -> dict:
 def registries(client: Client, provider: dict) -> dict:
     found = {}
     names = set()
-    for term in [provider["search"], *(".".join(reversed(d.split("."))) for d in provider.get("domains", []))]:
+    github = (provider.get("github") or {}).get("account")
+    for term in [provider["search"], *(".".join(reversed(d.split("."))) for d in provider.get("domains", [])),
+                 *([f"io.github.{github}"] if github else [])]:
         matches = _registry_names(client, term)
         if isinstance(matches, dict):
             found["mcp"] = matches
@@ -315,7 +317,6 @@ def registries(client: Client, provider: dict) -> dict:
         names |= matches
     else:
         found["mcp"] = {"status": "ok", "servers": sorted(n for n in names if published_by(provider, n))}
-    github = (provider.get("github") or {}).get("account")
     if not github:
         found["github"] = {"status": "not found", "note": "the manifest names no GitHub account"}
     else:
@@ -422,6 +423,8 @@ def main() -> None:
     parser.add_argument("--providers", help="comma-separated provider ids (default: every provider)")
     args = parser.parse_args()
     providers = manifest.load()
+    if not providers:
+        parser.error("there are no manifests here; run it in a clone of the repository")
     if args.providers:
         wanted = set(args.providers.split(","))
         unknown = wanted - {p["id"] for p in providers}
