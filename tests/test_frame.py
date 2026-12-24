@@ -17,7 +17,7 @@ from in_a_child import (DiesOnArrival, Judge, at_once, hang, judge_then_hang, le
                         start_a_stubborn_process, to_the_site, write_as_answer)
 from test_manifest import TAKER
 
-BRIEFLY = partial(frame.alone, seconds=4)
+BRIEFLY = partial(frame.alone, seconds=6)
 
 
 class Site(BaseHTTPRequestHandler):
@@ -138,7 +138,7 @@ def test_what_a_client_learned_about_a_host_comes_back_even_when_the_work_is_los
 def test_each_bad_provider_costs_only_its_own_line_of_the_checks(client):
     night = check.run(client, [provider(n) for n in ("drip", "broken", "endless", "good")], "2026-11-07", {}, BRIEFLY)
     assert night["lost"] == {
-        "drip": "stopped after 4 seconds", "broken": "failed with ValueError",
+        "drip": "stopped after 6 seconds", "broken": "failed with ValueError",
         "endless": "; ".join(f"https://endless.example/{slot} is longer than 20000000 bytes" for slot in ("docs", "pricing"))}
     for name in ("drip", "broken"):
         told = json.dumps(night["providers"][name])
@@ -152,11 +152,11 @@ def test_each_bad_provider_costs_only_its_own_line_of_the_checks(client):
 def test_each_bad_provider_costs_only_its_own_line_of_the_prices(client, tmp_path):
     judge = Judge({"fits_one_sentence": True, "sentence": "1.3%.", "why_not": None, "excerpts": ["1.3% per payment"]})
     night = price.run(client, judge, [provider(n) for n in ("drip", "good")], "2026-11-07", tmp_path, BRIEFLY)
-    assert night["lost"] == {"drip": "stopped after 4 seconds"}
+    assert night["lost"] == {"drip": "stopped after 6 seconds"}
     assert night["providers"]["good"]["judgment"]["excerpts_found_on_page"] is True
     assert night["providers"]["drip"] == {
         "url": "https://drip.example/pricing", "status": "unreadable", "fits_one_sentence": None,
-        "note": "our reading of this page stopped after 4 seconds"}
+        "note": "our reading of this page stopped after 6 seconds"}
 
 
 def test_what_was_paid_before_a_loss_is_kept_and_counted(client, tmp_path, monkeypatch):

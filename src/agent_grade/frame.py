@@ -11,7 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-SECONDS = 240
+SECONDS = 330  # 180 for the work; start and libraries took 134 at low priority on a busy machine
 CHILD = """import os, signal, sys
 if not os.fork():  # ends the whole group once the parent is gone, however busy the work is
     os.read(0, 1)

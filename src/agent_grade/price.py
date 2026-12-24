@@ -143,10 +143,12 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
     path = cache / f"{key}.json"
     if cached := kept(path):
         return {**cached, "cached": True}
-    import anthropic  # slow to load, and most pages are judged already
     try:
         message = api.messages.create(**params(text)).to_dict()
-    except anthropic.APIError as error:
+    except Exception as error:
+        import anthropic
+        if not isinstance(error, anthropic.APIError):
+            raise
         return {"status": "not judged", "note": f"the API call failed: {type(error).__name__}", "cached": False}
     if message["stop_reason"] != "end_turn":
         return {"status": "not judged", "note": f"the model stopped with {message['stop_reason']}",
