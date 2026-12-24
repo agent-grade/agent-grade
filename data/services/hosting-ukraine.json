@@ -25,18 +25,32 @@
         "quote": "Підходить компаніям, ФОП, приватним особам",
         "english": "Suits companies, sole traders (ФОП) and private individuals."
       },
+      "limits": [
+        {
+          "text": "A .ua name needs a trademark certificate; a .com.ua name does not.",
+          "source": "https://www.ukraine.com.ua/domains/zone/com-ua/",
+          "quote": "На відміну від домену .ua, для реєстрації домену .com.ua не потрібне свідоцтво про реєстрацію торгової марки",
+          "english": "Unlike .ua, registering a .com.ua domain does not need a trademark registration certificate."
+        },
+        {
+          "text": "The account type is set once and cannot be changed later.",
+          "source": "https://www.ukraine.com.ua/wiki/account/types/",
+          "quote": "Тип облікового запису встановлюється тільки один раз і надалі не змінюється",
+          "english": "The account type is set only once and does not change afterwards."
+        }
+      ],
       "price": {
-        "sentence": "The price list shows 14 EUR for a .com.ua name.",
-        "source": "https://www.ukraine.com.ua/domains/prices/",
-        "quote": ".COM.UA 14 € 14 € 14 € 26 €"
-      },
-      "limit": "A .ua name needs a registered trademark that matches it; .com.ua does not. The account type (individual, sole trader or company) can be set only once."
+        "sentence": "Registering a .com.ua name for one year costs 14.10 EUR.",
+        "source": "https://www.ukraine.com.ua/domains/zone/com-ua/",
+        "quote": "Вартість реєстрації доменного імені com.ua на 1 рік становить 14.10 €",
+        "english": "Registering a com.ua domain name for 1 year costs 14.10 EUR."
+      }
     }
   },
   "urls": {
     "site": "https://www.ukraine.com.ua/domains/",
     "docs": "https://www.ukraine.com.ua/wiki/account/api/",
-    "pricing": "https://www.ukraine.com.ua/domains/prices/"
+    "pricing": "https://www.ukraine.com.ua/domains/zone/com-ua/"
   },
   "checked": "2026-12-24",
   "draft": true,

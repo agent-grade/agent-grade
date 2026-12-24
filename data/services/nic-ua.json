@@ -5,6 +5,7 @@
     "domain name"
   ],
   "what": "A Ukrainian registrar for .com.ua and .ua names.",
+  "note": "No API was found: api.nic.ua is closed to our client by robots.txt.",
   "api": {
     "answer": "not found",
     "source": null,
@@ -20,17 +21,23 @@
         "english": "Registration is open to citizens of Ukraine and to residents of other countries."
       },
       "sole_trader": {
-        "answer": "yes",
-        "source": "https://nic.ua/uk/domains/.com.ua",
-        "quote": "реєстрація домену дозволена організаціям і приватним особам",
-        "english": "Registration is allowed for organisations and private individuals (a sole trader is a natural person; the page does not name ФОП)."
+        "answer": "not found",
+        "note": "Does not name sole traders. The .com.ua page (https://nic.ua/uk/domains/.com.ua) says \"реєстрація домену дозволена організаціям і приватним особам\": registration is allowed for organisations and private individuals."
       },
+      "limits": [
+        {
+          "text": "A .ua name can be registered only by the holder of a trademark.",
+          "source": "https://nic.ua/uk/domains/.ua",
+          "quote": "реєстрація домену дозволяється тільки за наявності власної торговельної марки (ТМ)",
+          "english": "Registration of the domain is allowed only if you have your own trademark."
+        }
+      ],
       "price": {
-        "sentence": "712.79 UAH a year for .com.ua, the same to renew.",
+        "sentence": "Registering a .com.ua name for one year costs 712.79 UAH.",
         "source": "https://nic.ua/uk/domains/.com.ua",
-        "quote": "1 рік 712,79 ₴ 712,79 ₴"
-      },
-      "limit": "A .ua name needs a registered trademark that matches it; .com.ua does not."
+        "quote": "Реєстрація Продовження Трансфер Період Ціна Сума Економія 1 рік 712,79 ₴",
+        "english": "Registration, renewal, transfer: period, price, total, saving: 1 year 712.79 UAH."
+      }
     }
   },
   "urls": {

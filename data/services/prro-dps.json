@@ -4,7 +4,8 @@
   "needs": [
     "fiscal receipts"
   ],
-  "what": "The State Tax Service's own free cash-register app, in which the owner makes each fiscal receipt by hand.",
+  "what": "The State Tax Service's own free cash-register app for creating fiscal receipts and registering them with the tax service.",
+  "note": "No API to this app was found on the pages read; tax.gov.ua, which links its documents, answers our client with 403.",
   "api": {
     "answer": "not found",
     "source": null,
@@ -25,12 +26,13 @@
         "quote": null,
         "english": null
       },
+      "limits": [],
       "price": {
         "sentence": "The app is free.",
         "source": "https://play.google.com/store/apps/details?id=com.STS.PRRO&hl=uk",
-        "quote": "Застосунок ПРРО ДПС – це безкоштовне рішення для мікро та малого бізнесу"
-      },
-      "limit": "No API to this app was found, so a site cannot make receipts through it: the owner types each one in. Signing in to the web version asks for a qualified e-signature key."
+        "quote": "Застосунок ПРРО ДПС – це безкоштовне рішення для мікро та малого бізнесу",
+        "english": "The ПРРО ДПС app is a free solution for micro and small business."
+      }
     }
   },
   "urls": {

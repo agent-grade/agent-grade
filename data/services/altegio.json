@@ -5,6 +5,7 @@
     "online booking"
   ],
   "what": "A booking and client-management system for salons, with a booking widget for the shop's site.",
+  "note": "No price recorded: the page gave our client amounts in Hungarian forints. No free plan was found.",
   "api": {
     "answer": "yes",
     "source": "https://alteg.io/uk/pricing",
@@ -25,12 +26,14 @@
         "quote": "Розділ може бути заповнений фізичною особою, фізичною особою-підприємцем або юридичною особою",
         "english": "The [registration] section may be filled in by an individual, a sole trader (ФОП) or a legal entity."
       },
-      "price": {
-        "sentence": null,
-        "source": null,
-        "quote": null
-      },
-      "limit": "Only a 7-day free trial was found, no free plan. The price depends on team size and licence length."
+      "limits": [
+        {
+          "text": "The free trial lasts 7 days.",
+          "source": "https://alteg.io/uk/pricing",
+          "quote": "Спробувати 7 днів безкоштовно",
+          "english": "Try 7 days free."
+        }
+      ]
     }
   },
   "urls": {

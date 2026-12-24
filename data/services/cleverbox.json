@@ -5,6 +5,7 @@
     "online booking"
   ],
   "what": "A Ukrainian salon-management system with a booking widget that can be embedded in the shop's site.",
+  "note": "No public API documentation was found.",
   "api": {
     "answer": "yes",
     "source": "https://cleverbox-crm.com/",
@@ -25,12 +26,26 @@
         "quote": "Ця публічна оферта адресована всім фізичним особам – підприємцям та юридичним особам",
         "english": "This public offer is addressed to all sole traders (ФОП) and legal entities."
       },
+      "limits": [
+        {
+          "text": "The price is for one location; each further one is connected separately.",
+          "source": "https://cleverbox-crm.com/price.html",
+          "quote": "Ціна за 1 локацію (філіал). Кожна наступна підключається окремо",
+          "english": "The price is for 1 location (branch). Each further one is connected separately."
+        },
+        {
+          "text": "The free period is the first 7 days.",
+          "source": "https://cleverbox-crm.com/price.html",
+          "quote": "Перші 7 днів — безкоштовно",
+          "english": "The first 7 days are free."
+        }
+      ],
       "price": {
-        "sentence": "34 EUR a month for 1 to 3 specialists per shift when 12 months are paid (408 EUR in all).",
+        "sentence": "34 EUR a month for 1 to 3 specialists per shift, 408 EUR in all for 12 months.",
         "source": "https://cleverbox-crm.com/price.html",
-        "quote": "Стартап 1–3 спеціалісти на зміні € 34 /міс Всього за 12 міс: € 408"
-      },
-      "limit": "The price is per location and only a 7-day free trial was found. No public API documentation was found."
+        "quote": "Стартап 1–3 спеціалісти на зміні € 34 /міс Всього за 12 міс: € 408",
+        "english": "Startup: 1–3 specialists per shift, 34 EUR a month, 408 EUR in all for 12 months."
+      }
     }
   },
   "urls": {

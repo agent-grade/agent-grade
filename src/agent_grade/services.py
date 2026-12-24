@@ -39,7 +39,7 @@ def check(service: dict) -> list[str]:
             problems.append(f"{country}: not an ISO 3166 alpha-2 code")
         for name in ("serves", "sole_trader"):
             problems += [f"{country}: {p}" for p in _answer_problems(name, market.get(name))]
-        problems += [f"{country}: {p}" for p in _price_problems(market.get("price"))]
+        problems += [f"{country}: {p}" for p in _claim_problems(market)]
     problems += [f"urls.{slot} is not an https URL" for slot, url in (service.get("urls") or {}).items()
                  if not str(url).startswith("https://")]
     return problems
@@ -52,10 +52,12 @@ def _answer_problems(name: str, answer: dict | None) -> list[str]:
     return [] if answer["answer"] == "not found" else manifest._evidence_problems(name, answer)
 
 
-def _price_problems(price: dict | None) -> list[str]:
-    if (price or {}).get("sentence") and not (price.get("quote") and price.get("source")):
-        return ["a price needs a quote and a source"]
-    return []
+def _claim_problems(entry: dict) -> list[str]:
+    problems = manifest._evidence_problems("price", entry["price"]) if "price" in entry else []
+    for number, limit in enumerate(entry.get("limits", []), 1):
+        problems += manifest._evidence_problems(f"limit {number}", limit)
+        problems += [] if limit.get("text") else [f"limit {number}: no text"]
+    return problems
 
 
 def _date_problems(day: str | None) -> list[str]:

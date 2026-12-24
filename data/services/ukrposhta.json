@@ -5,6 +5,7 @@
     "delivery"
   ],
   "what": "The Ukrposhta postal service, whose API lets the site price, label and track parcels.",
+  "note": "No price was found: www.ukrposhta.ua answers our client with 403.",
   "api": {
     "answer": "yes",
     "source": "https://dev.ukrposhta.ua/for-business",
@@ -25,12 +26,20 @@
         "quote": "PRIVATE_ENTREPRENEUR – фізична особа підприємець",
         "english": "PRIVATE_ENTREPRENEUR – sole trader (one of the client types in the API)."
       },
-      "price": {
-        "sentence": null,
-        "source": null,
-        "quote": null
-      },
-      "limit": "API keys come from an Ukrposhta manager only after a contract is signed, and tracking needs a separate key."
+      "limits": [
+        {
+          "text": "The API keys are issued by an Ukrposhta manager after a contract is signed.",
+          "source": "https://dev.ukrposhta.ua/faq",
+          "quote": "Після підписання договору bearer і token видаються вашим менеджером",
+          "english": "After the contract is signed, the bearer and token are issued by your manager."
+        },
+        {
+          "text": "Tracking needs a separate key from the manager.",
+          "source": "https://dev.ukrposhta.ua/faq",
+          "quote": "Для користування сервісом статус-трекінгу потрібно отримати окремий ключ у свого менеджера",
+          "english": "To use the status-tracking service you must get a separate key from your manager."
+        }
+      ]
     }
   },
   "urls": {

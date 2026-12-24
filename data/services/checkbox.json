@@ -25,18 +25,32 @@
         "quote": "Скільки коштує ПРРО для ФОП? Ціна — 348 грн/міс за касу",
         "english": "How much is a ПРРО for a sole trader (ФОП)? The price is 348 UAH a month per cash register."
       },
+      "limits": [
+        {
+          "text": "The standard plan covers up to 6,000 receipts a month.",
+          "source": "https://checkbox.ua/pricing/",
+          "quote": "Стандартний 348 гривень (з ПДВ) / місяць / каса Почніть безкоштовно До 6 000 чеків / місяць",
+          "english": "Standard: 348 UAH (with VAT) a month per cash register, start free, up to 6,000 receipts a month."
+        },
+        {
+          "text": "Before using the API, the shop must enter its shop point, a cash register and a cashier, whose receipts are signed with a key.",
+          "source": "https://checkbox.ua/api-integration/",
+          "quote": "Внесіть дані вашої торгової точки, додайте касу та касира. Для реєстрації касира та підпису чеків оберіть один із способів: зчитати файл ключа ЕЦП або створити хмарний ключ DepositSign",
+          "english": "Enter your shop point's details, add a cash register and a cashier. To register the cashier and sign receipts, choose one way: read an e-signature key file or create a DepositSign cloud key."
+        }
+      ],
       "price": {
-        "sentence": "348 UAH a month per cash register, VAT included, first 30 days free.",
-        "source": "https://checkbox.ua/pricing/",
-        "quote": "Стандартний 348 гривень (з ПДВ) / місяць / каса Почніть безкоштовно До 6 000 чеків / місяць"
-      },
-      "limit": "The standard plan covers up to 6,000 receipts a month. A shop point, a cash register and a cashier with a signing key must be set up first."
+        "sentence": "348 UAH a month per cash register, first month free.",
+        "source": "https://checkbox.ua/prro-dlya-fop/",
+        "quote": "Ціна — 348 грн/міс за касу, перший місяць безкоштовно",
+        "english": "The price is 348 UAH a month per cash register, the first month is free."
+      }
     }
   },
   "urls": {
     "site": "https://checkbox.ua/",
     "docs": "https://wiki.checkbox.ua/uk/api",
-    "pricing": "https://checkbox.ua/pricing/"
+    "pricing": "https://checkbox.ua/prro-dlya-fop/"
   },
   "checked": "2026-12-24",
   "draft": true,

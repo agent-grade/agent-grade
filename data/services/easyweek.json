@@ -5,6 +5,7 @@
     "online booking"
   ],
   "what": "A booking calendar with a widget for the shop's site, online payment and client reminders.",
+  "note": "The prices of the paid plans were not in the page text our client reads.",
   "api": {
     "answer": "yes",
     "source": "https://easyweek.com.ua/business",
@@ -25,12 +26,20 @@
         "quote": null,
         "english": null
       },
+      "limits": [
+        {
+          "text": "The free plan stops at 30 bookings a month; unlimited bookings and reminders by SMS and WhatsApp come with the paid plans.",
+          "source": "https://easyweek.com.ua/business/pricing",
+          "quote": "Безкоштовний тариф Basic включає до 30 записів на місяць … Платні тарифи додають необмежену кількість записів, нагадування через SMS і WhatsApp",
+          "english": "The free Basic plan includes up to 30 bookings a month … Paid plans add unlimited bookings and reminders by SMS and WhatsApp."
+        }
+      ],
       "price": {
-        "sentence": "The free Basic plan includes up to 30 bookings a month; prices of the paid plans were not in the page text.",
+        "sentence": "The free Basic plan includes up to 30 bookings a month.",
         "source": "https://easyweek.com.ua/business/pricing",
-        "quote": "Безкоштовний тариф Basic включає до 30 записів на місяць"
-      },
-      "limit": "The free plan stops at 30 bookings a month, and SMS and WhatsApp reminders need a paid plan. The provider is a German company, EasyWeek GmbH."
+        "quote": "Безкоштовний тариф Basic включає до 30 записів на місяць",
+        "english": "The free Basic plan includes up to 30 bookings a month."
+      }
     }
   },
   "urls": {

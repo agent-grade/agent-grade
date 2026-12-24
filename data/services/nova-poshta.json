@@ -25,12 +25,20 @@
         "quote": "Договір не має кінцевого строку дії для ФОП та юридичних осіб",
         "english": "The contract has no end date for sole traders (ФОП) and legal entities."
       },
+      "limits": [
+        {
+          "text": "The API key is free, but it is created inside a Nova Poshta business account.",
+          "source": "https://novaposhta.ua/for-business/cooperation/integration/",
+          "quote": "Щоб розпочати роботу, згенеруйте ключ. Це безплатно. Як згенерувати ключ: 1 Увійдіть у бізнес-кабінет",
+          "english": "To start, generate a key. It is free. How to generate a key: 1. Sign in to the business account."
+        }
+      ],
       "price": {
-        "sentence": "Delivery within Ukraine from 90 UAH; the API key is free.",
+        "sentence": "Delivery within Ukraine from 90 UAH.",
         "source": "https://novaposhta.ua/",
-        "quote": "Доставка по Україні від 90 грн"
-      },
-      "limit": "The API key is made inside a Nova Poshta business account, so the owner has to open one first."
+        "quote": "Доставка по Україні від 90 грн",
+        "english": "Delivery within Ukraine from 90 UAH."
+      }
     }
   },
   "urls": {

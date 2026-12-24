@@ -25,12 +25,26 @@
         "quote": "ПРРО для ФОП та малого бізнесу",
         "english": "A ПРРО for sole traders (ФОП) and small business."
       },
+      "limits": [
+        {
+          "text": "The API guide has you download and install the Device Manager app and connect your system to it.",
+          "source": "https://help.vchasno.ua/kasa/check-list/",
+          "quote": "Завантажте та встановіть застосунок Device Manager … інтегруйте вашу облікову систему із Device Manager",
+          "english": "Download and install the Device Manager app … integrate your accounting system with Device Manager."
+        },
+        {
+          "text": "The 348 UAH plan covers 6,000 receipts a month.",
+          "source": "https://kasa.vchasno.com.ua/tariffs",
+          "quote": "Оптимальний ₴348 /місяць 3758 грн / рік 6 000 чеків на місяць",
+          "english": "Optimal: 348 UAH a month, 3,758 UAH a year, 6,000 receipts a month."
+        }
+      ],
       "price": {
-        "sentence": "348 UAH a month per cash register, first 30 days free.",
+        "sentence": "348 UAH a month; new users get 30 days of this plan free.",
         "source": "https://kasa.vchasno.com.ua/tariffs",
-        "quote": "Оптимальний ₴348 /місяць 3758 грн / рік 6 000 чеків на місяць"
-      },
-      "limit": "The API guide has you download and install its Device Manager app and integrate with that, which a site on simple hosting may not be able to do. The plan covers 6,000 receipts a month."
+        "quote": "Даруємо 30 днів безкоштовного доступу до тарифу «Оптимальний» для всіх нових користувачів … Оптимальний ₴348 /місяць",
+        "english": "We give all new users 30 days of free access to the Optimal plan … Optimal: 348 UAH a month."
+      }
     }
   },
   "urls": {

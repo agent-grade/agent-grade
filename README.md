@@ -25,8 +25,9 @@ issue for each card payment.
   payment request from each provider's task page alone, and which providers Claude names unprompted.
 - [data/payments/receipts/](data/payments/receipts/) — per country, what a small online seller must issue
   for a card payment, each claim sourced and quoted, and the services that do the receipts part.
-- [data/services/](data/services/) — a draft list for Ukraine of the other services such a site needs (receipts,
-  messages, booking, delivery, a domain name): one file per service, with the countries it serves, each answer with its source and quote. Not measured.
+- [data/services/](data/services/) — a draft list for Ukraine of the other services such a site needs
+  (receipts, messages, booking, delivery, a domain name): one file per service, with the countries it
+  serves, each answer, price and limit with its source and quote. Not measured.
 - [llms.txt](llms.txt) — the same list for an agent that reads this repository by URL.
 - [METHOD.md](METHOD.md) — the six requirements, which check informs which test, what is not measured
   and why, and the rules the measuring client follows.

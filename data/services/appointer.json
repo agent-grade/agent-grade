@@ -5,6 +5,7 @@
     "online booking"
   ],
   "what": "A Ukrainian booking and client-record system with a booking link for the shop's site and social pages.",
+  "note": "No public API documentation was found.",
   "api": {
     "answer": "yes",
     "source": "https://appointer.ua/",
@@ -20,17 +21,23 @@
         "english": "A CRM system for business in Ukraine: online booking and client records."
       },
       "sole_trader": {
-        "answer": "yes",
-        "source": "https://appointer.ua/agreement/",
-        "quote": "адресована будь-якій фізичній або юридичній особі",
-        "english": "[The offer is] addressed to any natural person or legal entity (a sole trader is a natural person; the page does not name ФОП as customers)."
+        "answer": "not found",
+        "note": "Does not name sole traders. The offer (https://appointer.ua/agreement/) is \"адресована будь-якій фізичній або юридичній особі\": addressed to any natural person or legal entity."
       },
+      "limits": [
+        {
+          "text": "The API is an extra module at 80 UAH a month.",
+          "source": "https://appointer.ua/",
+          "quote": "Додаткові модулі … API Дозволяє обмінюватися даними з іншими системами автоматично. Сайт, чат-бот, власна аналітика, наскрізна інтеграція з маркетингом — усе це можна під'єднати напряму до Appointer, без ручного перенесення даних. Вартість 80 грн./міс.",
+          "english": "Additional modules … API: lets you exchange data with other systems automatically. A site, a chatbot, your own analytics, marketing integration can all be connected directly to Appointer, without moving data by hand. Cost 80 UAH a month."
+        }
+      ],
       "price": {
-        "sentence": "720 UAH for one month, less per month when paid for longer; 14-day trial.",
+        "sentence": "720 UAH for one month, with a 14-day trial.",
         "source": "https://appointer.ua/",
-        "quote": "1 Місяць 720 ₴"
-      },
-      "limit": "The API is a separate paid module, 80 UAH a month, and no public API documentation was found."
+        "quote": "1 Місяць 720 ₴ Підключитися безкоштовно * * 14 днів пробний період",
+        "english": "1 month 720 UAH, connect free, 14-day trial period."
+      }
     }
   },
   "urls": {

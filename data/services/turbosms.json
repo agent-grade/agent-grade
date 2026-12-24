@@ -25,12 +25,32 @@
         "quote": "Так, ми підготували зразки заповнених договорів для ТОВ та ФОП",
         "english": "Yes, we have prepared samples of completed contracts for companies (ТОВ) and sole traders (ФОП)."
       },
+      "limits": [
+        {
+          "text": "Messages go out under the service's shared sender name until the shop adds its own and the mobile operators activate it.",
+          "source": "https://turbosms.ua/ua/sms.html",
+          "quote": "За замовчуванням всі повідомлення відправляються із загальним підписом сервісу. Для розсилки повідомлень від імені своєї компанії необхідно додати особистий підпис відправника в Панелі управління і дочекатися його активації у операторів мобільного зв’язку",
+          "english": "By default all messages are sent with the service's shared signature. To send in your company's name, add your own sender signature in the control panel and wait for the mobile operators to activate it."
+        },
+        {
+          "text": "An own Viber sender costs at least 10,000 UAH a month.",
+          "source": "https://turbosms.ua/ua/price.html",
+          "quote": "Вартість місячного мінімального пакету за користування Viber-відправником становить 10 000 гривень",
+          "english": "The minimum monthly package for using a Viber sender costs 10,000 UAH."
+        },
+        {
+          "text": "A Viber business account needs a contract with TurboSMS.",
+          "source": "https://turbosms.ua/ua/price.html",
+          "quote": "Для реєстрації бізнес-акаунту Viber необхідно укласти з нами договір",
+          "english": "To register a Viber business account you must sign a contract with us."
+        }
+      ],
       "price": {
-        "sentence": "1.29 UAH per SMS in Ukraine, VAT included, rising to 1.64 UAH from 1 January 2027 (top-ups under 10,000 UAH).",
+        "sentence": "For SMS in Ukraine, VAT included, with a top-up of 1 to 9,999 UAH, the notice of new rates from 1 January 2027 shows two prices side by side: 1.29 and 1.64 UAH.",
         "source": "https://turbosms.ua/ua/news/sms-price-jan2027.html",
-        "quote": "Крок поповнення 1 від 1 до 9 999 грн. SMS 1.29 1.64 грн."
-      },
-      "limit": "Messages carry a shared sender name until the shop's own name is activated by the mobile operators. An own Viber sender needs a contract and at least 10,000 UAH a month."
+        "quote": "Нові тарифи на SMS з 01.01.2027 … Ціна повідомлень вказана з урахуванням ПДВ … Україна Крок поповнення 1 від 1 до 9 999 грн. … SMS 1.29 1.64 грн.",
+        "english": "New SMS rates from 01.01.2027 … Message prices include VAT … Ukraine, top-up step 1, from 1 to 9,999 UAH … SMS 1.29 1.64 UAH."
+      }
     }
   },
   "urls": {

@@ -5,6 +5,7 @@
     "delivery"
   ],
   "what": "A parcel carrier with an API and ready plugins for OpenCart and WooCommerce shops.",
+  "note": "No price was found on the pages read.",
   "api": {
     "answer": "yes",
     "source": "https://meestposhta.com.ua/ecommerce-ukraine",
@@ -25,12 +26,14 @@
         "quote": null,
         "english": null
       },
-      "price": {
-        "sentence": null,
-        "source": null,
-        "quote": null
-      },
-      "limit": "The API needs a signed contract first."
+      "limits": [
+        {
+          "text": "API access needs a contract signed in the business account.",
+          "source": "https://meestposhta.com.ua/ecommerce-ukraine",
+          "quote": "Щоб отримати доступ до API, потрібно підписати договір у бізнес-кабінеті",
+          "english": "To get access to the API, sign the contract in the business account."
+        }
+      ]
     }
   },
   "urls": {

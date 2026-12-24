@@ -5,6 +5,7 @@
     "message to the customer"
   ],
   "what": "A messaging platform (e-mail, SMS, Viber, chatbots) the site can call to write to customers.",
+  "note": "The price page does not say whether the Ukraine price is for the national or the international route.",
   "api": {
     "answer": "yes",
     "source": "https://sendpulse.ua/integrations/api/bulk-sms",
@@ -25,12 +26,38 @@
         "quote": "Виберіть ФОП/СПД або Юр. особа",
         "english": "Choose sole trader (ФОП/СПД) or legal entity."
       },
+      "limits": [
+        {
+          "text": "Sending over the national route needs a registered sender name.",
+          "source": "https://sendpulse.ua/knowledge-base/sms-service/register-sender-id",
+          "quote": "Реєстрація необхідна лише для надсилання SMS через національний маршрут",
+          "english": "Registration is needed only for sending SMS over the national route."
+        },
+        {
+          "text": "To register the name, a sole trader uploads a register extract.",
+          "source": "https://sendpulse.ua/knowledge-base/sms-service/register-sender-id",
+          "quote": "Для фізичних осібзавантажтевиписку з реєстру* та заповніть поля про дані вашої організації: ІПН ФОП/СПД",
+          "english": "For individuals, upload the register extract and fill in your organisation's details: tax number of the sole trader (ФОП/СПД)."
+        },
+        {
+          "text": "A document proving the right to use the name is also required.",
+          "source": "https://sendpulse.ua/knowledge-base/sms-service/register-sender-id",
+          "quote": "Завантажте копію документа, який підтверджує ваше право на використання вибраного імені",
+          "english": "Upload a copy of a document that confirms your right to use the chosen name."
+        },
+        {
+          "text": "Approval of the name takes 3 to 4 weeks.",
+          "source": "https://sendpulse.ua/knowledge-base/sms-service/register-sender-id",
+          "quote": "Схвалення імені відправника загалом займає від 3 до 4 тижнів",
+          "english": "Approval of the sender name generally takes 3 to 4 weeks."
+        }
+      ],
       "price": {
-        "sentence": "The SMS price list shows 0.13 EUR per message to Ukraine; it does not say whether that is the national or the international route.",
+        "sentence": "0.13 EUR per SMS to Ukraine.",
         "source": "https://sendpulse.ua/pricing/sms",
-        "quote": "Ukraine UA 380 0.13 €"
-      },
-      "limit": "Sending over the national route needs a registered sender name: a register extract for a sole trader, a document proving the right to the name, and approval that takes 3 to 4 weeks."
+        "quote": "Розсилка SMS cповіщень Країни Код країни Ціна за 1 сповіщення … Ukraine UA 380 0.13 €",
+        "english": "SMS sending: countries, country code, price per message … Ukraine UA 380 0.13 EUR."
+      }
     }
   },
   "urls": {

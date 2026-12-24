@@ -25,12 +25,20 @@
         "quote": null,
         "english": null
       },
+      "limits": [
+        {
+          "text": "Registering a sender name and filling in a form in the account are mandatory.",
+          "source": "https://smsclub.mobi/pricing/",
+          "quote": "Обов'язковою є реєстрація імені відправника, заповнення анкети в особистому кабінеті",
+          "english": "Registering a sender name and filling in the form in the account are mandatory."
+        }
+      ],
       "price": {
-        "sentence": "From 1.23 UAH per SMS, VAT included; the price depends on monthly volume, and small volumes cost more.",
+        "sentence": "From 1.23 UAH per SMS, VAT included; the price depends on how many are sent a month.",
         "source": "https://smsclub.mobi/pricing/",
-        "quote": "Ціна СМС від 1,23 грн В ціну закладений ПДВ. Вартість СМС залежить від обсягу надісланих повідомлень за місяць"
-      },
-      "limit": "The pricing page says registering a sender name and filling in a form in the account are mandatory."
+        "quote": "Ціна СМС від 1,23 грн В ціну закладений ПДВ. Вартість СМС залежить від обсягу надісланих повідомлень за місяць",
+        "english": "SMS price from 1.23 UAH. VAT is included in the price. The cost of an SMS depends on the number of messages sent in a month."
+      }
     }
   },
   "urls": {

@@ -23,7 +23,8 @@ def test_one_service_can_meet_two_needs():
 @pytest.mark.parametrize("damage, problem", [
     (lambda s: s.pop("what"), "no what"),
     (lambda s: s["markets"]["UA"]["serves"].pop("quote"), "UA: serves.quote missing"),
-    (lambda s: s["markets"]["UA"]["price"].pop("quote"), "UA: a price needs a quote"),
+    (lambda s: s["markets"]["UA"]["price"].pop("quote"), "UA: price.quote missing"),
+    (lambda s: s["markets"]["UA"]["limits"][0].pop("quote"), "UA: limit 1.quote missing"),
     (lambda s: s.update(needs=["hosting"]), "needs are not among"),
     (lambda s: s["urls"].update(docs="wiki"), "urls.docs is not an https URL"),
 ])

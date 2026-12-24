@@ -5,6 +5,7 @@
     "domain name"
   ],
   "what": "A registrar for .com.ua and .ua names.",
+  "note": "No API was found on the pages read.",
   "api": {
     "answer": "not found",
     "source": null,
@@ -15,22 +16,28 @@
     "UA": {
       "serves": {
         "answer": "yes",
-        "source": "https://hostiq.ua/ukr/domains/ua/",
-        "quote": "найкращий вибір для українського бізнесу",
-        "english": "The best choice for a Ukrainian business (said of the .ua zone it sells)."
+        "source": "https://hostiq.ua/ukr/domains/com.ua/",
+        "quote": "Домен COM.UA підійде будь-якому українському бізнесмену",
+        "english": "A COM.UA domain suits any Ukrainian businessperson."
       },
       "sole_trader": {
-        "answer": "yes",
-        "source": "https://hostiq.ua/ukr/tos/",
-        "quote": "будь-якій фізичній або юридичній особі",
-        "english": "[The offer is made] to any natural person or legal entity (a sole trader is a natural person; the page does not name ФОП as customers)."
+        "answer": "not found",
+        "note": "Does not name sole traders. The terms (https://hostiq.ua/ukr/tos/) are offered to \"будь-якій фізичній або юридичній особі\": any natural person or legal entity."
       },
+      "limits": [
+        {
+          "text": "A .ua name can be bought only with a matching trademark that is valid in Ukraine.",
+          "source": "https://hostiq.ua/ukr/domains/ua/",
+          "quote": "придбати домен UA можна лише за наявності відповідної торгової марки, яка має діяти на території України",
+          "english": "A UA domain can be bought only with a corresponding trademark, which must be valid in Ukraine."
+        }
+      ],
       "price": {
-        "sentence": "9.99 USD for the first year of .com.ua on promotion (16.20 USD without it), 15.50 USD a year to renew.",
+        "sentence": "9.99 USD a year for .com.ua on promotion, shown beside 16.20 USD; renewal is 15.50 USD a year.",
         "source": "https://hostiq.ua/ukr/domains/com.ua/",
-        "quote": "Реєстрація домену COM.UA за $16, 20 $9, 99 на рік … продовження за $15, 50 на рік"
-      },
-      "limit": "A .ua name needs a registered trademark that matches it; .com.ua does not. The first-year price is a promotion."
+        "quote": "Реєстрація домену COM.UA за $16, 20 $9, 99 на рік … продовження за $15, 50 на рік … Придбати домен COM.UA можна за зниженою ціною — на нашому сайті на нього діє акція",
+        "english": "Registration of a COM.UA domain for $16.20 $9.99 a year … renewal for $15.50 a year … A COM.UA domain can be bought at a reduced price: a promotion applies on our site."
+      }
     }
   },
   "urls": {
