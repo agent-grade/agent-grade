@@ -170,6 +170,17 @@ def test_a_spec_the_lint_rules_cannot_read_is_unreadable_and_does_not_stop_the_n
     assert found == {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
 
 
+def test_json_nested_too_deep_to_read_stops_no_night():
+    deep = b"[" * 200_000
+    assert check.spec({"status": "ok", "body": deep})["present"] is False
+    web = Web({"https://status.example/api/v2/summary.json": (200, "application/json", deep),
+               "https://api.example/pay": (400, "application/json", deep)})
+    result = {"status": "ok", "url": "https://status.example/", "redirected_to": None, "seconds": 0.4}
+    assert check.status(web.client(), result)["machine_readable"] is False
+    assert check._json(check.Response(200, "https://api.example/pay", "application/json", deep, 0.1)) == {}
+    assert check._is_json(deep.decode()) is False
+
+
 def test_a_status_page_is_machine_readable_when_its_api_lists_components():
     web = Web({"https://status.example/api/v2/summary.json": (200, "application/json",
                                                               b'{"components": [{"name": "API"}, {"name": "Checkout"}]}')})
