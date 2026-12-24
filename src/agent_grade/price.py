@@ -6,13 +6,14 @@ import os
 import re
 import sys
 from datetime import date
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
 import anthropic
 import pypdf
 
-from . import check, manifest
+from . import check, frame, manifest
 
 PRICES = manifest.PROVIDERS.parent / "prices"
 CACHE = PRICES / "judged"
@@ -96,15 +97,25 @@ def cost(usage: dict[str, Any]) -> float:
 
 def verified(excerpts: list[str], text: str) -> bool:
     flat = re.sub(r"\s+", " ", text).lower()
-    return bool(excerpts) and all(re.sub(r"\s+", " ", e).strip().lower() in flat for e in excerpts)
+    return bool(excerpts) and all(e.strip() and re.sub(r"\s+", " ", e).strip().lower() in flat for e in excerpts)
+
+
+def matches(answer: Any, schema: dict[str, Any]) -> bool:
+    kinds = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
+    kind = schema["type"]
+    if not isinstance(answer, tuple(kinds[k] for k in ([kind] if isinstance(kind, str) else kind))):
+        return False
+    if isinstance(answer, dict):
+        parts = schema["properties"]
+        return answer.keys() == parts.keys() and all(matches(answer[name], part) for name, part in parts.items())
+    if isinstance(answer, list):
+        return all(matches(item, schema["items"]) for item in answer)
+    return answer in schema.get("enum", [answer])
 
 
 def well_formed(answer: Any) -> bool:
-    return (isinstance(answer, dict) and answer.keys() == SCHEMA["properties"].keys()
-            and isinstance(answer["fits_one_sentence"], bool)
-            and all(isinstance(answer[key], str | None) for key in ("sentence", "why_not"))
-            and bool(answer["sentence" if answer["fits_one_sentence"] else "why_not"])
-            and isinstance(answer["excerpts"], list) and all(isinstance(excerpt, str) for excerpt in answer["excerpts"]))
+    return matches(answer, SCHEMA) and bool(
+        (answer["sentence" if answer["fits_one_sentence"] else "why_not"] or "").strip())
 
 
 def judgment(api, text: str, cache: Path) -> dict[str, Any]:
@@ -167,13 +178,31 @@ def api_client(api_key: str) -> anthropic.Anthropic:
         os.environ.update(saved)
 
 
-def run(client: check.Client, api, providers: list[dict], day: str, cache: Path = CACHE) -> dict[str, Any]:
-    prices = {p["id"]: price(client, api, p, cache) for p in providers
-              if any(market["takes"] for market in p["markets"].values())}
+class Api:
+    def __init__(self, key: str):
+        self.key = key
+
+    @cached_property
+    def messages(self):
+        return api_client(self.key).messages
+
+
+def run(client: check.Client, api, providers: list[dict], day: str, cache: Path = CACHE,
+        apart=frame.alone) -> dict[str, Any]:
+    prices, reasons = {}, {}
+    for provider in providers:
+        if any(market["takes"] for market in provider["markets"].values()):
+            name = provider["id"]
+            try:
+                prices[name] = apart(price, client, api, provider, cache)
+            except frame.Lost as loss:
+                reasons[name] = str(loss)
+                prices[name] = {"url": provider["urls"]["pricing"]["url"], "status": "unreadable",
+                                "note": f"our reading of this page {loss}", "fits_one_sentence": None}
     spent = sum(p.get("judgment", {}).get("cost_usd", 0) for p in prices.values()
                 if not p.get("judgment", {}).get("cached"))
     return {"date": day, "rubric": RUBRIC_ID, "model": MODEL, "cost_usd_this_run": round(spent, 6),
-            "providers": prices}
+            "providers": prices, **({"lost": reasons} if reasons else {})}
 
 
 def main() -> None:
@@ -186,11 +215,11 @@ def main() -> None:
         parser.error(f"{args.key_file} is empty")
     day = date.today().isoformat()
     web = check.Client()
-    results = run(web, api_client(api_key), manifest.load(), day)
+    results = run(web, Api(api_key), manifest.load(), day)
     if not web.answered:
-        sys.exit("no host answered a single request, so nothing was written")
+        sys.exit("no host answered a single request, so nothing was written" + frame.told(results))
     PRICES.mkdir(exist_ok=True)
     out = PRICES / f"{day}.json"
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
     print(f"{len(results['providers'])} prices read for ${results['cost_usd_this_run']:.4f}, "
-          f"written to {out.relative_to(PRICES.parents[2])}")
+          f"written to {out.relative_to(PRICES.parents[2])}{frame.told(results)}")

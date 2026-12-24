@@ -9,7 +9,7 @@ from typing import Any
 
 import anthropic
 
-from . import check, manifest, price
+from . import check, frame, manifest, price
 
 RUNS = manifest.PROVIDERS.parent / "models"
 CAP_USD = 4.50
@@ -144,9 +144,12 @@ def ask(api, budget: Budget, request: dict[str, Any], dry_run: bool) -> dict[str
     if "format" not in request["output_config"]:
         return {**found, "status": "ok", "text": text}
     try:
-        return {**found, "status": "ok", "json": json.loads(text)}
-    except ValueError:
+        answer = json.loads(text)
+    except (ValueError, RecursionError):
+        answer = None
+    if not price.matches(answer, request["output_config"]["format"]["schema"]):
         return {**found, "status": "not measured", "note": "the answer was not the JSON asked for", "text": text}
+    return {**found, "status": "ok", "json": answer}
 
 
 def task_page(provider: dict) -> tuple[str | None, str | None]:
@@ -174,11 +177,12 @@ def read_page(client: check.Client, url: str) -> tuple[dict[str, Any] | None, st
     return {"text": text, "sha256": fetched["sha256"]}, None
 
 
-def first_try(client: check.Client, api, budget: Budget, provider: dict, dry_run: bool) -> dict[str, Any]:
+def first_try(client: check.Client, api, budget: Budget, provider: dict, dry_run: bool,
+              apart=frame.here) -> dict[str, Any]:
     url, note = task_page(provider)
     if url is None:
         return {"status": "not measured", "note": note}
-    read, unread = read_page(client, url)
+    read, unread = apart(read_page, client, url)
     found = {"page": url, **({"page_note": note} if note else {})}
     if read is None:
         return {**found, "status": "not measured", "note": unread}
@@ -216,9 +220,6 @@ def labelled(api, budget: Budget, providers: list[dict], market: str, text: str,
                                         schema), dry_run)
     if labelling["status"] != "ok":
         return {"named": ids, "labelling": labelling}
-    if set(labelling["json"]) != set(ids):
-        return {"named": ids, "labelling": {**labelling, "status": "not measured",
-                                            "note": "the labels did not cover each provider mentioned"}}
     return {"named": ids, "labelling": labelling, "labelled_on": date.today().isoformat(),
             "labels": {i: {**labelling["json"][i], "quote_found": price.verified([labelling["json"][i]["quote"]], text)}
                        for i in ids}}
@@ -231,13 +232,19 @@ def start(day: str) -> dict[str, Any]:
             "r4": {"id": R4_ID, "prompts": R4_PROMPTS, "unmeasured": R4_UNMEASURED, "answers": {}}}
 
 
-def run(client: check.Client, api, providers: list[dict], day: str, out: Path, dry_run: bool = False) -> dict[str, Any]:
+def run(client: check.Client, api, providers: list[dict], day: str, out: Path, dry_run: bool = False,
+        apart=frame.alone) -> dict[str, Any]:
     results = json.loads(out.read_text()) if out.exists() else start(day)
     budget = Budget(results["spent_usd"])
     first_tries, answers = results["r1"]["providers"], results["r4"]["answers"]
     for provider in providers:
         if any(market["takes"] for market in provider["markets"].values()) and provider["id"] not in first_tries:
-            first_tries[provider["id"]] = first_try(client, api, budget, provider, dry_run)
+            try:
+                tried = frame.here(first_try, client, api, budget, provider, dry_run, apart)
+            except frame.Lost as loss:
+                tried = {"status": "not measured", "note": f"our run for this provider {loss}"}
+                results.setdefault("lost", {})[provider["id"]] = str(loss)
+            first_tries[provider["id"]] = tried
             save(results, budget, out, dry_run)
     for market, model, sample in product(R4_PROMPTS, R4_MODELS, range(1, R4_SAMPLES + 1)):
         if f"{market}/{model}/{sample}" not in answers:
@@ -287,4 +294,4 @@ def main() -> None:
         print(json.dumps(results, ensure_ascii=False, indent=2))
         return
     print(f"spent ${results['spent_usd']:.4f} of ${results['cap_usd']:.2f}, written to "
-          f"{out.relative_to(RUNS.parents[2])}")
+          f"{out.relative_to(RUNS.parents[2])}{frame.told(results)}")

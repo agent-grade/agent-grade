@@ -14,18 +14,19 @@ from importlib.metadata import version
 from pathlib import Path
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
-from . import manifest
+from . import frame, manifest
 
 RESULTS = manifest.PROVIDERS.parent / "results"
 PRODUCT = "agent-grade"
 USER_AGENT = f"Agent-Grade/{version(PRODUCT)} (+https://agent-grade.com)"
 GAP_SECONDS = 1.0
 TIMEOUT_SECONDS = 20
+MAX_BYTES = 20_000_000
 STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
-GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
 SPEC_VERSION = re.compile(r"\d+(\.\d+){1,2}")
+GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
 SERVER_NAME = re.compile(r"[A-Za-z0-9.-]{1,100}/[A-Za-z0-9._-]{1,100}")
 PACKAGE_VERSION = re.compile(r"\d[A-Za-z0-9.+-]{0,60}")
 OPERATIONS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
@@ -65,6 +66,9 @@ class Response:
     note: str | None = None
     location: str | None = None
 
+    def __post_init__(self):
+        self.content_type = self.content_type.lower()
+
 
 class NoRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
@@ -83,7 +87,10 @@ def urlopen(method: str, url: str, body: bytes | None, headers: dict[str, str]) 
         except urllib.error.HTTPError as error:
             reply = error
         with reply:
-            return Response(reply.status, url, reply.headers.get("content-type", ""), reply.read(),
+            read = reply.read(MAX_BYTES + 1)
+            if len(read) > MAX_BYTES:
+                return Response(None, url, "", b"", time.monotonic() - started, f"longer than {MAX_BYTES} bytes")
+            return Response(reply.status, url, reply.headers.get("content-type", ""), read,
                             time.monotonic() - started, location=reply.headers.get("location"))
     except (OSError, ValueError, http.client.HTTPException) as error:
         reason = getattr(error, "reason", error)
@@ -114,10 +121,24 @@ def robots_rules(text: str) -> list[tuple[bool, str]]:
 def robots_allow(rules: list[tuple[bool, str]], path: str) -> bool:
     best = (-1, True)
     for allow, pattern in rules:
-        regex = re.escape(pattern.rstrip("$")).replace(r"\*", ".*") + ("$" if pattern.endswith("$") else "")
-        if re.match(regex, path) and (len(pattern), allow) > best:
+        if (len(pattern), allow) > best and robots_match(pattern, path):
             best = (len(pattern), allow)
     return best[1]
+
+
+def robots_match(pattern: str, path: str) -> bool:
+    first, *rest = pattern.rstrip("$").split("*")
+    if not path.startswith(first):
+        return False
+    at, last = len(first), rest.pop() if pattern.endswith("$") and rest else None
+    for part in rest:
+        found = path.find(part, at)
+        if found < 0:
+            return False
+        at = found + len(part)
+    if last is not None:
+        return path.endswith(last) and len(path) - len(last) >= at
+    return not pattern.endswith("$") or at == len(path)
 
 
 class Client:
@@ -185,8 +206,24 @@ def next_hop(url: str, location: str) -> str | None:
 
 
 def visible_text(body: bytes) -> str:
-    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", body.decode("utf-8", "replace"), flags=re.S | re.I)
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
+    text = _without_code(body.decode("utf-8", "replace"))
+    last = text.rfind(">") + 1
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text[:last]) + text[last:])).strip()
+
+
+def _without_code(text: str) -> str:
+    kept, at, unclosed = [], 0, set()
+    for start in re.finditer(r"<(?:(script)|style)", text, flags=re.I):
+        tag = "script" if start[1] else "style"
+        if start.start() < at or tag in unclosed:
+            continue
+        end = re.compile(f"</{tag}>", re.I).search(text, start.end())
+        if end is None:
+            unclosed.add(tag)
+            continue
+        kept += text[at:start.start()], " "
+        at = end.end()
+    return "".join(kept) + text[at:]
 
 
 def page(client: Client, slot: dict, previous: dict | None) -> dict:
@@ -233,7 +270,7 @@ def spec(result: dict) -> dict:
         document = json.loads(result["body"])
     except (ValueError, RecursionError):
         return {"status": "ok", "present": False, "note": "the API reference is a page, not a spec file"}
-    if not isinstance(document, dict) or not ({"openapi", "swagger"} & document.keys()):
+    if not isinstance(document, dict) or not (document.get("openapi") or document.get("swagger")):
         return {"status": "ok", "present": False, "note": "JSON, but not an OpenAPI or Swagger document"}
     try:
         linted = lint(document)
@@ -321,7 +358,8 @@ def registries(client: Client, provider: dict) -> dict:
         found["github"] = {"status": "not found", "note": "the manifest names no GitHub account"}
     else:
         reply = client.request("GET", "https://api.github.com/users/" + quote(github))
-        found["github"] = ({"status": "ok", "account": github, "public_repos": _json(reply).get("public_repos")}
+        repos = _json(reply).get("public_repos")
+        found["github"] = ({"status": "ok", "account": github, "public_repos": repos if type(repos) is int else None}
                            if reply.status == 200 else
                            {"status": "not found", "account": github} if reply.status == 404 else
                            {**_unreadable(reply), "account": github})
@@ -332,13 +370,13 @@ def registries(client: Client, provider: dict) -> dict:
 def _registry_names(client: Client, term: str) -> set[str] | dict:
     names, query = set(), {"search": term, "limit": 100}
     for _ in range(MAX_REGISTRY_PAGES):
-        reply = client.request("GET", MCP_REGISTRY + urlencode(query))
+        reply = client.request("GET", MCP_REGISTRY + urlencode(query, errors="replace"))
         servers = _json(reply).get("servers") if reply.status == 200 else None
         if not isinstance(servers, list):
             return {"status": "unreadable", "note": "no server list in the reply"} if reply.status == 200 else _unreadable(reply)
-        found = {str(_dict(s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
+        found = {_text(_dict(s.get("server") or s).get("name")) or "" for s in servers if isinstance(s, dict)}
         names |= {name for name in found if SERVER_NAME.fullmatch(name)}
-        cursor = _dict(_json(reply).get("metadata")).get("nextCursor")
+        cursor = _text(_dict(_json(reply).get("metadata")).get("nextCursor"))
         if not cursor:
             return names
         query["cursor"] = cursor
@@ -362,7 +400,7 @@ def _npm(client: Client, name: str) -> dict:
         return {"name": name, "status": "not found"}
     if reply.status != 200:
         return {"name": name, **_unreadable(reply)}
-    latest = str(_dict(_json(reply).get("dist-tags")).get("latest"))
+    latest = _text(_dict(_json(reply).get("dist-tags")).get("latest")) or ""
     return {"name": name, "status": "ok", "latest": latest if PACKAGE_VERSION.fullmatch(latest) else None}
 
 
@@ -376,6 +414,10 @@ def _json(reply: Response) -> dict:
 
 def _dict(value) -> dict:
     return value if isinstance(value, dict) else {}
+
+
+def _text(value) -> str | None:
+    return value if isinstance(value, str) else None
 
 
 def _is_json(text: str) -> bool:
@@ -397,6 +439,14 @@ def check(client: Client, provider: dict, previous: dict | None) -> dict:
     return {"urls": urls, "checks": checks}
 
 
+def lost(provider: dict, reason: str) -> dict:
+    unread = {"status": "unreadable", "note": f"our check of this provider {reason}"}
+    return {"urls": {slot: {"url": listed["url"], **unread} if listed["url"] else _carried(listed)
+                     for slot, listed in provider["urls"].items()},
+            "checks": {**dict.fromkeys(("llms_txt", "spec", "status", "probe", "mcp", "github"), unread),
+                       "npm": [{"name": package["name"], **unread} for package in provider.get("npm", [])]}}
+
+
 def tests() -> dict:
     return {test: {"undecided": f"needs {informed_by}, beyond no-account checks"} if isinstance(informed_by, str)
             else {"informed_by": informed_by} for test, informed_by in TESTS.items()}
@@ -411,10 +461,18 @@ def latest_before(day: str, root: Path = RESULTS) -> dict:
     return latest
 
 
-def run(client: Client, providers: list[dict], day: str, previous: dict) -> dict:
-    return {"date": day, "user_agent": USER_AGENT, "tests": tests(),
-            "providers": {p["id"]: check(client, p, previous.get(p["id"])) for p in providers
-                          if any(market["takes"] for market in p["markets"].values())}}
+def run(client: Client, providers: list[dict], day: str, previous: dict, apart=frame.alone) -> dict:
+    found, reasons = {}, {}
+    for provider in providers:
+        if any(market["takes"] for market in provider["markets"].values()):
+            name = provider["id"]
+            try:
+                found[name] = apart(check, client, provider, previous.get(name))
+            except frame.Lost as loss:
+                reasons[name] = str(loss)
+                found[name] = lost(provider, str(loss))
+    return {"date": day, "user_agent": USER_AGENT, "tests": tests(), "providers": found,
+            **({"lost": reasons} if reasons else {})}
 
 
 def main() -> None:
@@ -437,11 +495,15 @@ def main() -> None:
     client = Client()
     results = run(client, providers, day, latest_before(day))
     if not client.answered:
-        sys.exit("no host answered a single request, so nothing was written")
+        sys.exit("no host answered a single request, so nothing was written" + frame.told(results))
     checked = len(results["providers"])
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / f"{day}.json"
     if args.providers and out.exists():
-        results["providers"] = {**json.loads(out.read_text())["providers"], **results["providers"]}
+        before = json.loads(out.read_text())
+        still = {name: why for name, why in before.get("lost", {}).items() if name not in results["providers"]}
+        results["providers"] = {**before["providers"], **results["providers"]}
+        if still or "lost" in results:
+            results["lost"] = {**still, **results.get("lost", {})}
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
-    print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}")
+    print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}{frame.told(results)}")
