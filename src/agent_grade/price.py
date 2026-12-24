@@ -10,9 +10,6 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any
 
-import anthropic
-import pypdf
-
 from . import check, frame, manifest
 
 PRICES = manifest.PROVIDERS.parent / "prices"
@@ -21,6 +18,7 @@ MODEL = "claude-haiku-5-5"
 EFFORT = "low"
 RUBRIC_ID = "r6-price-1"
 MAX_CHARS = 200_000
+MAX_PDF_CHARS = 5_000_000
 USD_PER_TOKEN = {"input_tokens": 0.10e-6, "output_tokens": 0.50e-6, "cache_creation_input_tokens": 0.125e-6,
                  "cache_read_input_tokens": 0.01e-6}
 RUBRIC = """You read one payment provider's pricing page for Agent-Grade, a catalog that measures how well \
@@ -64,12 +62,25 @@ SCHEMA = {
 
 def page_text(body: bytes, content_type: str) -> str:
     if body.startswith(b"%PDF"):
-        pdf = pypdf.PdfReader(io.BytesIO(body))
-        text = " ".join(p.extract_text() or "" for p in pdf.pages).encode("utf-8", "replace").decode()
-        return re.sub(r"\s+", " ", text).strip()
+        return re.sub(r"\s+", " ", whole(" ".join(pdf_pages(body)))).strip()
     if "html" in content_type:
         return check.visible_text(body)
     return re.sub(r"\s+", " ", body.decode("utf-8", "replace")).strip()
+
+
+def pdf_pages(body: bytes) -> list[str]:
+    import pypdf  # slow to load, and a provider's child process seldom reads a PDF
+    pages, chars = [], 0
+    for page in pypdf.PdfReader(io.BytesIO(body)).pages:
+        pages.append(page.extract_text() or "")
+        chars += len(pages[-1])
+        if chars > MAX_PDF_CHARS:
+            raise ValueError(f"a PDF of more than {MAX_PDF_CHARS} characters")
+    return pages
+
+
+def whole(text: str) -> str:
+    return text.encode("utf-8", "replace").decode()
 
 
 def method_sha256() -> str:
@@ -118,13 +129,21 @@ def well_formed(answer: Any) -> bool:
         (answer["sentence" if answer["fits_one_sentence"] else "why_not"] or "").strip())
 
 
+def kept(path: Path) -> dict[str, Any] | None:
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+        return found if well_formed({name: found[name] for name in SCHEMA["properties"]}) else None
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        return None
+
+
 def judgment(api, text: str, cache: Path) -> dict[str, Any]:
+    text = whole(text)
     key = hashlib.sha256((method_sha256() + text).encode()).hexdigest()
     path = cache / f"{key}.json"
-    try:
-        return {**json.loads(path.read_text()), "cached": True}
-    except (FileNotFoundError, ValueError):
-        pass
+    if cached := kept(path):
+        return {**cached, "cached": True}
+    import anthropic  # slow to load, and most pages are judged already
     try:
         message = api.messages.create(**params(text)).to_dict()
     except anthropic.APIError as error:
@@ -134,7 +153,7 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
                 "usage": message["usage"], "cost_usd": cost(message["usage"]), "cached": False}
     try:
         answer = json.loads("".join(block["text"] for block in message["content"] if block["type"] == "text"))
-    except ValueError:
+    except (ValueError, RecursionError):
         answer = None
     if not well_formed(answer):
         return {"status": "not judged", "note": "the answer was not the JSON asked for",
@@ -143,7 +162,7 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
              "effort": EFFORT, "usage": message["usage"], "cost_usd": cost(message["usage"]), **answer,
              "excerpts_found_on_page": verified(answer["excerpts"], text)}
     cache.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(found, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
+    frame.write(path, found)
     return {**found, "cached": False}
 
 
@@ -171,7 +190,8 @@ def price(client: check.Client, api, provider: dict, cache: Path) -> dict[str, A
             "decided_by": "model", "judgment": judged}
 
 
-def api_client(api_key: str) -> anthropic.Anthropic:
+def api_client(api_key: str) -> Any:
+    import anthropic
     saved = dict(os.environ)
     os.environ.clear()  # no proxy or ANTHROPIC_* header variable may reroute or add to the request carrying the key
     try:
@@ -181,28 +201,34 @@ def api_client(api_key: str) -> anthropic.Anthropic:
 
 
 class Api:
-    def __init__(self, key: str):
-        self.key = key
+    def __init__(self, key: str, timeout: int = 60):
+        self.key, self.timeout = key, timeout
+
+    def __getstate__(self) -> dict[str, Any]:
+        return {"key": self.key, "timeout": self.timeout}
 
     @cached_property
     def messages(self):
-        return api_client(self.key).with_options(timeout=60, max_retries=1).messages
+        return api_client(self.key).with_options(timeout=self.timeout, max_retries=1).messages
 
 
 def run(client: check.Client, api, providers: list[dict], day: str, cache: Path = CACHE,
         apart=frame.alone) -> dict[str, Any]:
-    prices, reasons = {}, {}
+    prices, reasons, spent = {}, {}, 0
     for provider in providers:
         if any(market["takes"] for market in provider["markets"].values()):
-            name = provider["id"]
+            name, before = provider["id"], set(cache.glob("*.json"))
             try:
                 prices[name] = apart(price, client, api, provider, cache)
+                judged = prices[name].get("judgment", {})
+                spent += 0 if judged.get("cached") else judged.get("cost_usd", 0)
             except frame.Lost as loss:
                 reasons[name] = str(loss)
+                spent += sum((kept(path) or {}).get("cost_usd", 0) for path in set(cache.glob("*.json")) - before)
                 prices[name] = {"url": provider["urls"]["pricing"]["url"], "status": "unreadable",
                                 "note": f"our reading of this page {loss}", "fits_one_sentence": None}
-    spent = sum(p.get("judgment", {}).get("cost_usd", 0) for p in prices.values()
-                if not p.get("judgment", {}).get("cached"))
+            if losses := [*filter(None, [reasons.get(name)]), *client.losses()]:
+                reasons[name] = "; ".join(losses)
     return {"date": day, "rubric": RUBRIC_ID, "model": MODEL, "cost_usd_this_run": round(spent, 6),
             "providers": prices, **({"lost": reasons} if reasons else {})}
 
@@ -222,6 +248,6 @@ def main() -> None:
         sys.exit("no host is known to have answered, so nothing was written" + frame.told(results))
     PRICES.mkdir(exist_ok=True)
     out = PRICES / f"{day}.json"
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
+    frame.write(out, results)
     print(f"{len(results['providers'])} prices read for ${results['cost_usd_this_run']:.4f}, "
           f"written to {out.relative_to(PRICES.parents[2])}{frame.told(results)}")

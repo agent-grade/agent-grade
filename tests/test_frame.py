@@ -1,5 +1,9 @@
 import copy
 import json
+import os
+import signal
+import subprocess
+import sys
 import time
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,7 +13,8 @@ import pytest
 
 from agent_grade import check, frame, price
 
-from in_a_child import DiesOnArrival, Judge, at_once, cut_short, hang, learn, leave, to_the_site
+from in_a_child import (DiesOnArrival, Judge, at_once, hang, judge_then_hang, learn, leave, nothing,
+                        start_a_stubborn_process, to_the_site, write_as_answer)
 from test_manifest import TAKER
 
 BRIEFLY = partial(frame.alone, seconds=4)
@@ -57,17 +62,67 @@ def provider(name):
 
 
 @pytest.mark.parametrize("work, reason", [
-    (hang, "stopped after 1 seconds"), (leave, "ended with exit code 3"), (cut_short, "ended with exit code 5"),
+    (hang, "stopped after 1 seconds"), (leave, "ended with exit code 3"), (partial(write_as_answer, said=b"\x80\x04 half", code=5), "ended with exit code 5"),
+    (partial(write_as_answer, said=b"", code=0), "gave no readable answer"),
+    (partial(write_as_answer, said=b"\x80\x04]q\x00.", code=0), "gave no readable answer"),
     (partial(learn, answer=float("nan")), "failed with ValueError"), (partial(learn, answer=object), "failed with TypeError")])
 def test_work_that_hangs_dies_or_cannot_be_written_is_lost_with_its_reason(work, reason):
     with pytest.raises(frame.Lost, match=reason):
         frame.alone(work, check.Client(), seconds=1)
 
 
-def test_a_child_that_dies_at_its_start_is_given_up(monkeypatch):
-    monkeypatch.setattr(frame, "GRACE", 1)
-    with pytest.raises(frame.Lost):
-        frame.alone(learn, check.Client(), DiesOnArrival(), seconds=1)
+def test_a_child_that_dies_at_its_start_is_lost():
+    with pytest.raises(frame.Lost, match="ended with exit code 4"):
+        frame.alone(learn, check.Client(), DiesOnArrival())
+
+
+def gone(pids):
+    left = [int(pid) for pid in pids.read_text().split()]
+    for _ in range(100):
+        left = [pid for pid in left if subprocess.run(["ps", "-p", str(pid)], capture_output=True).returncode == 0]
+        if len(left) == 0:
+            return True
+        time.sleep(0.05)
+    return False
+
+
+@pytest.mark.parametrize("then", [nothing, leave, hang])
+def test_nothing_the_work_started_outlives_it(then, tmp_path):
+    try:
+        frame.alone(start_a_stubborn_process, check.Client(), tmp_path / "pids", then, seconds=3)
+    except frame.Lost:
+        pass
+    assert gone(tmp_path / "pids")
+
+
+def test_nothing_the_work_started_outlives_the_parent(tmp_path):
+    pids = tmp_path / "pids"
+    code = "import sys, pathlib; from in_a_child import wait_for_it; wait_for_it(pathlib.Path(sys.argv[1]))"
+    parent = subprocess.Popen([sys.executable, "-c", code, str(pids)], env={**os.environ, "PYTHONPATH": os.path.dirname(__file__)})
+    while not (pids.exists() and pids.read_text()):
+        time.sleep(0.05)
+    parent.kill()
+    parent.wait()
+    assert gone(pids)
+
+
+def test_time_in_which_the_machine_did_not_run_us_is_not_counted():
+    code = "from agent_grade import check, frame; from in_a_child import sleep; print(frame.alone(sleep, check.Client(), 3, seconds=2))"
+    parent = subprocess.Popen([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": os.path.dirname(__file__)},
+                              stdout=subprocess.PIPE, text=True)
+    time.sleep(1)
+    parent.send_signal(signal.SIGSTOP)
+    time.sleep(3)
+    parent.send_signal(signal.SIGCONT)
+    assert parent.communicate()[0] == "done\n"
+
+
+def test_a_file_is_written_whole_or_not_at_all(tmp_path):
+    out = tmp_path / "night.json"
+    frame.write(out, {"a": 1})
+    with pytest.raises(TypeError):
+        frame.write(out, {"a": object()})
+    assert json.loads(out.read_text()) == {"a": 1} and list(tmp_path.iterdir()) == [out]
 
 
 def test_what_a_client_learned_about_a_host_comes_back_even_when_the_work_is_lost():
@@ -82,8 +137,10 @@ def test_what_a_client_learned_about_a_host_comes_back_even_when_the_work_is_los
 
 def test_each_bad_provider_costs_only_its_own_line_of_the_checks(client):
     night = check.run(client, [provider(n) for n in ("drip", "broken", "endless", "good")], "2026-11-07", {}, BRIEFLY)
-    assert night["lost"] == {"drip": "stopped after 4 seconds", "broken": "failed with ValueError"}
-    for name in night["lost"]:
+    assert night["lost"] == {
+        "drip": "stopped after 4 seconds", "broken": "failed with ValueError",
+        "endless": "; ".join(f"https://endless.example/{slot} is longer than 20000000 bytes" for slot in ("docs", "pricing"))}
+    for name in ("drip", "broken"):
         told = json.dumps(night["providers"][name])
         assert told.count('"unreadable"') == 12 and night["lost"][name] in told
     assert night["providers"]["endless"]["urls"]["docs"]["note"] == "longer than 20000000 bytes"
@@ -100,6 +157,14 @@ def test_each_bad_provider_costs_only_its_own_line_of_the_prices(client, tmp_pat
     assert night["providers"]["drip"] == {
         "url": "https://drip.example/pricing", "status": "unreadable", "fits_one_sentence": None,
         "note": "our reading of this page stopped after 4 seconds"}
+
+
+def test_what_was_paid_before_a_loss_is_kept_and_counted(client, tmp_path, monkeypatch):
+    judge = Judge({"fits_one_sentence": True, "sentence": "1.3%.", "why_not": None, "excerpts": []})
+    monkeypatch.setattr(price, "price", judge_then_hang)
+    monkeypatch.setattr("in_a_child.price.price", price.price)
+    night = price.run(client, judge, [provider("good")], "2026-11-07", tmp_path, BRIEFLY)
+    assert "good" in night["lost"] and night["cost_usd_this_run"] == 0.00005 and len(list(tmp_path.iterdir())) == 1
 
 
 def test_a_later_run_of_one_provider_keeps_the_losses_of_the_others(monkeypatch, tmp_path):

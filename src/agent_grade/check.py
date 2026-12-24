@@ -23,6 +23,7 @@ GAP_SECONDS = 1.0
 TIMEOUT_SECONDS = 20
 MAX_BYTES = 20_000_000
 MAX_ROBOTS_BYTES = 500 * 1024
+TOO_LONG = f"longer than {MAX_BYTES} bytes"
 STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
@@ -31,6 +32,8 @@ GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
 OPERATIONS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 REDIRECTS = {301, 302, 303, 307, 308}
 MAX_HOPS = 5
+LINK = re.compile(r"https?://[^)\s]")
+LINK_ENDS = re.compile(r"[)\s]")
 DISALLOWED = "robots.txt disallows it for our HTTP client"
 ROBOTS_EXEMPT_PROBES = {"https://sandbox-api.paddle.com/transactions", "https://api-epdev.rozetkapay.com/api/payments/v1/new"}
 TESTS = {
@@ -87,7 +90,7 @@ def urlopen(method: str, url: str, body: bytes | None, headers: dict[str, str]) 
         with reply:
             read = reply.read(MAX_BYTES + 1)
             if len(read) > MAX_BYTES:
-                return Response(None, url, "", b"", time.monotonic() - started, f"longer than {MAX_BYTES} bytes")
+                return Response(None, url, "", b"", time.monotonic() - started, TOO_LONG)
             return Response(reply.status, url, reply.headers.get("content-type", ""), read,
                             time.monotonic() - started, location=reply.headers.get("location"))
     except (OSError, ValueError, http.client.HTTPException) as error:
@@ -144,6 +147,7 @@ class Client:
         self.robots: dict[str, list[tuple[bool, str]] | str] = {}
         self.last: dict[str, float] = {}
         self.answered = False
+        self.cut: list[str] = []
 
     def request(self, method: str, url: str, body: bytes | None = None, headers: dict | None = None) -> Response:
         for _ in range(MAX_HOPS + 1):
@@ -166,12 +170,24 @@ class Client:
             if reply.status is None or reply.status >= 500:
                 self.robots[origin] = f"robots.txt unreachable ({reply.note or f'HTTP {reply.status}'}), so all disallowed"
             else:
-                self.robots[origin] = robots_rules(reply.body[:MAX_ROBOTS_BYTES].decode("utf-8", "replace")) if reply.status == 200 else []
+                self.robots[origin] = robots_rules(self._robots_text(reply)) if reply.status == 200 else []
         rules = self.robots[origin]
         if isinstance(rules, str):
             return rules
         path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
         return None if robots_allow(rules, path) else DISALLOWED
+
+    def losses(self) -> list[str]:
+        found, self.cut = list(dict.fromkeys(self.cut)), []
+        return found
+
+    def _robots_text(self, reply: Response) -> str:
+        body = reply.body
+        if len(body) > MAX_ROBOTS_BYTES:
+            self.cut.append(f"{reply.url} was read only to byte {MAX_ROBOTS_BYTES}")
+            read = body[:MAX_ROBOTS_BYTES + 1]
+            body = read[:max(read.rfind(b"\n"), read.rfind(b"\r")) + 1]
+        return body.decode("utf-8", "replace")
 
     def _robots_txt(self, url: str) -> Response:
         reply = self._send("GET", url, None, {})
@@ -189,7 +205,9 @@ class Client:
             self.sleep(wait)
         reply = self.send(method, url, body, headers)
         self.last[host] = self.clock()
-        self.answered = self.answered or reply.status is not None
+        if reply.note == TOO_LONG:
+            self.cut.append(f"{url} is {TOO_LONG}")
+        self.answered = self.answered or reply.status is not None or reply.note == TOO_LONG
         return reply
 
 
@@ -255,8 +273,22 @@ def llms_txt(result: dict) -> dict:
         return _carried(result)
     if "html" in result["content_type"]:
         return {"status": "ok", "present": False, "note": "answers with an HTML page, not an llms.txt"}
-    links = re.findall(r"\]\((https?://[^)\s]+)\)", result["body"].decode("utf-8", "replace"))
-    return {"status": "ok", "present": True, "links": len(links)}
+    return {"status": "ok", "present": True, "links": count_links(result["body"].decode("utf-8", "replace"))}
+
+
+def count_links(text: str) -> int:
+    count, taken, end = 0, 0, None
+    for opened in re.finditer(r"\]\(", text):
+        at = opened.end()
+        if opened.start() < taken:
+            continue
+        if end is None or end.start() < at:
+            end = LINK_ENDS.search(text, at)
+        if end is None:
+            break
+        if end[0] == ")" and LINK.match(text, at, end.start()):
+            count, taken = count + 1, end.end()
+    return count
 
 
 def spec(result: dict) -> dict:
@@ -266,13 +298,13 @@ def spec(result: dict) -> dict:
         document = json.loads(result["body"])
     except (ValueError, RecursionError):
         return {"status": "ok", "present": False, "note": "the API reference is a page, not a spec file"}
-    if not isinstance(document, dict) or not (document.get("openapi") or document.get("swagger")):
+    version = (document.get("openapi") or document.get("swagger")) if isinstance(document, dict) else None
+    if not version or not isinstance(version, str):
         return {"status": "ok", "present": False, "note": "JSON, but not an OpenAPI or Swagger document"}
     try:
         linted = lint(document)
     except (AttributeError, TypeError):
         return {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
-    version = str(document.get("openapi") or document.get("swagger"))
     return {"status": "ok", "present": True, "lint": linted,
             "format": f"openapi {version}" if SPEC_VERSION.fullmatch(version) else "openapi, unknown version"}
 
@@ -424,7 +456,9 @@ def tests() -> dict:
 def latest_before(day: str, root: Path = RESULTS) -> dict:
     latest = {}
     for path in sorted(path for path in root.glob("*.json") if path.stem < day):
-        latest.update(json.loads(path.read_text())["providers"])
+        for provider, entry in json.loads(path.read_text())["providers"].items():
+            read = {slot: result for slot, result in entry["urls"].items() if "sha256" in result}
+            latest.setdefault(provider, {"urls": {}})["urls"].update(read)
     return latest
 
 
@@ -438,6 +472,8 @@ def run(client: Client, providers: list[dict], day: str, previous: dict, apart=f
             except frame.Lost as loss:
                 reasons[name] = str(loss)
                 found[name] = lost(provider, str(loss))
+            if losses := [*filter(None, [reasons.get(name)]), *client.losses()]:
+                reasons[name] = "; ".join(losses)
     return {"date": day, "user_agent": USER_AGENT, "tests": tests(), "providers": found,
             **({"lost": reasons} if reasons else {})}
 
@@ -468,5 +504,5 @@ def main() -> None:
         results["providers"] = {**before["providers"], **results["providers"]}
         if still or "lost" in results:
             results["lost"] = {**still, **results.get("lost", {})}
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
+    frame.write(out, results)
     print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}{frame.told(results)}")

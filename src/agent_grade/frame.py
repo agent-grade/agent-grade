@@ -1,13 +1,23 @@
 import json
-import multiprocessing
+import os
+import pickle
 import signal
+import subprocess
+import sys
+import tempfile
+import time
 import traceback
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
-SECONDS = 180
-GRACE = 30
-SPAWN = multiprocessing.get_context("spawn")
+SECONDS = 240
+CHILD = """import os, signal, sys
+if not os.fork():  # ends the whole group once the parent is gone, however busy the work is
+    os.read(0, 1)
+    os.killpg(0, signal.SIGKILL)
+from agent_grade.frame import child
+child(int(sys.argv[1]))"""
 
 
 class Lost(Exception):
@@ -24,40 +34,51 @@ def here(work: Callable, *args: Any) -> Any:
         raise Lost(f"failed with {type(error).__name__}") from error
 
 
-def alone(work: Callable, client: Any, *args: Any, seconds: int = SECONDS) -> Any:
-    ours, theirs = SPAWN.Pipe(duplex=False)
-    child = SPAWN.Process(target=_child, args=(theirs, seconds, work, client, *args))
-    before = signal.signal(signal.SIGALRM, _give_up)
-    signal.alarm(seconds + GRACE)
-    try:
-        child.start()
-        theirs.close()
-        found, after = ours.recv()
-        child.join()
-    except (EOFError, OSError):
-        child.join()
-        raise Lost(f"stopped after {seconds} seconds" if child.exitcode == -signal.SIGALRM else
-                   f"ended with exit code {child.exitcode}") from None
-    finally:
-        signal.alarm(0)
-        signal.signal(signal.SIGALRM, before)
-    vars(client).update((name, value) for name, value in vars(after).items() if not callable(value))
+def alone(work: Callable, client: Any, *args: Any, seconds: float = SECONDS) -> Any:
+    with tempfile.TemporaryFile() as asked, tempfile.TemporaryFile() as answer:
+        pickle.dump(sys.path, asked)
+        pickle.dump((work, client, args), asked)
+        asked.seek(0)
+        process = subprocess.Popen([sys.executable, "-P", "-c", CHILD, str(asked.fileno())], process_group=0,
+                                   stdin=subprocess.PIPE, stdout=answer, pass_fds=[asked.fileno()])
+        try:
+            code = _wait(process, seconds)
+        finally:
+            _end(process)
+        answer.seek(0)
+        try:
+            found, after = pickle.load(answer)
+        except Exception:
+            raise Lost(f"stopped after {seconds} seconds" if code is None else
+                       f"ended with exit code {code}" if code else "gave no readable answer") from None
+    vars(client).update(after)
     if isinstance(found, Lost):
         raise found
     return found
 
 
-def _give_up(*_: Any) -> None:
-    raise Lost("never started or never ended")
-
-
-def _child(out, seconds: int, work: Callable, client: Any, *args: Any) -> None:
-    signal.alarm(seconds)  # the kernel ends the process even inside a regex, and also when the parent is gone
+def child(asked: int) -> None:
+    answer = os.fdopen(os.dup(1), "wb")
+    os.dup2(2, 1)
+    with os.fdopen(asked, "rb") as request:
+        sys.path[:] = pickle.load(request)
+        work, client, args = pickle.load(request)
     try:
         found = here(_writable, work, client, *args)
     except Lost as lost:
         found = lost
-    out.send((found, client))
+    with answer:
+        pickle.dump((found, {name: value for name, value in vars(client).items() if not callable(value)}), answer)
+
+
+def write(path: Path, record: Any) -> None:
+    draft = path.with_name(f".{path.name}")
+    draft.write_text(json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", errors="replace")
+    draft.replace(path)
+
+
+def told(results: dict) -> str:
+    return "".join(f"; lost {name}: {reason}" for name, reason in results.get("lost", {}).items())
 
 
 def _writable(work: Callable, *args: Any) -> Any:
@@ -66,5 +87,18 @@ def _writable(work: Callable, *args: Any) -> Any:
     return found
 
 
-def told(results: dict) -> str:
-    return "".join(f"; lost {name}: {reason}" for name, reason in results.get("lost", {}).items())
+def _wait(process: subprocess.Popen, seconds: float) -> int | None:
+    while process.poll() is None and seconds > 0:
+        before = time.monotonic()
+        time.sleep(0.05)
+        seconds -= min(time.monotonic() - before, 1)  # a longer pause is a machine too busy to run us, or the child
+    return process.returncode
+
+
+def _end(process: subprocess.Popen) -> None:
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    process.wait()
+    process.stdin.close()
