@@ -1,8 +1,11 @@
+import gzip
+import http.client
 import json
 import shutil
 import tarfile
 import tempfile
 import urllib.request
+import zlib
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -63,7 +66,7 @@ def data_folder(clone: Path = DATA, copies: Path = COPIES) -> Path:
     if not today.is_dir():
         try:
             download(today)
-        except (OSError, tarfile.TarError):
+        except OSError:
             older = sorted(copies.glob("20*"))
             if not older:
                 raise
@@ -77,25 +80,51 @@ def data_folder(clone: Path = DATA, copies: Path = COPIES) -> Path:
 def download(folder: Path) -> None:
     folder.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder.parent) as scratch:
-        with urllib.request.urlopen(ARCHIVE, timeout=30) as reply, tarfile.open(fileobj=reply, mode="r|gz") as archive:
-            archive.extractall(scratch, filter="data")
-        next(Path(scratch).glob("*/data/payments")).rename(folder)
+        packed = Path(scratch) / "main.tar.gz"
+        try:
+            with urllib.request.urlopen(ARCHIVE, timeout=30) as reply, packed.open("wb") as out:
+                shutil.copyfileobj(reply, out)
+            with gzip.open(packed) as whole:
+                while whole.read(1 << 20):
+                    pass
+            with tarfile.open(packed) as archive:
+                archive.extractall(scratch, filter="data")
+            next(Path(scratch).glob("*/data/payments")).rename(folder)
+        except (OSError, EOFError, zlib.error, http.client.HTTPException, tarfile.TarError, StopIteration) as error:
+            raise OSError(f"could not download the data from {ARCHIVE}: {error!r}") from error
+
+
+def countries(data: Path) -> dict[str, str]:
+    return json.loads((data / "countries.json").read_text())
+
+
+def readable(providers: Path) -> tuple[list[dict], list[dict]]:
+    read, newer = [], []
+    for path in sorted(providers.glob("*.json")):
+        provider = json.loads(path.read_text())
+        (newer if manifest.check(provider) else read).append(provider)
+    return read, newer
 
 
 def find(country: str, task: str, data: Path = DATA) -> dict[str, Any]:
     wanted = country.strip().casefold()
-    code = next((c for c, name in manifest.COUNTRIES.items()
+    names = countries(data)
+    code = next((c for c, name in names.items()
                  if wanted in (c.casefold(), name.casefold(), f"{name} ({c})".casefold())), None)
     if code is None:
         return {"task": task, "country": country, "measured": False,
-                "note": f"No measured country matches this, which says nothing about who serves it. Measured: {MEASURED}."}
+                "note": "No measured country matches this, which says nothing about who serves it. "
+                        f"Measured: {', '.join(f'{name} ({c})' for c, name in names.items())}."}
     checked, priced, tried = (latest(data / folder) for folder in ("results", "prices", "models"))
-    here = [p for p in manifest.load(data / "providers") if code in p["markets"]]
+    read, newer = readable(data / "providers")
+    here = [p for p in read if code in p["markets"]]
+    unread = [p["name"] for p in newer if code in p["markets"]]
     return {
         "task": task,
-        "country": manifest.COUNTRIES[code],
+        "country": names[code],
         "measured": True,
         "how_to_read": HOW_TO_READ,
+        **({"needs_a_newer_version_of_this_tool": unread} if unread else {}),
         "providers": [taker(p, p["markets"][code], checked.get(p["id"]), priced.get(p["id"]), tried.get(p["id"]))
                       for p in here if p["markets"][code]["takes"]],
         "do_not_take_businesses_registered_there": [
