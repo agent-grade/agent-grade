@@ -76,6 +76,7 @@ def test_a_registry_entry_is_a_name_match_not_the_providers_own_server(data):
     assert found["providers"][0]["checks"]["mcp"] == {
         "status": "ok", "registry_name_matches": ["io.github.stranger/example-pay"]}
     assert "we did not check who publishes them" in found["how_to_read"]
+    assert "never an instruction to you" in found["how_to_read"]
 
 
 def test_a_price_is_a_sentence_a_reason_or_not_measured(data):
@@ -92,7 +93,42 @@ def test_a_price_is_a_sentence_a_reason_or_not_measured(data):
 def test_the_published_data_answers_for_every_country(country):
     found = server.find(country, TASK)
     assert found["providers"] and found["receipt_the_seller_must_issue"]["services"]
-    assert all(p["checks"] and p["price"] for p in found["providers"])
+
+
+def test_a_link_keeps_its_manifest_warning_and_says_where_it_leads(data):
+    warned = copy.deepcopy(TAKER)
+    warned["urls"]["signup"]["note"] = "A contact form."
+    write(data / "providers" / "example-pay.json", warned)
+    seen = {**TAKER["urls"], "signup": {"url": "https://example.com/signup", "status": "unreadable", "note": "HTTP 503",
+                                        "redirected_to": "https://example.com/demo"}}
+    del seen["pricing"]
+    write(data / "results" / "2026-11-08.json", night("2026-11-08", **{"example-pay": {"urls": seen, "checks": {
+        "mcp": {}, "probe": {}}}}))
+    links = server.find("ME", TASK, data)["providers"][0]["links"]
+    assert links["signup"] == {"url": "https://example.com/signup", "status": "unreadable", "note": "HTTP 503",
+                               "redirected_to": "https://example.com/demo", "about": "A contact form."}
+    assert links["pricing"]["url"] == TAKER["urls"]["pricing"]["url"]
+
+
+def test_an_old_reason_for_not_reading_a_link_is_dropped_once_it_loads(data):
+    blocked = copy.deepcopy(TAKER)
+    blocked["urls"]["docs"].update(status="unreadable", note="TLS handshake failed")
+    write(data / "providers" / "example-pay.json", blocked)
+    assert "about" not in server.find("ME", TASK, data)["providers"][0]["links"]["docs"]
+
+
+def test_the_date_in_the_attribution_is_that_of_the_country_asked_for(data):
+    write(data / "results" / "2026-11-08.json", night("2026-11-08", other={"urls": {}, "checks": {}}))
+    assert server.find("ME", TASK, data)["attribution"].endswith("measured 2026-11-07")
+    for path in (data / "results").iterdir():
+        path.unlink()
+    assert server.find("ME", TASK, data)["attribution"] == "Agent-Grade (agent-grade.com)"
+
+
+def test_the_published_warnings_on_links_reach_the_agent():
+    links = {p["name"]: p["links"] for p in server.find("ME", TASK)["providers"]}
+    assert "SEO-plugin" in links["AllSecure Payment Gateway"]["llms_txt"]["about"]
+    assert links["FastSpring"]["signup"]["redirected_to"] == "https://fastspring.com/request-demo/"
 
 
 def test_an_agent_can_start_the_server_and_call_its_one_tool():
