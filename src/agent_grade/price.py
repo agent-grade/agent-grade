@@ -105,7 +105,11 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
     if message["stop_reason"] != "end_turn":
         return {"status": "unreadable", "note": f"the model stopped with {message['stop_reason']}",
                 "usage": message["usage"], "cost_usd": cost(message["usage"]), "cached": False}
-    answer = json.loads(next(block["text"] for block in message["content"] if block["type"] == "text"))
+    try:
+        answer = json.loads("".join(block["text"] for block in message["content"] if block["type"] == "text"))
+    except ValueError:
+        return {"status": "not judged", "note": "the answer was not the JSON asked for",
+                "usage": message["usage"], "cost_usd": cost(message["usage"]), "cached": False}
     found = {"status": "ok", "rubric": RUBRIC_ID, "method_sha256": method_sha256(), "model": message["model"],
              "effort": EFFORT, "usage": message["usage"], "cost_usd": cost(message["usage"]), **answer,
              "excerpts_found_on_page": verified(answer["excerpts"], text)}

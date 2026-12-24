@@ -136,6 +136,18 @@ def test_a_failed_api_call_leaves_the_price_not_judged_and_uncached(tmp_path):
     assert (found["status"], found["fits_one_sentence"]) == ("not judged", None) and list(tmp_path.iterdir()) == []
 
 
+def test_an_answer_that_is_not_json_is_not_judged_and_does_not_stop_the_night(tmp_path):
+    class Prose(Api):
+        def create(self, **params):
+            reply = {**super().create(**params).to_dict(), "content": [{"type": "text", "text": "I cannot say."}]}
+            return type("Message", (), {"to_dict": lambda _: reply})()
+
+    web = Web({"https://example.com/pricing": (200, "text/html", b"<p>2% per payment</p>")})
+    night = price.run(web.client(), Prose(), [provider()], "2026-11-07", tmp_path)
+    assert night["providers"]["example-pay"]["status"] == "not judged"
+    assert night["cost_usd_this_run"] > 0 and list(tmp_path.iterdir()) == []
+
+
 def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_path):
     offline(monkeypatch)
     monkeypatch.setattr(price, "PRICES", tmp_path / "prices")

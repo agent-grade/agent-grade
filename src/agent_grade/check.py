@@ -25,6 +25,7 @@ STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
 GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
+OPERATIONS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 REDIRECTS = {301, 302, 303, 307, 308}
 MAX_HOPS = 5
 DISALLOWED = "robots.txt disallows it for our HTTP client"
@@ -233,8 +234,8 @@ def spec(result: dict) -> dict:
 
 
 def lint(document: dict) -> dict:
-    operations = [op for item in (document.get("paths") or {}).values()
-                  for method, op in item.items() if isinstance(op, dict) and method != "parameters"]
+    operations = [op for item in (document.get("paths") or {}).values() if isinstance(item, dict)
+                  for method, op in item.items() if method in OPERATIONS and isinstance(op, dict)]
     ids = [op.get("operationId") for op in operations if op.get("operationId")]
     return {
         "operations": len(operations),

@@ -158,6 +158,11 @@ def test_an_openapi_spec_is_linted_by_rules():
     assert check.spec({"status": "ok", "body": b"<html>docs</html>"})["present"] is False
 
 
+def test_a_path_item_that_is_empty_or_an_extension_is_not_an_operation():
+    paths = {"/pay": None, "/refund": {"post": {"summary": "Refund"}, "x-internal": {"owner": "payments"}}}
+    assert check.lint({"openapi": "3.0.0", "paths": paths})["operations"] == 1
+
+
 def test_a_status_page_is_machine_readable_when_its_api_lists_components():
     web = Web({"https://status.example/api/v2/summary.json": (200, "application/json",
                                                               b'{"components": [{"name": "API"}, {"name": "Checkout"}]}')})
