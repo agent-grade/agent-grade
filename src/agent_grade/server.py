@@ -7,7 +7,7 @@ import tarfile
 import tempfile
 import urllib.request
 import zlib
-from collections.abc import Callable
+from collections.abc import Callable, Set
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -39,10 +39,16 @@ NOTHING_KNOWN = (
     "known here about any provider, which does not mean that none takes the business. Try again with a network "
     "connection, or read https://agent-grade.com.")
 BAD_FORM = (AttributeError, KeyError, OSError, RecursionError, TypeError, ValueError)
-ADDRESS = re.compile(r"\S*(?:://|@)\S*|www\.\S*|(?<![\w.%-])[\w-]+(?:\.[\w-]+)*\.[^\W\d_][\w-]+(?::\d+)?[/?#]\S*", re.I)
+DOMAIN = r"[\w-]+(?:\.[\w-]+)*\.[^\W\d_][\w-]+"
+ADDRESS = re.compile(
+    r"\S*(?:://|@)\S*|www\.\S*|\b(?:javascript|vbscript|data|mailto|tel|sms|file|blob):\S+|\[[\da-f.]*:[\da-f:.]*\]\S*"
+    r"|(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d%])\S*"
+    rf"|{DOMAIN}\.?(?::\d|[/?#])\S*|(?<![\w.%-])(?P<bare>{DOMAIN})", re.I)
+FILES = {"html", "json", "pdf", "txt"}
 UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U0001d159\U000e0100-\U000e01ef]")
 
 PRICE_STATUSES = {"ok", "not found", "unreadable", "not judged"}
+REQUEST_STATUSES = {"ok", "not measured", "not judged"}
 LINKS = {"signup": "Sign-up", "docs": "Docs", "api_reference": "API reference", "pricing": "Pricing"}
 
 server = MCPServer(
@@ -121,25 +127,30 @@ def visible(text: str) -> str:
     return " ".join("".join(c if c.isprintable() else " " for c in UNSEEN.sub("", text)).split())
 
 
-def plain(text: str) -> str:
-    return re.sub(r"([\\`\[\]<>]|^#)", r"\\\1", visible(text))
+def quoted(text: str, limit: int, known: Set[str] = frozenset()) -> str:
+    def address(found: re.Match) -> str:
+        start, _, end = (found["bare"] or "").rpartition(".")
+        if found[0].casefold() in known or end.casefold() in FILES or end[:1].isupper() and not end.isascii():
+            return found[0]
+        if end[:1].isupper():
+            return f"{ADDRESS.sub(address, start)}. {end}"
+        return "(address left out)"
+
+    line = ADDRESS.sub(address, visible(text[:4 * limit])).replace('"', "'")
+    line = line if len(line) <= limit else line[:limit].rstrip() + "…"
+    return '"' + re.sub(r"([\\`\[\]<>])", r"\\\1", line) + '"'
 
 
-def in_quotes(text: str, limit: int) -> str:
-    line = visible(text).replace('"', "'")
-    return f'"{plain(line if len(line) <= limit else line[:limit].rstrip() + "…")}"'
+def own_addresses(name: str, *urls: str | None) -> Set[str]:
+    hosts = [(urlsplit(url).hostname or "").split(".") for url in urls if url]
+    brands = {word for word in name.casefold().split() if any(word.partition(".")[0] in host for host in hosts)}
+    return brands.union(".".join(host[at:]) for host in hosts for at in range(len(host) - 1))
 
 
-def quoted(text: str, limit: int) -> str:
-    return in_quotes(ADDRESS.sub("(address left out)", visible(text[:4 * limit])), limit)
-
-
-def own(record: Any) -> Any:
-    if isinstance(record, dict):
-        return {plain(key): own(value) for key, value in record.items()}
-    if isinstance(record, list):
-        return [own(value) for value in record]
-    return plain(record) if isinstance(record, str) else record
+def file_names(paths: list[Path]) -> list[str]:
+    known = [path for path in paths if manifest.ID.fullmatch(path.stem)]
+    return [*(path.stem if path.parent.name == "providers" else f"{path.parent.name}/{path.name}" for path in known),
+            *(["a file with a name of no known form"] if len(known) < len(paths) else [])]
 
 
 def read(path: Path) -> Any:
@@ -148,8 +159,8 @@ def read(path: Path) -> Any:
 
 def countries(data: Path) -> dict[str, str] | None:
     try:
-        names = own(read(data / "countries.json"))
-        return names if all(isinstance(name, str) for name in names.values()) else None
+        names = read(data / "countries.json")
+        return names if all(manifest.COUNTRY.fullmatch(code) and name.strip() for code, name in names.items()) else None
     except BAD_FORM:
         return None
 
@@ -163,21 +174,21 @@ def fits(problems: Callable[[dict], list[str]], record: dict) -> bool:
 
 def readable(data: Path, code: str) -> tuple[list[dict], list[str]]:
     if data == DATA:
-        return own(manifest.load(data / "providers")), []
+        return manifest.load(data / "providers"), []
     providers, unread = [], []
     for path in sorted((data / "providers").glob("*.json")):
         try:
-            provider = own(read(path))
+            provider = read(path)
         except BAD_FORM:
-            unread.append(path.stem)
+            unread.append(path)
             continue
         if fits(manifest.check, provider) and provider.get("id") == path.stem:
             providers.append(provider)
             continue
         markets = provider.get("markets") if isinstance(provider, dict) else None
         if not isinstance(markets, dict) or code in markets:
-            unread.append(path.stem)
-    return providers, unread
+            unread.append(path)
+    return providers, file_names(unread)
 
 
 def receipts(data: Path, code: str) -> tuple[dict | None, list[str]]:
@@ -185,7 +196,7 @@ def receipts(data: Path, code: str) -> tuple[dict | None, list[str]]:
     if not path.is_file():
         return None, []
     try:
-        note = own(read(path))
+        note = read(path)
     except BAD_FORM:
         note = None
     return (note, []) if fits(manifest.receipts_problems, note) else (None, ["the receipt notes"])
@@ -201,8 +212,8 @@ def latest(folder: Path) -> tuple[dict[str, dict[str, Any]], list[str]]:
             found.update({id_: {**(entry if isinstance(entry, dict) else {}), "date": day}
                           for id_, entry in providers.items()})
         except BAD_FORM:
-            unread.append(f"{folder.name}/{path.name}")
-    return found, unread
+            unread.append(path)
+    return found, file_names(unread)
 
 
 def find(country: str, task: str, data: Path = DATA) -> str:
@@ -210,8 +221,8 @@ def find(country: str, task: str, data: Path = DATA) -> str:
     names = listed or manifest.COUNTRIES
     code = country_code(country, names)
     if code is None:
-        return (f"No measured country matches {country!r}, which says nothing about who serves it. "
-                f"Measured: {', '.join(f'{name} ({c})' for c, name in names.items())}."
+        return (f"No measured country matches {quoted(country, 80)}, which says nothing about who serves it. "
+                f"Measured: {', '.join(f'{quoted(name, 80)} ({c})' for c, name in names.items())}."
                 + ("" if listed else " This version of the tool cannot read the newer list of countries; update the tool."))
     (checked, no_checks), (priced, no_prices), (tried, no_tries) = (
         latest(data / folder) for folder in ("results", "prices", "models"))
@@ -221,23 +232,24 @@ def find(country: str, task: str, data: Path = DATA) -> str:
     here = [p for p in providers if code in p["markets"]]
     takers = [taker(p, p["markets"][code], checked.get(p["id"]), priced.get(p["id"]), tried.get(p["id"]))
               for p in here if p["markets"][code]["takes"]]
-    refusers = [f"- {p['name']}: {p['markets'][code]['why']} {p['markets'][code]['evidence']['source']}"
-                for p in here if not p["markets"][code]["takes"]]
+    refusers = [refuser(p, p["markets"][code]) for p in here if not p["markets"][code]["takes"]]
+    named = quoted(names[code], 80)
     dates = sorted({checked[p["id"]]["date"] for p in here if p["id"] in checked})
     return "\n\n".join([
-        f"# {task.capitalize()}: a business registered in {names[code]}",
+        f"# {task.capitalize()}: a business registered in {named}",
         "Do this: drop the providers whose limit or \"no\" rules this owner out; tell the owner what is not "
         "stated and has to be asked; " + ("plan the receipt below before taking the first payment." if note else
-                     f"find out which receipt the seller must issue. No receipt rules were read for {names[code]}."),
+                     f"find out which receipt the seller must issue. No receipt rules were read for {named}."),
         "## Providers that may take the business",
         *(takers or ["None measured takes it."]),
         *(["## Do not take a business registered there", "\n".join(refusers)] if refusers else []),
-        *([f"## The receipt the seller must issue (read {note['checked']})", note["summary"],
-           *(["Services for it: " + "; ".join(f"{s['name']} {s['source']}" for s in note["services"]) + "."]
+        *([f"## The receipt the seller must issue (read {note['checked']})", quoted(note["summary"], 1200),
+           *(["Services for it: " + "; ".join(
+               f"{quoted(s['name'], 80, own_addresses(s['name'], s['source']))} {s['source']}" for s in note["services"]) + "."]
              if note.get("services") else []),
            f"Open questions and sources: {RECORDS}/receipts/{code}.json"] if note else []),
         *(["## Measured, but not readable by this version of the tool",
-           f"{plain(', '.join(unread))}: too new, or damaged on the way here. Update the tool, or ask again tomorrow."]
+           f"{', '.join(unread)}: too new, or damaged on the way here. Update the tool, or ask again tomorrow."]
           if unread else []),
         "## How far to trust this", HOW_TO_READ,
         "Source: Agent-Grade (agent-grade.com)"
@@ -248,16 +260,23 @@ def find(country: str, task: str, data: Path = DATA) -> str:
 
 def taker(provider: dict, market: dict, checked: dict | None, priced: dict | None, tried: dict | None) -> str:
     slots = provider["urls"]
+    known = own_addresses(provider["name"], market["evidence"]["source"], *(slot.get("url") for slot in slots.values()))
     return "\n".join([
-        f"### {provider['name']}",
-        market["why"],
+        f"### {quoted(provider['name'], 80, known)}",
+        quoted(market["why"], 600, known),
         f"- Sole trader: {taken(market['sole_trader'])}. Company: {taken(market['company'])}.",
-        f"- Price{dated(priced)}: {told(price, priced, slots['pricing'])}",
+        f"- Price{dated(priced)}: {told(price, priced, slots['pricing'], known)}",
         f"- First request from its docs{dated(tried)}: {told(first_request, tried)}",
-        *(f"- {label}: {slots[slot]['url']}{told(remarks, slots[slot], checked, slot, newer=f' ({UNREADABLE})')}"
+        *(f"- {label}: {slots[slot]['url']}{told(remarks, slots[slot], checked, slot, known, newer=f' ({UNREADABLE})')}"
           for slot, label in LINKS.items() if slots[slot].get("url")),
         f"- Evidence: {market['evidence']['source']}",
     ])
+
+
+def refuser(provider: dict, market: dict) -> str:
+    source = market["evidence"]["source"]
+    known = own_addresses(provider["name"], source)
+    return f"- {quoted(provider['name'], 80, known)}: {quoted(market['why'], 600, known)} {source}"
 
 
 def told(part: Callable[..., str], *records: Any, newer: str = UNREADABLE) -> str:
@@ -267,7 +286,7 @@ def told(part: Callable[..., str], *records: Any, newer: str = UNREADABLE) -> st
         return newer
 
 
-def remarks(listed: dict, checked: dict | None, slot: str) -> str:
+def remarks(listed: dict, checked: dict | None, slot: str, known: Set[str]) -> str:
     seen = checked["urls"].get(slot) if checked else None
     said = []
     if seen and seen.get("redirected_to"):
@@ -276,7 +295,7 @@ def remarks(listed: dict, checked: dict | None, slot: str) -> str:
         said.append("not found" if seen["status"] == "not found" else "our client could not read it")
     outdated = seen and seen["status"] == "ok" != listed["status"]
     if listed.get("note") and not outdated and listed["note"] != (seen or {}).get("note"):
-        said.append(listed["note"])
+        said.append(quoted(listed["note"], 600, known))
     return f" ({'; '.join(said)})" if said else ""
 
 
@@ -285,7 +304,7 @@ def destination(landed: SplitResult, listed: SplitResult) -> list[str]:
         return ["leads to another site"]
     if landed.path.rstrip("/") == listed.path.rstrip("/"):
         return []
-    return [f"leads to another page of the site, in its own words {in_quotes(landed.path, 40)}"]
+    return [f"leads to another page of the site, in its own words {quoted(landed.path, 40)}"]
 
 
 def taken(answer: dict) -> str:
@@ -296,21 +315,22 @@ def dated(entry: dict | None) -> str:
     return f" ({entry['date']})" if entry else ""
 
 
-def price(priced: dict | None, page: dict) -> str:
+def price(priced: dict | None, page: dict, known: Set[str]) -> str:
     if priced is None:
         return "not measured."
     judged = priced.get("judgment") or {}
     unproven = (" (The words it rests on were not found on the page; check it yourself.)"
                 if judged.get("excerpts_found_on_page") is False else "")
-    if priced["status"] not in PRICE_STATUSES or priced["fits_one_sentence"] not in (True, False, None):
+    fits_one = priced["fits_one_sentence"]
+    if priced["status"] not in PRICE_STATUSES or type(fits_one) not in ((bool,) if priced["status"] == "ok" else (type(None),)):
         raise ValueError("a price of a form not known here")
-    if priced["fits_one_sentence"]:
-        return quoted(judged["sentence"], 300) + unproven
-    if priced["fits_one_sentence"] is False:
-        why_not = quoted(priced.get("why_not") or judged["why_not"], 600)
+    if fits_one:
+        return quoted(judged["sentence"], 300, known) + unproven
+    if fits_one is False:
+        why_not = quoted(priced.get("why_not") or judged["why_not"], 600, known)
         return f"cannot be said in one sentence: {why_not}{unproven if judged.get('excerpts') else ''}"
     if page.get("url") is None:
-        return ("no pricing page found. " + (page.get("note") or "") if page["status"] == "not found" else
+        return ("no pricing page found. " + (quoted(page["note"], 600, known) if page.get("note") else "") if page["status"] == "not found" else
                 "our client found no pricing page it can read.").strip()
     if priced["status"] == "not found":
         return "the pricing page we had is gone; look on the provider's site yourself."
@@ -322,12 +342,14 @@ def price(priced: dict | None, page: dict) -> str:
 def first_request(tried: dict | None) -> str:
     if tried is None:
         return "not measured."
+    if tried["status"] not in REQUEST_STATUSES or tried["status"] == "ok" and type(tried["correct"]) is not bool:
+        raise ValueError("a first request of a form not known here")
     if tried["status"] != "ok":
         return {"no public docs": "not measured, no public docs were found.", None: "not measured."}.get(
             tried.get("note"), "not measured, our client could not read the whole docs page.")
     unproven = (" (The words this rests on were not found on the page.)"
                 if tried.get("excerpts_found_on_page") is False else "")
-    return {True: "judged correct.", False: "judged wrong."}[tried["correct"]] + unproven
+    return ("judged correct." if tried["correct"] else "judged wrong.") + unproven
 
 
 def main() -> None:

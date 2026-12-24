@@ -11,6 +11,7 @@ URL_SLOTS = ("docs", "api_reference", "status", "pricing", "signup", "llms_txt")
 ANSWERS = {"yes", "no", "not found"}
 STATUSES = {"ok", "not found", "unreadable"}
 COUNTRY = re.compile(r"[A-Z]{2}")
+ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 COUNTRIES = {"ME": "Montenegro", "UA": "Ukraine"}
 
 
@@ -28,7 +29,7 @@ def load(root: Path = PROVIDERS) -> list[dict]:
 
 
 def check(manifest: dict) -> list[str]:
-    problems = []
+    problems = [] if ID.fullmatch(str(manifest.get("id"))) else ["id is not lowercase letters, digits and hyphens"]
     if manifest.get("kind") not in KINDS:
         problems.append(f"kind {manifest.get('kind')!r} is not one of {sorted(KINDS)}")
     if not _text(manifest.get("name")):
@@ -87,7 +88,7 @@ def _text(value: object) -> bool:
 
 
 def _https(value: object) -> bool:
-    return isinstance(value, str) and bool(re.fullmatch(r"https://[^\s<>\[\]\\`\"]+", value)) and value.isprintable()
+    return isinstance(value, str) and bool(re.fullmatch(r"https://[^\s<>\[\]\\`\"]+", value)) and value.isascii() and value.isprintable()
 
 
 def _url_problems(slot: dict | None) -> list[str]:
