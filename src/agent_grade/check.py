@@ -25,6 +25,9 @@ STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
 GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
+SPEC_VERSION = re.compile(r"\d+(\.\d+){1,2}")
+SERVER_NAME = re.compile(r"[A-Za-z0-9.-]{1,100}/[A-Za-z0-9._-]{1,100}")
+PACKAGE_VERSION = re.compile(r"\d[A-Za-z0-9.+-]{0,60}")
 OPERATIONS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 REDIRECTS = {301, 302, 303, 307, 308}
 MAX_HOPS = 5
@@ -83,7 +86,8 @@ def urlopen(method: str, url: str, body: bytes | None, headers: dict[str, str]) 
                             time.monotonic() - started, location=reply.headers.get("location"))
     except (OSError, ValueError, http.client.HTTPException) as error:
         reason = getattr(error, "reason", error)
-        return Response(None, url, "", b"", time.monotonic() - started, f"{type(reason).__name__}: {reason}")
+        words = "" if isinstance(reason, http.client.HTTPException) else f": {reason}"
+        return Response(None, url, "", b"", time.monotonic() - started, f"{type(reason).__name__}{words}")
 
 
 def robots_rules(text: str) -> list[tuple[bool, str]]:
@@ -233,8 +237,9 @@ def spec(result: dict) -> dict:
         linted = lint(document)
     except (AttributeError, TypeError):
         return {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
+    version = str(document.get("openapi") or document.get("swagger"))
     return {"status": "ok", "present": True, "lint": linted,
-            "format": f"openapi {document.get('openapi') or document.get('swagger')}"}
+            "format": f"openapi {version}" if SPEC_VERSION.fullmatch(version) else "openapi, unknown version"}
 
 
 def lint(document: dict) -> dict:
@@ -246,7 +251,7 @@ def lint(document: dict) -> dict:
         "no_title_or_version": not ((document.get("info") or {}).get("title") and (document.get("info") or {}).get("version")),
         "no_servers": "openapi" in document and not document.get("servers"),
         "without_description": sum(not (op.get("summary") or op.get("description")) for op in operations),
-        "without_error_response": sum(not any(str(code).startswith("4") for code in op.get("responses") or {})
+        "without_error_response": sum(not any(str(code).startswith("4") for code in (op.get("responses") or {}).keys())
                                       for op in operations),
         "duplicate_operation_ids": len(ids) - len(set(ids)),
     }
@@ -305,7 +310,8 @@ def registries(client: Client, provider: dict) -> dict:
     if isinstance(servers, list):
         names = {str((s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
         found["mcp"] = {"status": "ok",
-                        "servers": sorted(n for n in names if term.lower() in re.split(r"[^a-z0-9]+", n.lower()))}
+                        "servers": sorted(n for n in names if SERVER_NAME.fullmatch(n)
+                                          and term.lower() in re.split(r"[^a-z0-9]+", n.lower()))}
     elif reply.status == 200:
         found["mcp"] = {"status": "unreadable", "note": "no server list in the reply"}
     else:
@@ -329,7 +335,8 @@ def _npm(client: Client, name: str) -> dict:
         return {"name": name, "status": "not found"}
     if reply.status != 200:
         return {"name": name, **_unreadable(reply)}
-    return {"name": name, "status": "ok", "latest": (_json(reply).get("dist-tags") or {}).get("latest")}
+    latest = str((_json(reply).get("dist-tags") or {}).get("latest"))
+    return {"name": name, "status": "ok", "latest": latest if PACKAGE_VERSION.fullmatch(latest) else None}
 
 
 def _json(reply: Response) -> dict:

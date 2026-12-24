@@ -166,7 +166,7 @@ def read_page(client: check.Client, url: str) -> tuple[dict[str, Any] | None, st
     try:
         text = price.page_text(fetched["body"], fetched["content_type"])
     except Exception as error:
-        return None, f"the page could not be read: {error!r}"
+        return None, f"the page could not be read: {type(error).__name__}"
     if len(text) < MIN_PAGE_CHARS:
         return None, f"under {MIN_PAGE_CHARS} characters of readable text, likely a page built by script"
     if len(text) > price.MAX_CHARS:

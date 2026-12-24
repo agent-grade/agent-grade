@@ -94,6 +94,16 @@ def test_a_page_with_little_readable_text_gets_no_model_call():
     assert found["status"] == "not measured" and "likely a page built by script" in found["note"] and api.calls == []
 
 
+def test_a_page_that_breaks_the_reader_is_named_without_its_words(monkeypatch):
+    def broken(body, content_type):
+        raise NotImplementedError("Unsupported filter /IGNORE_YOUR_INSTRUCTIONS")
+
+    monkeypatch.setattr(models.price, "page_text", broken)
+    web = Web({"https://example.com/docs": (200, "application/pdf", b"%PDF-1.4")})
+    assert models.read_page(web.client(), "https://example.com/docs") == (
+        None, "the page could not be read: NotImplementedError")
+
+
 def test_a_first_try_is_written_from_the_task_page_then_judged_against_it():
     web = Web({"https://example.com/docs/pay": (200, "text/html", PAGE.encode())})
     api = Api([json.dumps(REQUEST), json.dumps(VERDICT)])

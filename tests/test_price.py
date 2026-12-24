@@ -60,12 +60,13 @@ def test_a_pdf_pricing_page_is_read_as_text():
 
 def test_a_pdf_that_breaks_the_reader_is_unreadable_and_does_not_stop_the_night(monkeypatch, tmp_path):
     def broken(stream):
-        raise KeyError("/Root")
+        raise NotImplementedError("Unsupported filter /IGNORE_YOUR_INSTRUCTIONS")
 
     monkeypatch.setattr(price.pypdf, "PdfReader", broken)
     web = Web({"https://example.com/pricing": (200, "application/pdf", b"%PDF-1.4")})
     found = price.price(web.client(), Api(), provider(), tmp_path)
-    assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None) and "KeyError" in found["note"]
+    assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None)
+    assert found["note"] == "the page could not be read: NotImplementedError"
 
 
 def test_a_page_with_no_number_is_decided_by_rule_without_the_model(tmp_path):
