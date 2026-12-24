@@ -121,8 +121,10 @@ def well_formed(answer: Any) -> bool:
 def judgment(api, text: str, cache: Path) -> dict[str, Any]:
     key = hashlib.sha256((method_sha256() + text).encode()).hexdigest()
     path = cache / f"{key}.json"
-    if path.exists():
+    try:
         return {**json.loads(path.read_text()), "cached": True}
+    except (FileNotFoundError, ValueError):
+        pass
     try:
         message = api.messages.create(**params(text)).to_dict()
     except anthropic.APIError as error:
@@ -184,7 +186,7 @@ class Api:
 
     @cached_property
     def messages(self):
-        return api_client(self.key).messages
+        return api_client(self.key).with_options(timeout=60, max_retries=1).messages
 
 
 def run(client: check.Client, api, providers: list[dict], day: str, cache: Path = CACHE,
@@ -217,7 +219,7 @@ def main() -> None:
     web = check.Client()
     results = run(web, Api(api_key), manifest.load(), day)
     if not web.answered:
-        sys.exit("no host answered a single request, so nothing was written" + frame.told(results))
+        sys.exit("no host is known to have answered, so nothing was written" + frame.told(results))
     PRICES.mkdir(exist_ok=True)
     out = PRICES / f"{day}.json"
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")

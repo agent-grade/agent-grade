@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import sys
 from urllib.parse import urlsplit
 
 from agent_grade import check
@@ -27,6 +28,22 @@ def leave(client):
 def learn(client, answer):
     client.robots["https://a.example"], client.answered = [[True, "/"]], True
     return answer
+
+
+class DiesOnArrival:
+    def __init__(self):
+        self.much = "x" * 5_000_000
+
+    def __reduce__(self):
+        return os._exit, (4,), self.much
+
+
+def cut_short(client):
+    caller = sys._getframe()
+    while "out" not in caller.f_locals:
+        caller = caller.f_back
+    os.write(caller.f_locals["out"].fileno(), b"\x00\x00\x10\x00half an answer")
+    os._exit(5)
 
 
 class Judge:
