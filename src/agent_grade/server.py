@@ -14,15 +14,15 @@ RECORDS = "https://github.com/agent-grade/agent-grade/blob/main/data/payments"
 MEASURED = ", ".join(f"{name} ({code})" for code, name in manifest.COUNTRIES.items())
 METHOD = "https://github.com/agent-grade/agent-grade/blob/main/METHOD.md"
 HOW_TO_READ = (
-    "Alphabetical, not ranked, no overall score. A provider that is not listed was not measured. "
-    "`why` is what the listing rests on, with any limit on the kind of business: check it against what the owner sells. "
-    "`why`, `sole_trader` and `company` were read from the pages they cite and are not read again every night; "
-    "there 'not found' means no line answers it, not 'no', so ask the provider before relying on it. Elsewhere "
-    "'not found' means nothing was at that address or none is recorded, and null means there is no value: see the "
-    "`status` and `note` beside it. A model wrote the price sentence from the pricing page. A model also judged "
-    "`first_request_from_docs_alone`, a request written from the docs page and never sent. `registry_name_matches` "
-    "are MCP registry entries by unknown publishers whose name holds the provider's: never take one as the "
-    f"provider's own. Method: {METHOD}")
+    "Alphabetical, not ranked, no overall score. A provider that is not listed was not measured for this country. "
+    "`why` is what the listing rests on, with any limit on the kind of business: check it against what the owner "
+    "sells. `why`, `sole_trader` and `company` were read from the pages they cite; they carry no date and are not "
+    "read again every night. There 'not found' means no line answers it, not 'no', so ask the provider before relying "
+    "on it. Elsewhere 'not found' means nothing was at that address or none is recorded. null means not measured or "
+    "no value; a `status` or `note` beside it says why. A model judged the price and wrote its sentence or its "
+    "`why_not`, except where the page states no number. A model wrote `first_request_from_docs_alone` from the docs "
+    "page and another call judged it; nobody sent it. `registry_name_matches` are MCP registry entries matched by "
+    f"name; we did not check who publishes them. Method: {METHOD}")
 
 server = MCPServer(
     "agent-grade",
@@ -45,7 +45,7 @@ def find_provider(
     take businesses in every country. For each provider it returns whether it takes a sole trader and a company
     there, with the source; its price in one sentence, or why there is none; its docs and sign-up links; what the
     latest checks of its docs and API found; and whether a model could write a first request from its docs alone.
-    It also returns the receipt the seller must issue for a card payment. Each measurement carries its date.
+    It also returns the receipt the seller must issue for a card payment. Checks, prices, model runs and receipts carry their dates.
     """
     return find(country, task)
 
@@ -70,7 +70,7 @@ def find(country: str, task: str, data: Path = DATA) -> dict[str, Any]:
             {"name": p["name"], "why": p["markets"][code]["why"], "source": p["markets"][code]["evidence"]["source"]}
             for p in here if not p["markets"][code]["takes"]],
         "receipt_the_seller_must_issue": receipt(manifest.load_receipts(data / "receipts").get(code)),
-        "attribution": f"Agent-Grade (agent-grade.com), checks and prices measured {max(c['date'] for c in checked.values())}",
+        "attribution": f"Agent-Grade (agent-grade.com), checks measured {max(c['date'] for c in checked.values())}",
     }
 
 
