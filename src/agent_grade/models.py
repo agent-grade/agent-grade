@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 import anthropic
-import pypdf
 
 from . import check, manifest, price
 
@@ -167,8 +166,8 @@ def read_page(client: check.Client, url: str) -> tuple[dict[str, Any] | None, st
         return None, fetched.get("note") or fetched["status"]
     try:
         text = price.page_text(fetched["body"], fetched["content_type"])
-    except pypdf.errors.PyPdfError as error:
-        return None, f"the PDF could not be read: {error}"
+    except Exception as error:
+        return None, f"the page could not be read: {type(error).__name__}"
     if len(text) < MIN_PAGE_CHARS:
         return None, f"under {MIN_PAGE_CHARS} characters of readable text, likely a page built by script"
     if len(text) > price.MAX_CHARS:
@@ -266,7 +265,7 @@ def save(results: dict[str, Any], budget: Budget, out: Path, dry_run: bool) -> N
     results["spent_usd"] = round(budget.spent, 6)
     if not dry_run:
         out.parent.mkdir(exist_ok=True)
-        out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+        out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
 
 
 def main() -> None:

@@ -58,6 +58,30 @@ def test_a_pdf_pricing_page_is_read_as_text():
     assert price.page_text(pdf("E-COMMERCE 4.00%"), "application/pdf") == "E-COMMERCE 4.00%"
 
 
+def test_a_pdf_that_breaks_the_reader_is_unreadable_and_does_not_stop_the_night(monkeypatch, tmp_path):
+    def broken(stream):
+        raise NotImplementedError("Unsupported filter /IGNORE_YOUR_INSTRUCTIONS")
+
+    monkeypatch.setattr(price.pypdf, "PdfReader", broken)
+    web = Web({"https://example.com/pricing": (200, "application/pdf", b"%PDF-1.4")})
+    found = price.price(web.client(), Api(), provider(), tmp_path)
+    assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None)
+    assert found["note"] == "the page could not be read: NotImplementedError"
+
+
+def test_a_pdf_with_half_a_character_is_read_and_stops_no_night(monkeypatch, tmp_path):
+    class Pdf:
+        def __init__(self, stream):
+            self.pages = [self]
+
+        def extract_text(self):
+            return "\ud83d 1.3%"
+
+    monkeypatch.setattr(price.pypdf, "PdfReader", Pdf)
+    web = Web({"https://example.com/pricing": (200, "application/pdf", b"%PDF-1.4")})
+    assert price.price(web.client(), Api(), provider(), tmp_path)["chars"] == 6
+
+
 def test_a_page_with_no_number_is_decided_by_rule_without_the_model(tmp_path):
     web, api = Web({"https://example.com/pricing": (200, "text/html", b"<p>Contact our sales team</p>")}), Api()
     found = price.price(web.client(), api, provider(), tmp_path)

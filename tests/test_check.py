@@ -145,6 +145,14 @@ def test_an_openapi_spec_is_linted_by_rules():
     assert check.spec({"status": "ok", "body": b"<html>docs</html>"})["present"] is False
 
 
+@pytest.mark.parametrize("broken", [{"paths": [1]}, {"info": "Pay"}, {"paths": {"/a": {"get": {"operationId": ["a"]}}}},
+                                    {"paths": {"/a": {"get": {"responses": 400}}}},
+                                    {"paths": {"/a": {"get": {"responses": "404"}}}}])
+def test_a_spec_the_lint_rules_cannot_read_is_unreadable_and_does_not_stop_the_night(broken):
+    found = check.spec({"status": "ok", "body": json.dumps({"openapi": "3.0.0", **broken}).encode()})
+    assert found == {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
+
+
 def test_json_nested_too_deep_to_read_stops_no_night():
     deep = b"[" * 200_000
     assert check.spec({"status": "ok", "body": deep})["present"] is False
@@ -190,6 +198,18 @@ def test_registries_report_mcp_servers_github_and_packages():
     assert found["github"] == {"status": "ok", "account": "example", "public_repos": 7}
     assert found["npm"] == [{"name": "@example/pay", "status": "ok", "latest": "2.1.0"},
                             {"name": "gone", "status": "not found"}]
+
+
+@pytest.mark.parametrize("reply", [b'{"servers": [{"server": "bad"}, {"name": ["bad"]}], "metadata": "bad"}', b'{"servers": [7]}'])
+def test_a_registry_reply_of_another_shape_stops_no_night(reply):
+    class Registry(Web):
+        def send(self, method, url, body, headers):
+            self.pages[url] = (200, "application/json", b'{"dist-tags": "bad"}' if "npmjs" in url else reply)
+            return super().send(method, url, body, headers)
+
+    found = check.registries(Registry({}).client(), {"search": "pay", "urls": {}, "npm": [{"name": "pay"}]})
+    assert found["mcp"] == {"status": "ok", "servers": []}
+    assert found["npm"] == [{"name": "pay", "status": "ok", "latest": None}]
 
 
 def test_every_requirement_test_is_either_informed_or_marked_undecided():
@@ -292,6 +312,15 @@ def offline(monkeypatch):
     refused = lambda method, url, body, headers: check.Response(None, url, "", b"", 0.0, "ConnectionRefusedError")
     monkeypatch.setattr(check, "Client", lambda: real(refused, lambda seconds: None))
     monkeypatch.setattr(check.manifest, "load", lambda: [TAKER])
+
+
+def test_half_a_character_in_a_reply_does_not_cost_the_night_its_file(monkeypatch, tmp_path):
+    monkeypatch.setattr(check, "RESULTS", tmp_path / "data" / "payments" / "results")
+    check.RESULTS.parent.mkdir(parents=True)
+    monkeypatch.setattr("sys.argv", ["agent-grade-check"])
+    monkeypatch.setattr(check, "run", lambda client, *rest: setattr(client, "answered", True) or {"providers": {"a": "\ud83d"}})
+    check.main()
+    assert '"a": "?"' in next(check.RESULTS.glob("*.json")).read_text()
 
 
 def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_path):

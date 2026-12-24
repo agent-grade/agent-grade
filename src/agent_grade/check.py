@@ -228,7 +228,11 @@ def spec(result: dict) -> dict:
         return {"status": "ok", "present": False, "note": "the API reference is a page, not a spec file"}
     if not isinstance(document, dict) or not ({"openapi", "swagger"} & document.keys()):
         return {"status": "ok", "present": False, "note": "JSON, but not an OpenAPI or Swagger document"}
-    return {"status": "ok", "present": True, "lint": lint(document),
+    try:
+        linted = lint(document)
+    except (AttributeError, TypeError):
+        return {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
+    return {"status": "ok", "present": True, "lint": linted,
             "format": f"openapi {document.get('openapi') or document.get('swagger')}"}
 
 
@@ -241,7 +245,7 @@ def lint(document: dict) -> dict:
         "no_title_or_version": not ((document.get("info") or {}).get("title") and (document.get("info") or {}).get("version")),
         "no_servers": "openapi" in document and not document.get("servers"),
         "without_description": sum(not (op.get("summary") or op.get("description")) for op in operations),
-        "without_error_response": sum(not any(str(code).startswith("4") for code in op.get("responses") or {})
+        "without_error_response": sum(not any(str(code).startswith("4") for code in (op.get("responses") or {}).keys())
                                       for op in operations),
         "duplicate_operation_ids": len(ids) - len(set(ids)),
     }
@@ -298,7 +302,7 @@ def registries(client: Client, provider: dict) -> dict:
     reply = client.request("GET", MCP_REGISTRY + urlencode({"search": term}))
     servers = _json(reply).get("servers") if reply.status == 200 else None
     if isinstance(servers, list):
-        names = {str((s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
+        names = {str(_dict(s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
         found["mcp"] = {"status": "ok",
                         "servers": sorted(n for n in names if term.lower() in re.split(r"[^a-z0-9]+", n.lower()))}
     elif reply.status == 200:
@@ -324,7 +328,7 @@ def _npm(client: Client, name: str) -> dict:
         return {"name": name, "status": "not found"}
     if reply.status != 200:
         return {"name": name, **_unreadable(reply)}
-    return {"name": name, "status": "ok", "latest": (_json(reply).get("dist-tags") or {}).get("latest")}
+    return {"name": name, "status": "ok", "latest": _dict(_json(reply).get("dist-tags")).get("latest")}
 
 
 def _json(reply: Response) -> dict:
@@ -332,7 +336,11 @@ def _json(reply: Response) -> dict:
         data = json.loads(reply.body)
     except (ValueError, RecursionError):
         return {}
-    return data if isinstance(data, dict) else {}
+    return _dict(data)
+
+
+def _dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
 
 
 def _is_json(text: str) -> bool:
@@ -394,5 +402,5 @@ def main() -> None:
     out = RESULTS / f"{day}.json"
     if args.providers and out.exists():
         results["providers"] = {**json.loads(out.read_text())["providers"], **results["providers"]}
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
     print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}")
