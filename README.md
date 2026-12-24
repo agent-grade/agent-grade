@@ -25,11 +25,30 @@ issue for each card payment.
   payment request from each provider's task page alone, and which providers Claude names unprompted.
 - [data/payments/receipts/](data/payments/receipts/) — per country, what a small online seller must issue
   for a card payment, each claim sourced and quoted, and the services that do the receipts part.
+- [llms.txt](llms.txt) — the same list for an agent that reads this repository by URL.
 - [METHOD.md](METHOD.md) — the six requirements, which check informs which test, what is not measured
   and why, and the rules the measuring client follows.
 
 The measurements run every night. A night's results are committed as `Record checks <date>`, so the
 history of this repository is the history of each provider's page hashes, status endpoint and price.
+
+## Asking it from an agent
+
+`agent-grade-mcp` is an MCP server with one tool, `find_provider`: given the country where a business is
+registered, it returns the providers that take it, with their prices, links and last checks, the ones that
+don't, and the receipt the seller must issue. It reads the data in a clone of this repository, so
+`git pull` brings the last night. It needs [uv](https://docs.astral.sh/uv/) and no key.
+
+```json
+{
+  "mcpServers": {
+    "agent-grade": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--frozen", "--no-dev", "--directory", "/path/to/agent-grade", "agent-grade-mcp"]
+    }
+  }
+}
+```
 
 ## Running a night
 

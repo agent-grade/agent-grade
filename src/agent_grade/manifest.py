@@ -10,6 +10,7 @@ URL_SLOTS = ("docs", "api_reference", "status", "pricing", "signup", "llms_txt")
 ANSWERS = {"yes", "not found"}
 STATUSES = {"ok", "not found", "unreadable"}
 COUNTRY = re.compile(r"[A-Z]{2}")
+COUNTRIES = {"ME": "Montenegro", "UA": "Ukraine"}
 
 
 def load(root: Path = PROVIDERS) -> list[dict]:
