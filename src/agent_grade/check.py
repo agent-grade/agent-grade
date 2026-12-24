@@ -224,7 +224,7 @@ def spec(result: dict) -> dict:
         return _carried(result)
     try:
         document = json.loads(result["body"])
-    except ValueError:
+    except (ValueError, RecursionError):
         return {"status": "ok", "present": False, "note": "the API reference is a page, not a spec file"}
     if not isinstance(document, dict) or not ({"openapi", "swagger"} & document.keys()):
         return {"status": "ok", "present": False, "note": "JSON, but not an OpenAPI or Swagger document"}
@@ -257,7 +257,7 @@ def status(client: Client, result: dict) -> dict:
     found = {"status": "ok", "api": STATUS_API, "api_http": reply.status, "api_seconds": round(reply.seconds, 2)}
     try:
         components = json.loads(reply.body).get("components") if reply.status == 200 else None
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, RecursionError):
         components = None
     found.update(machine_readable=isinstance(components, list),
                  components=len(components) if isinstance(components, list) else None)
@@ -330,7 +330,7 @@ def _npm(client: Client, name: str) -> dict:
 def _json(reply: Response) -> dict:
     try:
         data = json.loads(reply.body)
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
     return data if isinstance(data, dict) else {}
 
@@ -338,7 +338,7 @@ def _json(reply: Response) -> dict:
 def _is_json(text: str) -> bool:
     try:
         json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):
         return False
     return True
 
