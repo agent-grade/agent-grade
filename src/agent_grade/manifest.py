@@ -50,9 +50,10 @@ def check(manifest: dict) -> list[str]:
         urls = manifest.get("urls") or {}
         for slot in URL_SLOTS:
             problems += [f"urls.{slot}: {p}" for p in _url_problems(urls.get(slot))]
-        hosts = [f".{urlsplit(slot['url']).hostname}" for slot in urls.values() if slot.get("url")]
+        hosts = {urlsplit(slot["url"]).hostname.removeprefix("www.") for slot in urls.values() if slot.get("url")}
         problems += [f"domains: {domain!r} is not the domain of any of its URLs" for domain in manifest.get("domains", [])
-                     if not any(host.endswith(f".{domain}") for host in hosts)]
+                     if domain not in hosts and not (str(manifest.get("search")) in domain
+                                                     and any(host.endswith(f".{domain}") for host in hosts))]
     return problems
 
 
