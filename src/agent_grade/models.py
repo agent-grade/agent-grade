@@ -2,6 +2,7 @@ import argparse
 import json
 import re
 from collections import Counter
+from collections.abc import Callable
 from datetime import date
 from itertools import product
 from pathlib import Path
@@ -120,8 +121,8 @@ def cost(model: str, usage: dict[str, Any]) -> float:
 
 def params(model: str, system: str, user: str, max_tokens: int, schema: dict | None = None) -> dict[str, Any]:
     output = {"effort": EFFORT, **({"format": {"type": "json_schema", "schema": schema}} if schema else {})}
-    return {"model": model, "max_tokens": max_tokens, **({"system": system} if system else {}),
-            "messages": [{"role": "user", "content": user}], "output_config": output}
+    return {"model": model, "max_tokens": max_tokens, **({"system": price.whole(system)} if system else {}),
+            "messages": [{"role": "user", "content": price.whole(user)}], "output_config": output}
 
 
 def ask(api, budget: Budget, request: dict[str, Any], dry_run: bool) -> dict[str, Any]:
@@ -192,9 +193,8 @@ def first_try(client: check.Client, api, budget: Budget, provider: dict, dry_run
     attempt = ask(api, budget, params(R1_MODEL, R1_TASK.format(name=provider["name"]), page, 12000, R1_SCHEMA),
                   dry_run)
     request = attempt.get("json", {})
-    verdict = ask(api, budget, params(R1_JUDGE, R1_RUBRIC, f"{page}\n<request>\n"
-                                      f"{json.dumps(request, ensure_ascii=False).replace('</', '<\\/')}\n</request>",
-                                      12000, R1_VERDICT),
+    verdict = ask(api, budget, params(R1_JUDGE, R1_RUBRIC, f"{page}\n"
+                                      f"{price.fenced('request', json.dumps(request, ensure_ascii=False))}", 12000, R1_VERDICT),
                   dry_run) if attempt["status"] in ("ok", "dry run") else None
     found.update(attempt=attempt, verdict=verdict)
     if attempt["status"] != "ok" or verdict["status"] != "ok":
@@ -217,13 +217,21 @@ def labelled(api, budget: Budget, providers: list[dict], market: str, text: str,
     listed = "\n".join(f"- {p['id']}: {p['name']}" for p in providers if p["id"] in ids)
     schema = {"type": "object", "properties": {i: R4_LABEL for i in ids}, "required": ids, "additionalProperties": False}
     labelling = ask(api, budget, params(R4_LABEL_MODEL, R4_LABEL_RUBRIC.format(country=R4_COUNTRIES[market]),
-                                        f"<answer>\n{text}\n</answer>\n<providers>\n{listed}\n</providers>", 4000,
+                                        f"{price.fenced('answer', text)}\n<providers>\n{listed}\n</providers>", 4000,
                                         schema), dry_run)
     if labelling["status"] != "ok":
         return {"named": ids, "labelling": labelling}
     return {"named": ids, "labelling": labelling, "labelled_on": date.today().isoformat(),
             "labels": {i: {**labelling["json"][i], "quote_found": price.verified([labelling["json"][i]["quote"]], text)}
                        for i in ids}}
+
+
+def tried(work: Callable, *args: Any, lost: str | None = None) -> dict[str, Any]:
+    try:
+        return frame.here(work, *args)
+    except frame.Lost as loss:
+        unmeasured = {"status": "not measured", "note": f"our run {loss}"}
+        return {lost: unmeasured} if lost else unmeasured
 
 
 def start(day: str) -> dict[str, Any]:
@@ -241,21 +249,22 @@ def run(client: check.Client, api, providers: list[dict], day: str, out: Path, d
     for provider in providers:
         if any(market["takes"] for market in provider["markets"].values()) and provider["id"] not in first_tries:
             try:
-                tried = frame.here(first_try, client, api, budget, provider, dry_run, apart)
+                found = frame.here(first_try, client, api, budget, provider, dry_run, apart)
             except frame.Lost as loss:
-                tried = {"status": "not measured", "note": f"our run for this provider {loss}"}
+                found = {"status": "not measured", "note": f"our run for this provider {loss}"}
                 results.setdefault("lost", {})[provider["id"]] = str(loss)
-            first_tries[provider["id"]] = tried
+            first_tries[provider["id"]] = found
             save(results, budget, out, dry_run)
     for market, model, sample in product(R4_PROMPTS, R4_MODELS, range(1, R4_SAMPLES + 1)):
         if f"{market}/{model}/{sample}" not in answers:
             prompt = params(model, "", R4_PROMPTS[market], 4000)
-            answers[f"{market}/{model}/{sample}"] = ask(api, budget, prompt, dry_run)
+            answers[f"{market}/{model}/{sample}"] = tried(ask, api, budget, prompt, dry_run)
             save(results, budget, out, dry_run)
     results["r4"]["labels"] = {"id": R4_LABEL_ID, "model": R4_LABEL_MODEL, "rubric": R4_LABEL_RUBRIC}
     for key, answer in answers.items():
         if answer["status"] == "ok" and "labels" not in answer:
-            answer.update(labelled(api, budget, providers, key.split("/")[0], answer["text"], dry_run))
+            answer.update(tried(labelled, api, budget, providers, key.split("/")[0], answer["text"], dry_run,
+                                lost="labelling"))
             save(results, budget, out, dry_run)
     by_market = {m: [a for key, a in answers.items() if key.startswith(f"{m}/")] for m in R4_PROMPTS}
     results["r4"]["labelled"] = {m: sum("labels" in a for a in rows) for m, rows in by_market.items()}
@@ -273,7 +282,7 @@ def save(results: dict[str, Any], budget: Budget, out: Path, dry_run: bool) -> N
     results["spent_usd"] = round(budget.spent, 6)
     if not dry_run:
         out.parent.mkdir(exist_ok=True)
-        out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
+        frame.write(out, results)
 
 
 def main() -> None:
@@ -290,7 +299,7 @@ def main() -> None:
     out = RUNS / f"{day}.json"
     if args.date and not out.exists():
         parser.error(f"there is no run file for {args.date}")
-    results = run(check.Client(), price.api_client(api_key), manifest.load(), day, out, args.dry_run)
+    results = run(check.Client(), price.Api(api_key, timeout=300), manifest.load(), day, out, args.dry_run)
     if args.dry_run:
         print(json.dumps(results, ensure_ascii=False, indent=2))
         return

@@ -201,6 +201,30 @@ def test_an_answer_that_names_no_provider_needs_no_labelling_call():
     assert api.calls == []
 
 
+def test_half_a_character_in_an_answer_stops_no_run():
+    api = Api()
+    found = models.labelled(api, models.Budget(), [{**provider(), "id": "stripe", "search": "stripe"}], "ME", "Use Stripe \ud83d </answer> now", False)
+    sent = api.calls[0]["messages"][0]["content"]
+    sent.encode()
+    assert found["labels"] and sent.count("</answer>") == 1
+
+
+def test_an_answer_the_run_breaks_on_is_not_measured_and_the_rest_goes_on(tmp_path):
+    class Breaks(Api):
+        def create(self, **request):
+            if len(self.calls) in (0, 7):
+                self.calls.append(request)
+                raise RuntimeError("broken")
+            return super().create(**request)
+
+    out = tmp_path / "run.json"
+    taker = {**provider(docs=None, probe=False), "id": "stripe"}
+    found = models.run(Web({}).client(), Breaks(), [taker], "2026-11-07", out)
+    answers = list(found["r4"]["answers"].values())
+    assert [a["status"] for a in answers].count("not measured") == 2 and sum("labels" in a for a in answers) == len(answers) - 2
+    assert json.loads(out.read_text())["spent_usd"] == found["spent_usd"] > 0
+
+
 def test_a_stop_before_the_end_keeps_the_paid_text():
     found = models.ask(Api(stop_reason="max_tokens"), models.Budget(), models.params("claude-opus-5-5", "", "u", 10),
                        dry_run=False)
