@@ -6,7 +6,7 @@ import pytest
 
 from agent_grade import check, manifest
 
-from test_manifest import TAKER
+from test_manifest import REFUSER, TAKER
 
 OPENAPI = {"openapi": "3.0.3", "info": {"title": "Pay", "version": "1"}, "servers": [{"url": "https://api.example.com"}],
            "paths": {"/payments": {"post": {"operationId": "create", "summary": "Create",
@@ -306,6 +306,14 @@ def offline(monkeypatch):
     refused = lambda method, url, body, headers: check.Response(None, url, "", b"", 0.0, "ConnectionRefusedError")
     monkeypatch.setattr(check, "Client", lambda: real(refused, lambda seconds: None))
     monkeypatch.setattr(check.manifest, "load", lambda: [TAKER])
+
+
+def test_naming_only_providers_that_take_no_business_says_so(monkeypatch, capsys):
+    monkeypatch.setattr(check.manifest, "load", lambda: [TAKER, REFUSER])
+    monkeypatch.setattr("sys.argv", ["agent-grade-check", "--providers", "example-global"])
+    with pytest.raises(SystemExit):
+        check.main()
+    assert "none of these providers takes a business" in capsys.readouterr().err
 
 
 def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_path):

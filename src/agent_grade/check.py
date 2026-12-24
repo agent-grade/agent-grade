@@ -391,6 +391,8 @@ def main() -> None:
         if unknown:
             parser.error(f"unknown provider ids: {', '.join(sorted(unknown))}")
         providers = [p for p in providers if p["id"] in wanted]
+        if not any(market["takes"] for p in providers for market in p["markets"].values()):
+            parser.error("none of these providers takes a business, so there is nothing to check")
     day = date.today().isoformat()
     client = Client()
     results = run(client, providers, day, latest_before(day))
