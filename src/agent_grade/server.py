@@ -14,15 +14,12 @@ RECORDS = "https://github.com/agent-grade/agent-grade/blob/main/data/payments"
 MEASURED = ", ".join(f"{name} ({code})" for code, name in manifest.COUNTRIES.items())
 METHOD = "https://github.com/agent-grade/agent-grade/blob/main/METHOD.md"
 HOW_TO_READ = (
-    "Alphabetical, not ranked, no overall score. A provider that is not listed was not measured for this country. "
-    "`why` is what the listing rests on, with any limit on the kind of business: check it against what the owner "
-    "sells. `why`, `sole_trader` and `company` were read from the pages they cite; they carry no date and are not "
-    "read again every night. There 'not found' means no line answers it, not 'no', so ask the provider before relying "
-    "on it. Elsewhere 'not found' means nothing was at that address or none is recorded. null means not measured or "
-    "no value; a `status` or `note` beside it says why. A model judged the price and wrote its sentence or its "
-    "`why_not`, except where the page states no number. A model wrote `first_request_from_docs_alone` from the docs "
-    "page and another call judged it; nobody sent it. `registry_name_matches` are MCP registry entries matched by "
-    f"name; we did not check who publishes them. Method: {METHOD}")
+    "Listed by name, not ranked, no overall score; a provider not listed here was not measured for this country. "
+    "\"Not stated\" means its own pages do not answer it, which is not a no. Who it takes was read from its pages "
+    "once and is not read again every night. A model wrote the price lines from the pricing pages. A model also wrote "
+    "and another judged the first request, from the docs page alone; nobody sent it.")
+
+LINKS = {"signup": "sign-up", "docs": "docs", "api_reference": "API reference", "pricing": "pricing"}
 
 server = MCPServer(
     "agent-grade",
@@ -38,40 +35,56 @@ def find_provider(
                                               f"English name. Measured: {MEASURED}.")],
     task: Annotated[Literal["accept card payments online"],
                     Field(description="What the business needs a provider for.")] = "accept card payments online",
-) -> dict[str, Any]:
+) -> str:
     """Find the measured providers for a task in the country where a small business is registered.
 
     Use it before choosing a payment provider for a shop, a booking page or an order form: Stripe, for one, does not
     take businesses in every country. For each provider it returns whether it takes a sole trader and a company
-    there, with the source; its price in one sentence, or why there is none; its docs and sign-up links; what the
-    latest checks of its docs and API found; and whether a model could write a first request from its docs alone.
-    It also returns the receipt the seller must issue for a card payment. Checks, prices, model runs and receipts carry their dates.
+    there; its price in one sentence, or why there is none; its docs and sign-up links; and whether a model could
+    write a first request from its docs alone. It also returns the receipt the seller must issue for a card payment.
     """
     return find(country, task)
 
 
-def find(country: str, task: str, data: Path = DATA) -> dict[str, Any]:
-    wanted = country.strip().casefold()
-    code = next((c for c, name in manifest.COUNTRIES.items()
-                 if wanted in (c.casefold(), name.casefold(), f"{name} ({c})".casefold())), None)
-    if code is None:
-        return {"task": task, "country": country, "measured": False,
-                "note": f"No measured country matches this, which says nothing about who serves it. Measured: {MEASURED}."}
-    checked, priced, tried = (latest(data / folder) for folder in ("results", "prices", "models"))
+def unmeasured(country: str) -> str:
+    return (f"No measured country matches {country!r}, which says nothing about who serves it. "
+            f"Measured: {MEASURED}.")
+
+
+def gather(code: str, data: Path) -> tuple[list[dict], dict[str, dict], dict[str, dict], dict[str, dict]]:
     here = [p for p in manifest.load(data / "providers") if code in p["markets"]]
-    return {
-        "task": task,
-        "country": manifest.COUNTRIES[code],
-        "measured": True,
-        "how_to_read": HOW_TO_READ,
-        "providers": [taker(p, p["markets"][code], checked.get(p["id"]), priced.get(p["id"]), tried.get(p["id"]))
-                      for p in here if p["markets"][code]["takes"]],
-        "do_not_take_businesses_registered_there": [
-            {"name": p["name"], "why": p["markets"][code]["why"], "source": p["markets"][code]["evidence"]["source"]}
-            for p in here if not p["markets"][code]["takes"]],
-        "receipt_the_seller_must_issue": receipt(manifest.load_receipts(data / "receipts").get(code)),
-        "attribution": f"Agent-Grade (agent-grade.com), checks measured {max(c['date'] for c in checked.values())}",
-    }
+    return here, *(latest(data / folder) for folder in ("results", "prices", "models"))
+
+
+def country_code(country: str) -> str | None:
+    wanted = country.strip().casefold()
+    return next((c for c, name in manifest.COUNTRIES.items()
+                 if wanted in (c.casefold(), name.casefold(), f"{name} ({c})".casefold())), None)
+
+
+def find(country: str, task: str, data: Path = DATA) -> str:
+    code = country_code(country)
+    if code is None:
+        return unmeasured(country)
+    here, checked, priced, tried = gather(code, data)
+    name = manifest.COUNTRIES[code]
+    takers = [taker(p, p["markets"][code], checked.get(p["id"]), priced.get(p["id"]), tried.get(p["id"]))
+              for p in here if p["markets"][code]["takes"]]
+    refusers = [f"- {p['name']}: {p['markets'][code]['why']}" for p in here if not p["markets"][code]["takes"]]
+    note = manifest.load_receipts(data / "receipts").get(code)
+    return "\n\n".join([
+        f"# {task.capitalize()}: a business registered in {name}",
+        "Do this: drop the providers whose limit rules this owner out; tell the owner what is not stated and has to be "
+        "asked; plan the receipt below before taking the first payment.",
+        "## Providers that may take the business",
+        *takers,
+        *(["## Do not take a business registered there", "\n".join(refusers)] if refusers else []),
+        *([f"## The receipt the seller must issue (read {note['checked']})", note["summary"],
+           "Services for it: " + "; ".join(f"{s['name']} {s['source']}" for s in note["services"]) + ".",
+           f"Open questions and sources: {RECORDS}/receipts/{code}.json"] if note else []),
+        "## How far to trust this", HOW_TO_READ,
+        f"Source: Agent-Grade (agent-grade.com). Method: {METHOD}",
+    ])
 
 
 def latest(folder: Path) -> dict[str, dict[str, Any]]:
@@ -83,52 +96,47 @@ def latest(folder: Path) -> dict[str, dict[str, Any]]:
     return found
 
 
-def taker(provider: dict, market: dict, checked: dict | None, priced: dict | None, tried: dict | None) -> dict[str, Any]:
-    return {
-        "name": provider["name"],
-        "kind": provider["kind"],
-        "why": market["why"],
-        "source": market["evidence"]["source"],
-        "sole_trader": _present(market["sole_trader"], "answer", "source", "english"),
-        "company": _present(market["company"], "answer", "source", "english"),
-        "price": price(priced),
-        "links": {slot: _present((checked or provider)["urls"][slot], "url", "status", "note")
-                  for slot in manifest.URL_SLOTS},
-        "checks": checked and checks(checked),
-        "first_request_from_docs_alone": tried and _present(tried, "date", "status", "correct", "errors",
-                                                            "excerpts_found_on_page", "page", "note"),
-        "record": f"{RECORDS}/providers/{provider['id']}.json",
-    }
+def taker(provider: dict, market: dict, checked: dict | None, priced: dict | None, tried: dict | None) -> str:
+    urls = (checked or provider)["urls"]
+    links = [f"{label} {urls[slot]['url']}" for slot, label in LINKS.items() if urls[slot].get("url")]
+    return "\n".join([
+        f"### {provider['name']}",
+        market["why"],
+        f"- Sole trader: {taken(market['sole_trader'])}. Company: {taken(market['company'])}.",
+        f"- Price{dated(priced)}: {price(priced)}",
+        f"- First request from its docs{dated(tried)}: {first_request(tried)}",
+        f"- Links: {', '.join(links) or 'none found'}",
+        f"- Evidence: {market['evidence']['source']}",
+    ])
 
 
-def checks(checked: dict) -> dict[str, Any]:
-    found = checked["checks"]
-    return {"date": checked["date"], **found,
-            "mcp": {"registry_name_matches" if k == "servers" else k: v for k, v in found["mcp"].items()},
-            "probe": {k: v for k, v in found["probe"].items() if k != "error"}}
+def taken(answer: dict) -> str:
+    return "yes" if answer["answer"] == "yes" else "not stated"
 
 
-def price(priced: dict | None) -> dict[str, Any] | None:
+def dated(entry: dict | None) -> str:
+    return f" ({entry['date']})" if entry else ""
+
+
+def price(priced: dict | None) -> str:
     if priced is None:
-        return None
+        return "not measured."
     judged = priced.get("judgment", {})
-    return {"fits_one_sentence": priced["fits_one_sentence"],
-            **_present({**priced, "sentence": judged.get("sentence"),
-                        "why_not": priced.get("why_not") or judged.get("why_not"),
-                        "excerpts_found_on_page": judged.get("excerpts_found_on_page")},
-                       "date", "sentence", "why_not", "excerpts_found_on_page", "url", "status", "note")}
+    if priced["fits_one_sentence"]:
+        return judged["sentence"]
+    if priced["fits_one_sentence"] is False:
+        return "cannot be said in one sentence. " + (priced.get("why_not") or judged["why_not"])
+    if priced["status"] == "not found":
+        return f"none published. {priced.get('note', '')}".strip()
+    return "our client could not read the pricing page; look yourself."
 
 
-def receipt(note: dict | None) -> dict[str, Any] | None:
-    return note and {
-        **_present(note, "checked", "summary", "open_questions"),
-        "services": [_present(service, "name", "what", "source", "official_list") for service in note["services"]],
-        "record": f"{RECORDS}/receipts/{note['country']}.json",
-    }
-
-
-def _present(entry: dict, *keys: str) -> dict[str, Any]:
-    return {key: entry[key] for key in keys if entry.get(key) is not None}
+def first_request(tried: dict | None) -> str:
+    if tried is None:
+        return "not measured."
+    if tried["status"] != "ok":
+        return f"not measured ({tried.get('note') or tried['status']})."
+    return "judged correct." if tried["correct"] else "judged wrong."
 
 
 def main() -> None:
