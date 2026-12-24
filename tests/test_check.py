@@ -188,9 +188,43 @@ def test_a_bad_unauthenticated_call_is_judged_by_what_its_error_names():
     assert web.sent[-1] == ("POST", "https://api.example/invalid/pay", b"{}")
 
 
+def registry(term, *pages):
+    web = {}
+    for number, names in enumerate(pages):
+        query = {"search": term, "limit": 100, **({"cursor": f"c{number}"} if number else {})}
+        more = {"nextCursor": f"c{number + 1}"} if number + 1 < len(pages) else {}
+        body = {"servers": [{"server": {"name": name}} for name in names], "metadata": more}
+        web[check.MCP_REGISTRY + check.urlencode(query)] = (200, "application/json", json.dumps(body).encode())
+    return web
+
+
+def test_only_a_server_in_the_providers_own_namespace_counts_from_any_page():
+    provider = {"search": "pay", "github": {"account": "ExampleHQ", "source": "https://pay.example/sdk"},
+                "urls": {"docs": {"url": "https://www.pay.example/docs"}, "status": {"url": None}}}
+    web = Web(registry("pay", ["io.github.stranger/pay", "example.notpay/pay", "io.github.none/pay"],
+                       ["example.pay.mcp/server", "io.github.examplehq/pay"]))
+    assert check.registries(web.client(), provider)["mcp"]["servers"] == ["example.pay.mcp/server", "io.github.examplehq/pay"]
+    del provider["github"]
+    assert check.registries(web.client(), provider)["mcp"]["servers"] == ["example.pay.mcp/server"]
+
+
+def test_a_manifest_domain_is_searched_and_owns_its_namespace():
+    provider = {"search": "ckb", "domains": ["otpbanka.me"], "urls": {"docs": {"url": "https://docs.otpbanka.me/"}}}
+    web = Web({**registry("ckb", ["io.github.stranger/ckb"]), **registry("me.otpbanka", ["me.otpbanka/pay"])})
+    assert check.registries(web.client(), provider)["mcp"]["servers"] == ["me.otpbanka/pay"]
+
+
+def test_a_registry_page_that_fails_makes_the_search_unreadable():
+    pages = registry("pay", ["io.example/pay"], ["io.example/pay-2"])
+    last = list(pages)[-1]
+    web = Web({**pages, last: (500, "text/plain", b"")})
+    provider = {"search": "pay", "urls": {}}
+    assert check.registries(web.client(), provider)["mcp"] == {"status": "unreadable", "note": "HTTP 500"}
+
+
 def test_registries_report_mcp_servers_github_and_packages():
     web = Web({
-        check.MCP_REGISTRY + "search=pay": (200, "application/json",
+        check.MCP_REGISTRY + "search=pay&limit=100": (200, "application/json",
                                                      b'{"servers": [{"server": {"name": "io.example/pay"}}, '
                                                      b'{"server": {"name": "io.example/pay"}}, '
                                                      b'{"server": {"name": "com.paypal/payments"}}]}'),
@@ -198,7 +232,7 @@ def test_registries_report_mcp_servers_github_and_packages():
         "https://registry.npmjs.org/@example%2Fpay": (200, "application/json", b'{"dist-tags": {"latest": "2.1.0"}}'),
     })
     found = check.registries(web.client(), {
-        "name": "Example Pay", "search": "pay", "github": {"account": "example", "source": "https://example.com"},
+        "name": "Example Pay", "search": "pay", "urls": {"docs": {"url": "https://example.io/docs"}}, "github": {"account": "example", "source": "https://example.com"},
         "npm": [{"name": "@example/pay", "source": "https://example.com"}, {"name": "gone", "source": "https://example.com"}]})
     assert found["mcp"] == {"status": "ok", "servers": ["io.example/pay"]}
     assert found["github"] == {"status": "ok", "account": "example", "public_repos": 7}

@@ -26,6 +26,9 @@
     }
   },
   "search": "portmone",
+  "domains": [
+    "portmone.com.ua"
+  ],
   "github": {
     "account": "Portmone",
     "source": "https://docs.portmone.com.ua/uk/cms"

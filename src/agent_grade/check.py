@@ -28,6 +28,7 @@ GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
 OPERATIONS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 REDIRECTS = {301, 302, 303, 307, 308}
 MAX_HOPS = 5
+MAX_REGISTRY_PAGES = 20
 DISALLOWED = "robots.txt disallows it for our HTTP client"
 ROBOTS_EXEMPT_PROBES = {"https://sandbox-api.paddle.com/transactions", "https://api-epdev.rozetkapay.com/api/payments/v1/new"}
 TESTS = {
@@ -299,17 +300,15 @@ def _probed(reply: Response, url: str, call: dict) -> dict:
 
 def registries(client: Client, provider: dict) -> dict:
     found = {}
-    term = provider["search"]
-    reply = client.request("GET", MCP_REGISTRY + urlencode({"search": term}))
-    servers = _json(reply).get("servers") if reply.status == 200 else None
-    if isinstance(servers, list):
-        names = {str((s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
-        found["mcp"] = {"status": "ok",
-                        "servers": sorted(n for n in names if term.lower() in re.split(r"[^a-z0-9]+", n.lower()))}
-    elif reply.status == 200:
-        found["mcp"] = {"status": "unreadable", "note": "no server list in the reply"}
+    names = set()
+    for term in [provider["search"], *(".".join(reversed(d.split("."))) for d in provider.get("domains", []))]:
+        matches = _registry_names(client, term)
+        if isinstance(matches, dict):
+            found["mcp"] = matches
+            break
+        names |= matches
     else:
-        found["mcp"] = _unreadable(reply)
+        found["mcp"] = {"status": "ok", "servers": sorted(n for n in names if published_by(provider, n))}
     github = (provider.get("github") or {}).get("account")
     if not github:
         found["github"] = {"status": "not found", "note": "the manifest names no GitHub account"}
@@ -321,6 +320,32 @@ def registries(client: Client, provider: dict) -> dict:
                            {**_unreadable(reply), "account": github})
     found["npm"] = [_npm(client, package["name"]) for package in provider.get("npm", [])]
     return found
+
+
+def _registry_names(client: Client, term: str) -> set[str] | dict:
+    names, query = set(), {"search": term, "limit": 100}
+    for _ in range(MAX_REGISTRY_PAGES):
+        reply = client.request("GET", MCP_REGISTRY + urlencode(query))
+        servers = _json(reply).get("servers") if reply.status == 200 else None
+        if not isinstance(servers, list):
+            return {"status": "unreadable", "note": "no server list in the reply"} if reply.status == 200 else _unreadable(reply)
+        names |= {str((s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
+        cursor = (_json(reply).get("metadata") or {}).get("nextCursor")
+        if not cursor:
+            return names
+        query["cursor"] = cursor
+    return {"status": "unreadable", "note": f"more than {MAX_REGISTRY_PAGES} pages of matches"}
+
+
+def published_by(provider: dict, server: str) -> bool:
+    namespace = server.partition("/")[0].lower()
+    if namespace.startswith("io.github."):
+        account = (provider.get("github") or {}).get("account")
+        return bool(account) and namespace == f"io.github.{account}".lower()
+    owner = "." + ".".join(reversed(namespace.split(".")))
+    hosts = {urlsplit(slot["url"]).hostname.removeprefix("www.") for slot in provider["urls"].values() if slot.get("url")}
+    hosts |= set(provider.get("domains", []))
+    return any(owner.endswith(f".{host}") for host in hosts)
 
 
 def _npm(client: Client, name: str) -> dict:
