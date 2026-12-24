@@ -118,6 +118,12 @@ def test_a_pricing_slot_that_was_not_read_keeps_its_status_and_scores_no_sentenc
     assert (found["status"], found["fits_one_sentence"]) == (status, None)
 
 
+def test_a_published_price_that_was_not_read_scores_nothing():
+    unread = [entry for path in price.PRICES.glob("*.json") for entry in json.loads(path.read_text())["providers"].values()
+              if entry["status"] != "ok"]
+    assert unread and {entry["fits_one_sentence"] for entry in unread} == {None}
+
+
 def test_cost_counts_cache_writes_and_reads_at_their_own_rates():
     assert price.cost(USAGE) == pytest.approx(1000 * 0.10e-6 + 100 * 0.50e-6 + 700 * 0.125e-6 + 900 * 0.01e-6)
 

@@ -4,12 +4,12 @@
   "model": "claude-haiku-5-5",
   "providers": {
     "allsecure": {
-      "fits_one_sentence": false,
+      "fits_one_sentence": null,
       "note": "Pricing is quoted on enquiry.",
       "status": "not found"
     },
     "ckb-otp-banka": {
-      "fits_one_sentence": false,
+      "fits_one_sentence": null,
       "note": "robots.txt unreachable (SSLZeroReturnError: TLS/SSL connection has been closed (EOF) (_ssl.c:1010)), so all disallowed",
       "status": "unreadable",
       "url": "https://www.otpbanka.me/upload/Lista-uslova-za-pravna-lica-i-preduzetnike.pdf"
@@ -185,7 +185,7 @@
       "url": "https://www.liqpay.ua/uk/tariffs"
     },
     "nlb-banka-podgorica": {
-      "fits_one_sentence": false,
+      "fits_one_sentence": null,
       "note": "robots.txt unreachable (SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)), so all disallowed",
       "status": "unreadable",
       "url": "https://www.nlb.me/preduzeca/kanali-prodaje/nlb-e-commerce"
@@ -362,7 +362,7 @@
       "url": "https://rozetkapay.com/rates/"
     },
     "wayforpay": {
-      "fits_one_sentence": false,
+      "fits_one_sentence": null,
       "note": "wayforpay.com answers 403 to our HTTP client, so its tariffs page could not be found.",
       "status": "unreadable"
     }
