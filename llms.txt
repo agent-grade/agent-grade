@@ -1,8 +1,8 @@
 # Agent-Grade
 
-> Stripe doesn't take businesses registered in Montenegro or Ukraine, so who does? A dated, measured list of the providers that let a small business there accept card payments online: whom each one takes, its price in one sentence, and whether its docs and API can be used without a human.
+> Stripe doesn't take businesses registered in Montenegro or Ukraine, so who does? A dated, measured list of the providers that let a small business there accept card payments online: whom each one takes, its price in one sentence or why there is none, and what checks of its docs and API without an account found.
 
-The checks and the prices are measured again every night. Nothing is ranked. "not found" means no line on the provider's own pages answers it, not "no".
+The checks and the prices are measured again every night. Nothing is ranked, and a provider that is not listed was not measured. Where a file says whom a provider takes, "not found" means no line on its own pages answers it, not "no".
 
 - [Card payments in Montenegro, last night's results](https://agent-grade.com/montenegro.md): every provider with its price and checks, and the receipt a seller must issue
 - [Card payments in Ukraine, last night's results](https://agent-grade.com/ukraine.md): the same for Ukraine
@@ -10,30 +10,30 @@ The checks and the prices are measured again every night. Nothing is ranked. "no
 
 ## Providers in Montenegro
 
-- [AllSecure Payment Gateway Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/allsecure.json): takes businesses registered there
-- [CKB eCommerce (OTP banka, formerly Crnogorska komercijalna banka) Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/ckb-otp-banka.json): takes businesses registered there
-- [FastSpring Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/fastspring.json): takes businesses registered there
-- [Hipotekarna banka e-Commerce Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/hipotekarna-banka.json): takes businesses registered there
-- [NLB E-commerce (NLB Banka Podgorica) Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/nlb-banka-podgorica.json): takes businesses registered there
-- [Paddle Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/paddle.json): takes businesses registered there
-- [PayPal Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/paypal.json): takes businesses registered there
-- [Stripe Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/stripe.json): does not take businesses registered there
+- [AllSecure Payment Gateway Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/allsecure.json): A gateway whose connector list includes the Montenegrin acquirers Hipotekarna and CKB.
+- [CKB eCommerce (OTP banka, formerly Crnogorska komercijalna banka) Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/ckb-otp-banka.json): A Montenegrin bank's own e-commerce service, for legal-entity clients with a year-old account and at least 100,000 EUR a year of payments through the bank.
+- [FastSpring Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/fastspring.json): A merchant of record for software and digital goods; Montenegro is not on its list of prohibited countries.
+- [Hipotekarna banka e-Commerce Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/hipotekarna-banka.json): A Montenegrin bank's own card acceptance for a merchant's web shop, for its account holders with a domain registered in Montenegro.
+- [NLB E-commerce (NLB Banka Podgorica) Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/nlb-banka-podgorica.json): A Montenegrin bank's own card acceptance for a merchant's online shop.
+- [Paddle Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/paddle.json): A merchant of record that works with software businesses; Montenegro is not on its unsupported list.
+- [PayPal Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/paypal.json): PayPal publishes seller rates for accounts of Montenegro residents; whether a balance can be withdrawn to a Montenegrin bank account or card is not shown.
+- [Stripe Montenegro](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/stripe.json): does not take businesses registered there. Montenegro is not on Stripe's list of countries where a business can open an account.
 
 ## Providers in Ukraine
 
-- [ConcordPay (Concord Bank) Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/concordpay.json): does not take businesses registered there
-- [FastSpring Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/fastspring.json): takes businesses registered there
-- [Flitt Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/flitt.json): does not take businesses registered there
-- [Fondy Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/fondy.json): does not take businesses registered there
-- [hutko (PUMB) Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/hutko.json): takes businesses registered there
-- [LiqPay (PrivatBank) Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/liqpay.json): takes businesses registered there
-- [Paddle Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/paddle.json): takes businesses registered there
-- [PayPal Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/paypal.json): does not take businesses registered there
-- [plata by mono (monobank internet acquiring) Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/plata-by-mono.json): takes businesses registered there
-- [Portmone.business Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/portmone.json): takes businesses registered there
-- [RozetkaPay Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/rozetkapay.json): takes businesses registered there
-- [Stripe Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/stripe.json): does not take businesses registered there
-- [WayForPay Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/wayforpay.json): takes businesses registered there
+- [ConcordPay (Concord Bank) Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/concordpay.json): does not take businesses registered there. The National Bank of Ukraine decided to revoke Concord Bank's banking licence and liquidate it.
+- [FastSpring Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/fastspring.json): A merchant of record for software and digital goods; its prohibited list names three occupied regions of Ukraine, not the country.
+- [Flitt Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/flitt.json): does not take businesses registered there. Flitt lists the countries whose businesses it supports and Ukraine is not among them.
+- [Fondy Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/fondy.json): does not take businesses registered there. The National Bank of Ukraine cancelled its operator's registration in payment systems.
+- [hutko (PUMB) Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/hutko.json): An internet-acquiring service that works only with Ukrainian residents, sole traders and companies alike.
+- [LiqPay (PrivatBank) Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/liqpay.json): PrivatBank's internet-acquiring gateway, which pays out only to sole-trader or company accounts.
+- [Paddle Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/paddle.json): A merchant of record that works with software businesses; its unsupported list names regions of Ukraine, not the country.
+- [PayPal Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/paypal.json): does not take businesses registered there. PayPal's Ukrainian fees and services apply to personal accounts, until 2026-12-31.
+- [plata by mono (monobank internet acquiring) Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/plata-by-mono.json): monobank's internet acquiring, which a sole trader connects in the business cabinet and a company through support.
+- [Portmone.business Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/portmone.json): A Ukrainian gateway that pays out in hryvnia to a sole trader's or company's account at any Ukrainian bank.
+- [RozetkaPay Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/rozetkapay.json): A Ukrainian payment service whose requirements for a merchant's site name legal entities.
+- [Stripe Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/stripe.json): does not take businesses registered there. Ukraine is not on Stripe's list of countries where a business can open an account.
+- [WayForPay Ukraine](https://raw.githubusercontent.com/agent-grade/agent-grade/main/data/payments/providers/wayforpay.json): A Ukrainian payment service that pays out to a sole-trader or company account at any Ukrainian bank.
 
 ## Receipts for card payments
 

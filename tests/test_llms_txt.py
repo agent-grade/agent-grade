@@ -13,7 +13,8 @@ def test_every_provider_is_listed_under_each_of_its_countries():
         section = TEXT.split(f"## Providers in {country}\n\n")[1].split("\n\n")[0]
         assert section.splitlines() == [
             f"- [{p['name']} {country}]({RAW}data/payments/providers/{p['id']}.json): "
-            f"{'takes' if p['markets'][code]['takes'] else 'does not take'} businesses registered there"
+            f"{'' if p['markets'][code]['takes'] else 'does not take businesses registered there. '}"
+            f"{p['markets'][code]['why']}"
             for p in manifest.load() if code in p["markets"]]
 
 

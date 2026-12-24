@@ -7,7 +7,7 @@ is building the shop and has to pick one.
 Agents ask it in these words: "Stripe supported countries Montenegro merchant 2026", "monobank
 інтернет-еквайринг ФОП тарифи 2026". The answer differs by country, and an agent can't confirm
 it from memory: which providers take a sole trader or a company registered there, what it costs in one
-sentence, whether the docs and the API can be used without a human, and what the law asks the seller to
+sentence, what the docs and the API show without an account, and what the law asks the seller to
 issue for each card payment.
 
 ## What is here
@@ -35,8 +35,8 @@ history of this repository is the history of each provider's page hashes, status
 ## Asking it from an agent
 
 `agent-grade-mcp` is an MCP server with one tool, `find_provider`: given the country where a business is
-registered, it returns the providers that take it, with their prices, links and last checks, the ones that
-don't, and the receipt the seller must issue. It reads the data in a clone of this repository, so
+registered, it returns the measured providers that take it, with their prices, links and latest checks, the
+ones that don't, and the receipt the seller must issue. It reads the data in a clone of this repository, so
 `git pull` brings the last night. It needs [uv](https://docs.astral.sh/uv/) and no key.
 
 ```json
