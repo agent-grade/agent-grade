@@ -335,9 +335,9 @@ def _registry_names(client: Client, term: str) -> set[str] | dict:
         servers = _json(reply).get("servers") if reply.status == 200 else None
         if not isinstance(servers, list):
             return {"status": "unreadable", "note": "no server list in the reply"} if reply.status == 200 else _unreadable(reply)
-        found = {str((s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
+        found = {str(_dict(s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
         names |= {name for name in found if SERVER_NAME.fullmatch(name)}
-        cursor = (_json(reply).get("metadata") or {}).get("nextCursor")
+        cursor = _dict(_json(reply).get("metadata")).get("nextCursor")
         if not cursor:
             return names
         query["cursor"] = cursor
@@ -361,7 +361,7 @@ def _npm(client: Client, name: str) -> dict:
         return {"name": name, "status": "not found"}
     if reply.status != 200:
         return {"name": name, **_unreadable(reply)}
-    latest = str((_json(reply).get("dist-tags") or {}).get("latest"))
+    latest = str(_dict(_json(reply).get("dist-tags")).get("latest"))
     return {"name": name, "status": "ok", "latest": latest if PACKAGE_VERSION.fullmatch(latest) else None}
 
 
@@ -370,7 +370,11 @@ def _json(reply: Response) -> dict:
         data = json.loads(reply.body)
     except (ValueError, RecursionError):
         return {}
-    return data if isinstance(data, dict) else {}
+    return _dict(data)
+
+
+def _dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
 
 
 def _is_json(text: str) -> bool:
@@ -436,5 +440,5 @@ def main() -> None:
     out = RESULTS / f"{day}.json"
     if args.providers and out.exists():
         results["providers"] = {**json.loads(out.read_text())["providers"], **results["providers"]}
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
     print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}")

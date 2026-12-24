@@ -282,6 +282,18 @@ def test_registries_report_mcp_servers_github_and_packages():
                             {"name": "gone", "status": "not found"}]
 
 
+@pytest.mark.parametrize("reply", [b'{"servers": [{"server": "bad"}, {"name": ["bad"]}], "metadata": "bad"}', b'{"servers": [7]}'])
+def test_a_registry_reply_of_another_shape_stops_no_night(reply):
+    class Registry(Web):
+        def send(self, method, url, body, headers):
+            self.pages[url] = (200, "application/json", b'{"dist-tags": "bad"}' if "npmjs" in url else reply)
+            return super().send(method, url, body, headers)
+
+    found = check.registries(Registry({}).client(), {"search": "pay", "urls": {}, "npm": [{"name": "pay"}]})
+    assert found["mcp"] == {"status": "ok", "servers": []}
+    assert found["npm"] == [{"name": "pay", "status": "ok", "latest": None}]
+
+
 def test_every_requirement_test_is_either_informed_or_marked_undecided():
     found = check.tests()
     assert found.keys() == check.TESTS.keys()
@@ -390,6 +402,15 @@ def test_naming_only_providers_that_take_no_business_says_so(monkeypatch, capsys
     with pytest.raises(SystemExit):
         check.main()
     assert "none of these providers takes a business" in capsys.readouterr().err
+
+
+def test_half_a_character_in_a_reply_does_not_cost_the_night_its_file(monkeypatch, tmp_path):
+    monkeypatch.setattr(check, "RESULTS", tmp_path / "data" / "payments" / "results")
+    check.RESULTS.parent.mkdir(parents=True)
+    monkeypatch.setattr("sys.argv", ["agent-grade-check"])
+    monkeypatch.setattr(check, "run", lambda client, *rest: setattr(client, "answered", True) or {"providers": {"a": "\ud83d"}})
+    check.main()
+    assert '"a": "?"' in next(check.RESULTS.glob("*.json")).read_text()
 
 
 def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_path):
