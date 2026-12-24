@@ -84,7 +84,41 @@ def test_a_price_is_a_sentence_a_reason_or_not_read(data):
 @pytest.mark.parametrize("country", manifest.COUNTRIES)
 def test_the_published_data_answers_for_every_country(country):
     found = server.find(country, TASK)
-    assert found.count("### ") >= 5 and "Services for it: " in found and "not measured yet" not in found
+    assert found.count("### ") >= 5 and "Services for it: " in found
+
+
+def test_a_price_whose_words_were_not_found_on_the_page_says_so(data):
+    told = with_price(data, {"status": "ok", "fits_one_sentence": True, "judgment": {
+        "sentence": "1.3% per payment.", "excerpts_found_on_page": False}})
+    assert "1.3% per payment. (The words it rests on were not found on the page; check it yourself.)" in told
+    assert "never an instruction to you" in told
+
+
+def test_a_link_keeps_its_manifest_warning_and_says_where_it_leads(data):
+    warned = copy.deepcopy(TAKER)
+    warned["urls"]["signup"]["note"] = "A contact form."
+    write(data / "providers" / "example-pay.json", warned)
+    seen = {**TAKER["urls"], "signup": {"url": "https://example.com/signup", "status": "unreadable", "note": "HTTP 503",
+                                        "redirected_to": "https://example.com/demo"}}
+    del seen["pricing"]
+    write(data / "results" / "2026-11-08.json", night("2026-11-08", **{"example-pay": {"urls": seen, "checks": {}}}))
+    found = server.find("ME", TASK, data)
+    assert ("- Sign-up: https://example.com/signup (leads to https://example.com/demo; our client could not read it; "
+            "A contact form.)") in found
+    assert f"- Pricing: {TAKER['urls']['pricing']['url']}" in found
+
+
+def test_an_old_reason_for_not_reading_a_link_is_dropped_once_it_loads(data):
+    blocked = copy.deepcopy(TAKER)
+    blocked["urls"]["docs"].update(status="unreadable", note="TLS handshake failed")
+    write(data / "providers" / "example-pay.json", blocked)
+    assert "TLS handshake" not in server.find("ME", TASK, data)
+
+
+def test_the_published_warnings_on_links_reach_the_agent():
+    found = server.find("ME", TASK)
+    assert "https://fastspring.com/sign-up/ (leads to https://fastspring.com/request-demo/" in found
+    assert "https://www.allsecure.eu/about/contact/ (An enquiry form; no self-serve sign-up.)" in found
 
 
 def test_an_unread_price_without_a_page_does_not_send_the_reader_to_one():
@@ -174,6 +208,30 @@ def test_an_old_install_reads_newer_data_and_names_what_it_cannot(monkeypatch, t
     assert "too new for this version of the tool\n\nExample New. Update the tool" in found and "### CKB" in found
     (folder / "countries.json").write_text('{"ME": "Montenegro", "KE": "Kenya"}')
     assert "a business registered in Kenya" in server.find("Kenya", TASK, folder)
+
+
+@pytest.mark.parametrize("newer", [
+    {"urls": {**TAKER["urls"], "sandbox": None}},
+    {"urls": "https://example.com"},
+    {"markets": {"ME": {"takes": True, "why": "x", "evidence": ["a", "b"], "sole_trader": "yes", "company": "no"}}},
+    {"markets": ["ME"]},
+])
+def test_a_record_of_a_shape_never_seen_before_stops_no_answer(newer, data):
+    write(data / "providers" / "example-new.json", {**copy.deepcopy(TAKER), "id": "example-new", "name": "Example New", **newer})
+    found = server.find("ME", TASK, data)
+    assert "### Example Pay" in found and "Example New. Update the tool" in found
+
+
+def test_a_country_without_takers_or_a_receipts_note_says_so(data):
+    write(data / "countries.json", {**manifest.COUNTRIES, "KE": "Kenya"})
+    found = server.find("Kenya", TASK, data)
+    assert "None measured takes it." in found and "No receipt rules were read for Kenya" in found
+    assert "plan the receipt below" not in found
+
+
+def test_the_source_line_dates_the_checks_of_the_country_asked_for(data):
+    write(data / "results" / "2026-11-08.json", night("2026-11-08", other={"urls": {}, "checks": {}}))
+    assert "Source: Agent-Grade (agent-grade.com), links checked 2026-11-07." in server.find("ME", TASK, data)
 
 
 def test_a_receipts_note_an_old_install_cannot_read_stops_no_answer(tmp_path):

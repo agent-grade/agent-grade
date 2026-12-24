@@ -23,7 +23,9 @@ country.
 
 `agent-grade-check` fetches each URL in the manifest and hashes it (an HTML page by its visible text, any
 other page by its bytes), so a later night marks what changed. It reads `llms.txt` and a JSON OpenAPI spec
-where they exist, and lints the spec by rules. It asks the status page's host for a machine-readable summary
+where they exist, and lints the spec by rules. The links of an `llms.txt` are counted whether written as a full
+address or as a path; until 2026-12-24 only full addresses were, so a jump the night after is ours, not the
+provider's. It asks the status page's host for a machine-readable summary
 (`/api/v2/summary.json`) and times the answer. It sends one deliberately bad, unauthenticated call to the API
 endpoint the manifest names, and judges the error by coarse keyword rules: does it name a field, the rule
 broken, a valid example. It searches the MCP registry for the provider's name and for any other domain the
