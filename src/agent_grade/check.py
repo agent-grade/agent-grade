@@ -220,8 +220,9 @@ def llms_txt(result: dict) -> dict:
         return _carried(result)
     if "html" in result["content_type"]:
         return {"status": "ok", "present": False, "note": "answers with an HTML page, not an llms.txt"}
-    links = re.findall(r"\]\([^)\s]+\)", result["body"].decode("utf-8", "replace"))
-    return {"status": "ok", "present": True, "links": len(links)}
+    text = result["body"].decode("utf-8", "replace")
+    targets, images = re.findall(r"\]\((?!#|mailto:)[^)\s]+\)", text), re.findall(r"!\[[^\]]*\]\([^)\s]+\)", text)
+    return {"status": "ok", "present": True, "links": len(targets) - len(images)}
 
 
 def spec(result: dict) -> dict:

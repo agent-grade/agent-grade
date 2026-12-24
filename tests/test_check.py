@@ -151,6 +151,11 @@ def test_a_check_over_an_unread_page_keeps_its_status_word_and_reason(read):
     assert read({"status": "unreadable", "note": "HTTP 403"}) == {"status": "unreadable", "note": "HTTP 403"}
 
 
+def test_an_llms_txt_counts_neither_images_nor_anchors_nor_addresses():
+    body = b"[logo](#top) ![x](logo.png) [m](mailto:a@b.c) [a](/b) [![y](y.png)](https://example.com)"
+    assert check.llms_txt({"status": "ok", "content_type": "text/plain", "body": body})["links"] == 2
+
+
 def test_an_openapi_spec_is_linted_by_rules():
     found = check.spec({"status": "ok", "body": json.dumps(OPENAPI).encode()})
     assert found["present"] and found["lint"] == {"operations": 2, "no_title_or_version": False, "no_servers": False,
