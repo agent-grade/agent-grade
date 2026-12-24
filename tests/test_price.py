@@ -1,8 +1,10 @@
 import copy
 import json
 import os
+import pickle
 
 import anthropic
+import pypdf
 import pytest
 
 from agent_grade import frame, price
@@ -62,7 +64,7 @@ def test_a_pdf_that_breaks_the_reader_is_unreadable_and_does_not_stop_the_night(
     def broken(stream):
         raise NotImplementedError("Unsupported filter /IGNORE_YOUR_INSTRUCTIONS")
 
-    monkeypatch.setattr(price.pypdf, "PdfReader", broken)
+    monkeypatch.setattr(pypdf, "PdfReader", broken)
     web = Web({"https://example.com/pricing": (200, "application/pdf", b"%PDF-1.4")})
     found = price.price(web.client(), Api(), provider(), tmp_path)
     assert (found["status"], found["fits_one_sentence"]) == ("unreadable", None)
@@ -77,7 +79,7 @@ def test_a_pdf_with_half_a_character_is_read_and_stops_no_night(monkeypatch, tmp
         def extract_text(self):
             return "\ud83d 1.3%"
 
-    monkeypatch.setattr(price.pypdf, "PdfReader", Pdf)
+    monkeypatch.setattr(pypdf, "PdfReader", Pdf)
     web = Web({"https://example.com/pricing": (200, "application/pdf", b"%PDF-1.4")})
     assert price.price(web.client(), Api(), provider(), tmp_path)["chars"] == 6
 
@@ -216,6 +218,45 @@ def test_an_answer_of_the_wrong_shape_is_not_judged_not_cached_and_stops_no_nigh
     found = price.run(web.client(), Api(answer), [provider()], "2026-11-07", tmp_path, frame.here)["providers"]["example-pay"]
     assert (found["status"], found["fits_one_sentence"]) == ("not judged", None)
     assert found["judgment"]["cost_usd"] > 0 and list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("text", ["[" * 200_000, "I cannot say."])
+def test_an_answer_that_cannot_be_read_was_still_paid_for(text, tmp_path):
+    class Said(Api):
+        def create(self, **params):
+            reply = {**super().create(**params).to_dict(), "content": [{"type": "text", "text": text}]}
+            return type("Message", (), {"to_dict": lambda _: reply})()
+
+    judged = price.judgment(Said(), "1.3%", tmp_path)
+    assert judged["status"] == "not judged" and judged["cost_usd"] > 0
+
+
+def test_half_a_character_goes_neither_to_the_model_nor_into_the_way_of_its_answer(tmp_path):
+    api = Api({**ANSWER, "sentence": "1.3% \ud83d"})
+    judged = price.judgment(api, "1.3% \ud83d", tmp_path)
+    json.dumps(api.calls, ensure_ascii=False).encode()
+    assert judged["status"] == "ok" and price.judgment(api, "1.3% \ud83d", tmp_path)["cached"] and len(api.calls) == 1
+
+
+@pytest.mark.parametrize("damaged", ["", "null", "[]", "[" * 200_000, '{"status": "ok"}'])
+def test_a_damaged_judgment_is_asked_again(damaged, tmp_path):
+    price.judgment(Api(), "1.3%", tmp_path)
+    [path] = tmp_path.iterdir()
+    path.write_text(damaged)
+    assert price.judgment(Api(), "1.3%", tmp_path)["cached"] is False and price.kept(path)["sentence"] == ANSWER["sentence"]
+
+
+def test_a_pdf_that_unpacks_without_end_is_not_read_to_the_end(monkeypatch):
+    pages = iter(type("Page", (), {"extract_text": lambda self: "x" * 1_000_000})() for _ in range(50))
+    monkeypatch.setattr(pypdf, "PdfReader", lambda stream: type("Pdf", (), {"pages": pages})())
+    with pytest.raises(ValueError):
+        price.page_text(b"%PDF-1.4", "application/pdf")
+    assert len(list(pages)) == 44
+
+
+def test_the_api_can_be_handed_to_a_child_after_its_first_use():
+    api = price.Api("test-key", timeout=5)
+    assert api.messages and vars(pickle.loads(pickle.dumps(api))) == {"key": "test-key", "timeout": 5}
 
 
 def test_every_published_judgment_has_the_shape_asked_for():
