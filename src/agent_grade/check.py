@@ -25,9 +25,13 @@ STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
 GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
+SPEC_VERSION = re.compile(r"\d+(\.\d+){1,2}")
+SERVER_NAME = re.compile(r"[A-Za-z0-9.-]{1,100}/[A-Za-z0-9._-]{1,100}")
+PACKAGE_VERSION = re.compile(r"\d[A-Za-z0-9.+-]{0,60}")
 OPERATIONS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 REDIRECTS = {301, 302, 303, 307, 308}
 MAX_HOPS = 5
+MAX_REGISTRY_PAGES = 20
 DISALLOWED = "robots.txt disallows it for our HTTP client"
 ROBOTS_EXEMPT_PROBES = {"https://sandbox-api.paddle.com/transactions", "https://api-epdev.rozetkapay.com/api/payments/v1/new"}
 TESTS = {
@@ -83,7 +87,8 @@ def urlopen(method: str, url: str, body: bytes | None, headers: dict[str, str]) 
                             time.monotonic() - started, location=reply.headers.get("location"))
     except (OSError, ValueError, http.client.HTTPException) as error:
         reason = getattr(error, "reason", error)
-        return Response(None, url, "", b"", time.monotonic() - started, f"{type(reason).__name__}: {reason}")
+        words = "" if isinstance(reason, http.client.HTTPException) else f": {reason}"
+        return Response(None, url, "", b"", time.monotonic() - started, f"{type(reason).__name__}{words}")
 
 
 def robots_rules(text: str) -> list[tuple[bool, str]]:
@@ -216,8 +221,9 @@ def llms_txt(result: dict) -> dict:
         return _carried(result)
     if "html" in result["content_type"]:
         return {"status": "ok", "present": False, "note": "answers with an HTML page, not an llms.txt"}
-    links = re.findall(r"\]\([^)\s]+\)", result["body"].decode("utf-8", "replace"))
-    return {"status": "ok", "present": True, "links": len(links)}
+    text = result["body"].decode("utf-8", "replace")
+    targets, images = (re.findall(before + r"\((?!#|mailto:)[^)\s]+\)", text) for before in (r"\]", r"!\[[^\]]*\]"))
+    return {"status": "ok", "present": True, "links": len(targets) - len(images)}
 
 
 def spec(result: dict) -> dict:
@@ -225,7 +231,7 @@ def spec(result: dict) -> dict:
         return _carried(result)
     try:
         document = json.loads(result["body"])
-    except ValueError:
+    except (ValueError, RecursionError):
         return {"status": "ok", "present": False, "note": "the API reference is a page, not a spec file"}
     if not isinstance(document, dict) or not ({"openapi", "swagger"} & document.keys()):
         return {"status": "ok", "present": False, "note": "JSON, but not an OpenAPI or Swagger document"}
@@ -233,8 +239,9 @@ def spec(result: dict) -> dict:
         linted = lint(document)
     except (AttributeError, TypeError):
         return {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
+    version = str(document.get("openapi") or document.get("swagger"))
     return {"status": "ok", "present": True, "lint": linted,
-            "format": f"openapi {document.get('openapi') or document.get('swagger')}"}
+            "format": f"openapi {version}" if SPEC_VERSION.fullmatch(version) else "openapi, unknown version"}
 
 
 def lint(document: dict) -> dict:
@@ -246,7 +253,7 @@ def lint(document: dict) -> dict:
         "no_title_or_version": not ((document.get("info") or {}).get("title") and (document.get("info") or {}).get("version")),
         "no_servers": "openapi" in document and not document.get("servers"),
         "without_description": sum(not (op.get("summary") or op.get("description")) for op in operations),
-        "without_error_response": sum(not any(str(code).startswith("4") for code in op.get("responses") or {})
+        "without_error_response": sum(not any(str(code).startswith("4") for code in (op.get("responses") or {}).keys())
                                       for op in operations),
         "duplicate_operation_ids": len(ids) - len(set(ids)),
     }
@@ -262,7 +269,7 @@ def status(client: Client, result: dict) -> dict:
     found = {"status": "ok", "api": STATUS_API, "api_http": reply.status, "api_seconds": round(reply.seconds, 2)}
     try:
         components = json.loads(reply.body).get("components") if reply.status == 200 else None
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, RecursionError):
         components = None
     found.update(machine_readable=isinstance(components, list),
                  components=len(components) if isinstance(components, list) else None)
@@ -299,18 +306,17 @@ def _probed(reply: Response, url: str, call: dict) -> dict:
 
 def registries(client: Client, provider: dict) -> dict:
     found = {}
-    term = provider["search"]
-    reply = client.request("GET", MCP_REGISTRY + urlencode({"search": term}))
-    servers = _json(reply).get("servers") if reply.status == 200 else None
-    if isinstance(servers, list):
-        names = {str((s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
-        found["mcp"] = {"status": "ok",
-                        "servers": sorted(n for n in names if term.lower() in re.split(r"[^a-z0-9]+", n.lower()))}
-    elif reply.status == 200:
-        found["mcp"] = {"status": "unreadable", "note": "no server list in the reply"}
-    else:
-        found["mcp"] = _unreadable(reply)
+    names = set()
     github = (provider.get("github") or {}).get("account")
+    for term in [provider["search"], *(".".join(reversed(d.split("."))) for d in provider.get("domains", [])),
+                 *([f"io.github.{github}"] if github else [])]:
+        matches = _registry_names(client, term)
+        if isinstance(matches, dict):
+            found["mcp"] = matches
+            break
+        names |= matches
+    else:
+        found["mcp"] = {"status": "ok", "servers": sorted(n for n in names if published_by(provider, n))}
     if not github:
         found["github"] = {"status": "not found", "note": "the manifest names no GitHub account"}
     else:
@@ -323,27 +329,59 @@ def registries(client: Client, provider: dict) -> dict:
     return found
 
 
+def _registry_names(client: Client, term: str) -> set[str] | dict:
+    names, query = set(), {"search": term, "limit": 100}
+    for _ in range(MAX_REGISTRY_PAGES):
+        reply = client.request("GET", MCP_REGISTRY + urlencode(query))
+        servers = _json(reply).get("servers") if reply.status == 200 else None
+        if not isinstance(servers, list):
+            return {"status": "unreadable", "note": "no server list in the reply"} if reply.status == 200 else _unreadable(reply)
+        found = {str(_dict(s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
+        names |= {name for name in found if SERVER_NAME.fullmatch(name)}
+        cursor = _dict(_json(reply).get("metadata")).get("nextCursor")
+        if not cursor:
+            return names
+        query["cursor"] = cursor
+    return {"status": "unreadable", "note": f"more than {MAX_REGISTRY_PAGES} pages of matches"}
+
+
+def published_by(provider: dict, server: str) -> bool:
+    namespace = server.partition("/")[0].lower()
+    if namespace.startswith("io.github."):
+        account = (provider.get("github") or {}).get("account")
+        return bool(account) and namespace == f"io.github.{account}".lower()
+    owner = "." + ".".join(reversed(namespace.split(".")))
+    hosts = {urlsplit(slot["url"]).hostname.removeprefix("www.") for slot in provider["urls"].values() if slot.get("url")}
+    hosts |= set(provider.get("domains", []))
+    return any(owner.endswith(f".{host}") for host in hosts)
+
+
 def _npm(client: Client, name: str) -> dict:
     reply = client.request("GET", "https://registry.npmjs.org/" + quote(name, safe="@"))
     if reply.status == 404:
         return {"name": name, "status": "not found"}
     if reply.status != 200:
         return {"name": name, **_unreadable(reply)}
-    return {"name": name, "status": "ok", "latest": (_json(reply).get("dist-tags") or {}).get("latest")}
+    latest = str(_dict(_json(reply).get("dist-tags")).get("latest"))
+    return {"name": name, "status": "ok", "latest": latest if PACKAGE_VERSION.fullmatch(latest) else None}
 
 
 def _json(reply: Response) -> dict:
     try:
         data = json.loads(reply.body)
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
-    return data if isinstance(data, dict) else {}
+    return _dict(data)
+
+
+def _dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
 
 
 def _is_json(text: str) -> bool:
     try:
         json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):
         return False
     return True
 
@@ -385,6 +423,8 @@ def main() -> None:
     parser.add_argument("--providers", help="comma-separated provider ids (default: every provider)")
     args = parser.parse_args()
     providers = manifest.load()
+    if not providers:
+        parser.error("there are no manifests here; run it in a clone of the repository")
     if args.providers:
         wanted = set(args.providers.split(","))
         unknown = wanted - {p["id"] for p in providers}
@@ -403,5 +443,5 @@ def main() -> None:
     out = RESULTS / f"{day}.json"
     if args.providers and out.exists():
         results["providers"] = {**json.loads(out.read_text())["providers"], **results["providers"]}
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
     print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}")

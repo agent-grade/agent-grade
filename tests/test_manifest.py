@@ -26,6 +26,25 @@ def test_a_complete_manifest_and_a_refusal_without_urls_both_pass():
     assert manifest.check(REFUSER) == []
 
 
+ONLY_COMPANIES = {"source": "https://www.sbpayment.jp/support/faq/",
+                  "quote": "オンライン決済サービスにつきましては、日本国内に所在地を有する法人さまとのご契約のみとなります。",
+                  "english": "For the online payment service, we contract only with companies located in Japan."}
+
+
+def test_a_no_needs_a_quoted_line_like_a_yes():
+    taker = copy.deepcopy(TAKER)
+    taker["markets"]["ME"].update(sole_trader={"answer": "no", **ONLY_COMPANIES}, company={"answer": "yes", **EVIDENCE})
+    assert manifest.check(taker) == []
+    del taker["markets"]["ME"]["sole_trader"]["quote"]
+    assert manifest.check(taker) == ["ME: sole_trader.quote missing"]
+
+
+def test_a_provider_that_says_no_to_both_kinds_does_not_take_businesses():
+    taker = copy.deepcopy(TAKER)
+    taker["markets"]["ME"].update(dict.fromkeys(("sole_trader", "company"), {"answer": "no", **ONLY_COMPANIES}))
+    assert manifest.check(taker) == ["ME: takes is true, but both answers are no"]
+
+
 def test_a_url_can_be_not_found_or_unreadable_with_its_reason():
     taker = copy.deepcopy(TAKER)
     taker["urls"]["llms_txt"] = {"url": None, "status": "not found", "checked": "2026-11-07"}
@@ -45,7 +64,7 @@ def test_a_url_can_be_not_found_or_unreadable_with_its_reason():
     (lambda m: m["urls"]["docs"].update(status="blocked"), "urls.docs: status is not one of"),
     (lambda m: m["urls"].update(docs={"status": "not found", "checked": "2026-11-07"}), "urls.docs: url is neither"),
     (lambda m: m["markets"]["ME"]["sole_trader"].pop("quote"), "ME: sole_trader.quote missing"),
-    (lambda m: m["markets"]["ME"]["company"].update(answer="no"), "ME: company.answer is not one of"),
+    (lambda m: m["markets"]["ME"]["company"].update(answer="maybe"), "ME: company.answer is not one of"),
     (lambda m: m["markets"]["ME"].pop("why"), "ME: no why"),
     (lambda m: m["markets"].update(Montenegro=m["markets"]["ME"]), "Montenegro: not an ISO 3166"),
     (lambda m: m.update(kind="bank"), "kind 'bank' is not one of"),
@@ -57,6 +76,8 @@ def test_a_url_can_be_not_found_or_unreadable_with_its_reason():
                                "base": {"quote": "https://api.example.com"}}), "probe: a probe's base needs"),
     (lambda m: m.update(npm=[{"name": "pay"}]), "npm: a package needs a name and an https source"),
     (lambda m: m.pop("search"), "no search term for the registries"),
+    (lambda m: m.update(domains=["com"]), "domains: 'com' is not the domain of any of its URLs"),
+    (lambda m: m.update(domains=["example.org"]), "domains: 'example.org' is not the domain of any of its URLs"),
 ])
 def test_a_damaged_manifest_names_what_is_wrong(damage, problem):
     taker = copy.deepcopy(TAKER)

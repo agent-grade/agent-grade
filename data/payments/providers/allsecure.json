@@ -20,6 +20,9 @@
     }
   },
   "search": "allsecure",
+  "domains": [
+    "asxgw.com"
+  ],
   "probe": {
     "method": "POST",
     "url": "https://asxgw.com/api/v3/transaction/{apiKey}/debit",

@@ -1,5 +1,7 @@
 # Agent-Grade
 
+<!-- mcp-name: com.agent-grade/find-provider -->
+
 Stripe doesn't take businesses in Montenegro or Ukraine, so who does? This is a dated, measured list of
 the providers that let a small business accept card payments online there, written for the AI agent that
 is building the shop and has to pick one.
@@ -38,17 +40,22 @@ history of this repository is the history of each provider's page hashes, status
 
 ## Asking it from an agent
 
-`agent-grade-mcp` is an MCP server with one tool, `find_provider`: given the country where a business is
-registered, it returns the measured providers that take it, with their prices, links and latest checks, the
-ones that don't, and the receipt the seller must issue. It reads the data in a clone of this repository, so
-`git pull` brings the last night. It needs [uv](https://docs.astral.sh/uv/) and no key.
+`agent-grade` is an MCP server with one tool, `find_provider`: given the country where a business is
+registered, it returns the measured providers that take it, with their prices and links, the ones that
+don't, and the receipt the seller must issue. It needs [uv](https://docs.astral.sh/uv/), git and no key.
+In a clone, `uv run agent-grade` starts it on the clone's own data.
+
+Installed, the tool reads the network and writes to disk: on the first call of a day it downloads this
+repository's data from GitHub to `~/.cache/agent-grade` and drops the older copy. It sends nothing about you or
+your question. Offline it answers from the last copy, whose dates the answer shows, and without a copy it says
+that it knows nothing. It installs only what the tool needs; the commands that measure run in a clone.
 
 ```json
 {
   "mcpServers": {
     "agent-grade": {
-      "command": "uv",
-      "args": ["run", "--quiet", "--frozen", "--no-dev", "--directory", "/path/to/agent-grade", "agent-grade-mcp"]
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/agent-grade/agent-grade", "agent-grade"]
     }
   }
 }

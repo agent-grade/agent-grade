@@ -6,7 +6,7 @@ The checks and the prices are measured again every night. Nothing is ranked, and
 
 - [Card payments in Montenegro, last night's results](https://agent-grade.com/montenegro.md): every provider with its price and checks, and the receipt a seller must issue
 - [Card payments in Ukraine, last night's results](https://agent-grade.com/ukraine.md): the same for Ukraine
-- [MCP tool](https://raw.githubusercontent.com/agent-grade/agent-grade/main/README.md): `find_provider` answers the same question from a clone of this repository
+- [MCP tool](https://raw.githubusercontent.com/agent-grade/agent-grade/main/README.md): `find_provider` answers the same question to an agent
 
 ## Providers in Montenegro
 

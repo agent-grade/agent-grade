@@ -2,12 +2,13 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 PROVIDERS = Path(__file__).resolve().parents[2] / "data" / "payments" / "providers"
 RECEIPTS = PROVIDERS.parent / "receipts"
 KINDS = {"bank-acquirer", "gateway", "aggregator", "merchant-of-record", "wallet"}
 URL_SLOTS = ("docs", "api_reference", "status", "pricing", "signup", "llms_txt")
-ANSWERS = {"yes", "not found"}
+ANSWERS = {"yes", "no", "not found"}
 STATUSES = {"ok", "not found", "unreadable"}
 COUNTRY = re.compile(r"[A-Z]{2}")
 COUNTRIES = {"ME": "Montenegro", "UA": "Ukraine"}
@@ -30,7 +31,7 @@ def check(manifest: dict) -> list[str]:
     problems = []
     if manifest.get("kind") not in KINDS:
         problems.append(f"kind {manifest.get('kind')!r} is not one of {sorted(KINDS)}")
-    if not manifest.get("name"):
+    if not _text(manifest.get("name")):
         problems.append("no name")
     markets = manifest.get("markets") or {}
     if not markets:
@@ -49,6 +50,10 @@ def check(manifest: dict) -> list[str]:
         urls = manifest.get("urls") or {}
         for slot in URL_SLOTS:
             problems += [f"urls.{slot}: {p}" for p in _url_problems(urls.get(slot))]
+        hosts = {urlsplit(slot["url"]).hostname.removeprefix("www.") for slot in urls.values() if slot.get("url")}
+        problems += [f"domains: {domain!r} is not the domain of any of its URLs" for domain in manifest.get("domains", [])
+                     if domain not in hosts and not (str(manifest.get("search")) in domain
+                                                     and any(host.endswith(f".{domain}") for host in hosts))]
     return problems
 
 
@@ -56,7 +61,7 @@ def _market_problems(country: str, market: dict) -> list[str]:
     problems = [] if COUNTRY.fullmatch(country) else ["not an ISO 3166 alpha-2 code"]
     if not isinstance(market.get("takes"), bool):
         problems.append("takes is not true or false")
-    if not market.get("why"):
+    if not _text(market.get("why")):
         problems.append("no why")
     problems += _evidence_problems("evidence", market.get("evidence"))
     if market.get("takes"):
@@ -66,12 +71,18 @@ def _market_problems(country: str, market: dict) -> list[str]:
                 problems.append(f"{who}.answer is not one of {sorted(ANSWERS)}")
             if answer.get("answer") != "not found":
                 problems += _evidence_problems(who, answer)
+        if all((market.get(who) or {}).get("answer") == "no" for who in ("sole_trader", "company")):
+            problems.append("takes is true, but both answers are no")
     return problems
 
 
 def _evidence_problems(name: str, evidence: dict | None) -> list[str]:
     evidence = evidence or {}
-    return [f"{name}.{field} missing" for field in ("source", "quote", "english") if not evidence.get(field)]
+    return [f"{name}.{field} missing" for field in ("source", "quote", "english") if not _text(evidence.get(field))]
+
+
+def _text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
 
 
 def _url_problems(slot: dict | None) -> list[str]:
@@ -110,7 +121,7 @@ def _probe_problems(probe: dict) -> list[str]:
 
 
 def _sourced(entry: dict, key: str) -> bool:
-    return bool(entry.get(key)) and str(entry.get("source", "")).startswith("https://")
+    return _text(entry.get(key)) and str(entry.get("source", "")).startswith("https://")
 
 
 def load_receipts(root: Path = RECEIPTS) -> dict[str, dict]:
@@ -132,7 +143,7 @@ def receipts_problems(note: dict) -> list[str]:
         date.fromisoformat(note.get("checked", ""))
     except (TypeError, ValueError):
         problems.append("checked is not an ISO date")
-    if not note.get("summary"):
+    if not _text(note.get("summary")):
         problems.append("no summary")
     if not note.get("claims"):
         problems.append("no claims")
