@@ -45,9 +45,11 @@ NEW_SENTENCE = re.compile(rf"\.(?=([^\W\d_]){LABEL})")
 OCTET = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"
 ADDRESS = re.compile(
     r"\S*://\S*|\S*@\w\S*|www\.\S*|\blocalhost\b\S*|\b(?:javascript|vbscript|data|mailto|tel|sms|file|blob):\S+"
-    rf"|\[[\da-f.]*:[\da-f:.]*\]\S*|(?<![\d.]){OCTET}(?:\.{OCTET}){{3}}(?::\d|/)\S*"
-    rf"|(?P<bare>{LABEL}+(?:\.{LABEL}+)*\.(?P<end>[^\W\d_]{LABEL}+))(?:\.?(?::\d|[/?#])\S*)?", re.I)
+    rf"|\[[\da-f.]*:[\da-f:.]*\]\S*|(?<![\d.]){OCTET}(?:\.{OCTET}){{3}}(?::\d|[/?#])\S*", re.I)
+DOMAIN = re.compile(rf"(?P<bare>{LABEL}+(?:\.{LABEL}+)*\.(?P<end>[^\W\d_]{LABEL}+))(?:\.?(?::\d|[/?#])\S*)?")
+LEFT_OUT = "(address left out)"
 SUFFIX = re.compile(r"(?:co|com|edu|gov|kiev|net|org)\.[a-z]{2}")
+DAY = re.compile(r"\d{4}-\d\d-\d\d")
 FILES = {"html", "json", "pdf", "txt"}
 UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U0001d159\U000e0100-\U000e01ef]")
 
@@ -136,25 +138,24 @@ def quoted(text: str, limit: int, known: Set[str] = frozenset()) -> str:
         return word[0] if word[0].casefold() in known else NEW_SENTENCE.sub(
             lambda dot: ". " if dot[1].isupper() or not dot[1].isascii() else ".", word[0])
 
-    def address(found: re.Match) -> str:
+    def domain(found: re.Match) -> str:
         of_a_registry = SUFFIX.fullmatch(found[0]) and found.string[:found.start()].endswith(" .")
         plain = found[0] == found["bare"] and (found[0].casefold() in known or found["end"] in FILES or of_a_registry)
-        return found[0] if plain else "(address left out)"
+        return found[0] if plain else LEFT_OUT
 
-    line = re.sub(r"([。．｡])(?=\w)", r"\1 ", visible(text[:2 * limit]))
-    line = ADDRESS.sub(address, DOTTED.sub(spaced, line)).replace('"', "'")
+    line = re.sub(r"([。．｡])(?=\w)", r"\1 ", visible(text)[:2 * limit])
+    line = DOMAIN.sub(domain, DOTTED.sub(spaced, ADDRESS.sub(LEFT_OUT, line))).replace('"', "'")
     line = line if len(line) <= limit else line[:limit].rstrip() + "…"
     return '"' + re.sub(r"([\\`*_~\[\]<>]|&(?=#|\w+;))", r"\\\1", line) + '"'
 
 
 def own_addresses(name: str, *urls: str | None) -> Set[str]:
     hosts = [(urlsplit(url).hostname or "").split(".") for url in urls if url]
-    brands = {word for word in name.casefold().split() if any(word.partition(".")[0] in host for host in hosts)}
-    return brands.union(".".join(host[at:]) for host in hosts for at in range(len(host) - 1))
+    return set(DOTTED.findall(name.casefold())).union(".".join(host[at:]) for host in hosts for at in range(len(host) - 1))
 
 
 def file_names(paths: list[Path]) -> list[str]:
-    known = [path for path in paths if manifest.ID.fullmatch(path.stem)]
+    known = [path for path in paths if (manifest.ID if path.parent.name == "providers" else DAY).fullmatch(path.stem)]
     return [*(path.stem if path.parent.name == "providers" else f"{path.parent.name}/{path.name}" for path in known),
             *(["a file with a name of no known form"] if len(known) < len(paths) else [])]
 
