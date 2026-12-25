@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 import anthropic
-import pypdf
 
 from . import check, manifest, price
 
@@ -167,8 +166,8 @@ def read_page(client: check.Client, url: str) -> tuple[dict[str, Any] | None, st
         return None, fetched.get("note") or fetched["status"]
     try:
         text = price.page_text(fetched["body"], fetched["content_type"])
-    except pypdf.errors.PyPdfError as error:
-        return None, f"the PDF could not be read: {error}"
+    except Exception as error:
+        return None, f"the page could not be read: {type(error).__name__}"
     if len(text) < MIN_PAGE_CHARS:
         return None, f"under {MIN_PAGE_CHARS} characters of readable text, likely a page built by script"
     if len(text) > price.MAX_CHARS:
@@ -184,13 +183,14 @@ def first_try(client: check.Client, api, budget: Budget, provider: dict, dry_run
     found = {"page": url, **({"page_note": note} if note else {})}
     if read is None:
         return {**found, "status": "not measured", "note": unread}
-    page = f"<documentation_page url=\"{url}\">\n{read['text']}\n</documentation_page>"
+    page = price.fenced("documentation_page", read["text"], f' url="{url}"')
     found.update(chars=len(read["text"]), page_sha256=read["sha256"])
     attempt = ask(api, budget, params(R1_MODEL, R1_TASK.format(name=provider["name"]), page, 12000, R1_SCHEMA),
                   dry_run)
     request = attempt.get("json", {})
     verdict = ask(api, budget, params(R1_JUDGE, R1_RUBRIC, f"{page}\n<request>\n"
-                                      f"{json.dumps(request, ensure_ascii=False)}\n</request>", 12000, R1_VERDICT),
+                                      f"{json.dumps(request, ensure_ascii=False).replace('</', '<\\/')}\n</request>",
+                                      12000, R1_VERDICT),
                   dry_run) if attempt["status"] in ("ok", "dry run") else None
     found.update(attempt=attempt, verdict=verdict)
     if attempt["status"] != "ok" or verdict["status"] != "ok":
@@ -266,7 +266,7 @@ def save(results: dict[str, Any], budget: Budget, out: Path, dry_run: bool) -> N
     results["spent_usd"] = round(budget.spent, 6)
     if not dry_run:
         out.parent.mkdir(exist_ok=True)
-        out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+        out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
 
 
 def main() -> None:

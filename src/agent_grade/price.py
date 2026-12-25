@@ -64,7 +64,8 @@ SCHEMA = {
 def page_text(body: bytes, content_type: str) -> str:
     if body.startswith(b"%PDF"):
         pdf = pypdf.PdfReader(io.BytesIO(body))
-        return re.sub(r"\s+", " ", " ".join(p.extract_text() or "" for p in pdf.pages)).strip()
+        text = " ".join(p.extract_text() or "" for p in pdf.pages).encode("utf-8", "replace").decode()
+        return re.sub(r"\s+", " ", text).strip()
     if "html" in content_type:
         return check.visible_text(body)
     return re.sub(r"\s+", " ", body.decode("utf-8", "replace")).strip()
@@ -74,12 +75,17 @@ def method_sha256() -> str:
     return hashlib.sha256(json.dumps([MODEL, EFFORT, RUBRIC, SCHEMA], sort_keys=True).encode()).hexdigest()
 
 
+def fenced(tag: str, text: str, attributes: str = "") -> str:
+    inside = re.sub(rf"<(?=\s*/\s*{tag}\b)", "(", text, flags=re.I)
+    return f"<{tag}{attributes}>\n{inside}\n</{tag}>"
+
+
 def params(text: str) -> dict[str, Any]:
     return {
         "model": MODEL,
         "max_tokens": 4000,
         "system": [{"type": "text", "text": RUBRIC, "cache_control": {"type": "ephemeral"}}],
-        "messages": [{"role": "user", "content": f"<pricing_page>\n{text}\n</pricing_page>"}],
+        "messages": [{"role": "user", "content": fenced("pricing_page", text)}],
         "output_config": {"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
     }
 
@@ -124,7 +130,7 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
              "effort": EFFORT, "usage": message["usage"], "cost_usd": cost(message["usage"]), **answer,
              "excerpts_found_on_page": verified(answer["excerpts"], text)}
     cache.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(found, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    path.write_text(json.dumps(found, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
     return {**found, "cached": False}
 
 
@@ -138,8 +144,8 @@ def price(client: check.Client, api, provider: dict, cache: Path) -> dict[str, A
         return {"url": slot["url"], **check._carried(fetched), **unread}
     try:
         text = page_text(fetched["body"], fetched["content_type"])
-    except pypdf.errors.PyPdfError as error:
-        return {"url": slot["url"], "status": "unreadable", "note": f"the PDF could not be read: {error}", **unread}
+    except Exception as error:
+        return {"url": slot["url"], "status": "unreadable", "note": f"the page could not be read: {type(error).__name__}", **unread}
     if not text:
         return {"url": slot["url"], "status": "unreadable", "note": "the page has no readable text", **unread}
     found = {"url": slot["url"], "sha256": hashlib.sha256(text.encode()).hexdigest(), "chars": len(text),
@@ -185,6 +191,6 @@ def main() -> None:
         sys.exit("no host answered a single request, so nothing was written")
     PRICES.mkdir(exist_ok=True)
     out = PRICES / f"{day}.json"
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
     print(f"{len(results['providers'])} prices read for ${results['cost_usd_this_run']:.4f}, "
           f"written to {out.relative_to(PRICES.parents[2])}")
