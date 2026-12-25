@@ -175,6 +175,22 @@ def test_what_was_paid_before_a_loss_is_kept_and_counted(client, tmp_path, monke
     assert "good" in night["lost"] and night["cost_usd_this_run"] == 0.00005 and len(list(tmp_path.iterdir())) == 1
 
 
+def test_where_no_traceback_can_be_printed_neither_the_answer_nor_its_cost_is_lost(client, tmp_path):
+    (tmp_path / "file").write_text("")
+    judge = Judge({"fits_one_sentence": True, "sentence": "1.3%.", "why_not": None, "excerpts": []})
+    kept, closed = os.dup(2), os.open(os.devnull, os.O_RDONLY)
+    os.dup2(closed, 2)
+    try:
+        prices = price.run(client, judge, [provider("good")], "2026-11-07", tmp_path / "file" / "cache", BRIEFLY)
+        checks = check.run(client, [provider("broken")], "2026-11-07", {}, BRIEFLY)
+    finally:
+        os.dup2(kept, 2)
+        os.close(kept)
+        os.close(closed)
+    assert prices["providers"]["good"]["fits_one_sentence"] is True and prices["cost_usd_this_run"] == 0.00005
+    assert "could not be stored" in prices["lost"]["good"] and checks["lost"] == {"broken": "failed with ValueError"}
+
+
 def test_a_later_run_of_one_provider_keeps_the_losses_of_the_others(monkeypatch, tmp_path):
     monkeypatch.setattr(check, "RESULTS", tmp_path / "data" / "payments" / "results")
     check.RESULTS.mkdir(parents=True)

@@ -30,8 +30,15 @@ def here(work: Callable, *args: Any) -> Any:
     except Lost:
         raise
     except Exception as error:
-        traceback.print_exc()
+        trace()
         raise Lost(f"failed with {type(error).__name__}") from error
+
+
+def trace() -> None:
+    try:
+        traceback.print_exc()
+    except OSError:
+        pass
 
 
 def alone(work: Callable, client: Any, *args: Any, seconds: float = SECONDS) -> Any:

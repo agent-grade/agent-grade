@@ -5,7 +5,6 @@ import json
 import os
 import re
 import sys
-import traceback
 from datetime import date
 from functools import cached_property
 from pathlib import Path
@@ -168,7 +167,7 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
         cache.mkdir(parents=True, exist_ok=True)
         frame.write(path, found)
     except OSError:
-        traceback.print_exc()
+        frame.trace()
         return {**found, "cached": False, "stored": False}
     return {**found, "cached": False}
 
