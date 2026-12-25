@@ -235,7 +235,9 @@ def test_a_judgment_that_cannot_be_stored_is_still_used_and_counted(tmp_path):
     (tmp_path / "file").write_text("")
     web = Web({"https://example.com/pricing": (200, "text/html", "<p>1.3% за операцію</p>".encode())})
     night = price.run(web.client(), Api(), [provider()], "2026-11-07", tmp_path / "file" / "cache", frame.here)
-    assert "lost" not in night and night["cost_usd_this_run"] > 0 and night["providers"]["example-pay"]["fits_one_sentence"] is True
+    assert "could not be stored" in night["lost"]["example-pay"] and night["cost_usd_this_run"] > 0
+    found = night["providers"]["example-pay"]
+    assert found["fits_one_sentence"] is True and "stored" not in found["judgment"]
 
 
 def test_half_a_character_goes_neither_to_the_model_nor_into_the_way_of_its_answer(tmp_path):
