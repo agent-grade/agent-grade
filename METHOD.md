@@ -139,6 +139,7 @@ Each command writes that date's file, and a second run on the same date overwrit
 date, so a night can be rerun only on its own date. The price judgments are cached, so a rerun over
 unchanged pages costs nothing. A run in which no host answered, as far as we know, exits non-zero and writes nothing.
 
-Each provider is read in a process of its own, for at most three minutes, and a reply for at most 20 MB. A
+Each provider is read in a process of its own, for at most five and a half minutes, and a reply for at most 20 MB. A
 provider that runs over, or whose reply breaks the reader, costs the night only its own entry: that is marked
-`unreadable`, and `lost` in the same file names the provider and the reason. A file without `lost` lost none.
+`unreadable`, and `lost` in the same file names the provider and the reason. A single page over the limit, or a robots.txt read
+only in part, is named there too. A file without `lost` lost none.
