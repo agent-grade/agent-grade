@@ -48,10 +48,10 @@ def alone(work: Callable, client: Any, *args: Any, seconds: float = SECONDS) -> 
         answer.seek(0)
         try:
             found, after = pickle.load(answer)
+            vars(client).update(after)
         except Exception:
             raise Lost(f"stopped after {seconds} seconds" if code is None else
                        f"ended with exit code {code}" if code else "gave no readable answer") from None
-    vars(client).update(after)
     if isinstance(found, Lost):
         raise found
     return found
@@ -72,9 +72,12 @@ def child(asked: int) -> None:
 
 
 def write(path: Path, record: Any) -> None:
-    draft = path.with_name(f".{path.name}")
-    draft.write_text(json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", errors="replace")
-    draft.replace(path)
+    draft = path.with_suffix(".part")
+    try:
+        draft.write_text(json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", errors="replace")
+        draft.replace(path)
+    finally:
+        draft.unlink(missing_ok=True)
 
 
 def told(results: dict) -> str:

@@ -65,6 +65,7 @@ def provider(name):
     (hang, "stopped after 1 seconds"), (leave, "ended with exit code 3"), (partial(write_as_answer, said=b"\x80\x04 half", code=5), "ended with exit code 5"),
     (partial(write_as_answer, said=b"", code=0), "gave no readable answer"),
     (partial(write_as_answer, said=b"\x80\x04]q\x00.", code=0), "gave no readable answer"),
+    (partial(write_as_answer, said=b"\x80\x04K\x01K\x02\x86.", code=0), "gave no readable answer"),
     (partial(learn, answer=float("nan")), "failed with ValueError"), (partial(learn, answer=object), "failed with TypeError")])
 def test_work_that_hangs_dies_or_cannot_be_written_is_lost_with_its_reason(work, reason):
     with pytest.raises(frame.Lost, match=reason):
@@ -123,6 +124,13 @@ def test_a_file_is_written_whole_or_not_at_all(tmp_path):
     with pytest.raises(TypeError):
         frame.write(out, {"a": object()})
     assert json.loads(out.read_text()) == {"a": 1} and list(tmp_path.iterdir()) == [out]
+
+
+def test_a_write_cut_short_leaves_nothing_that_passes_for_a_night(tmp_path):
+    code = ("import resource, signal, sys, pathlib; from agent_grade import frame; signal.signal(signal.SIGXFSZ, signal.SIG_IGN);"
+            "resource.setrlimit(resource.RLIMIT_FSIZE, (1000, 1000)); frame.write(pathlib.Path(sys.argv[1]), 'x' * 5000)")
+    done = subprocess.run([sys.executable, "-c", code, str(tmp_path / "2026-11-07.json")], capture_output=True, text=True)
+    assert "OSError" in done.stderr and list(tmp_path.iterdir()) == []
 
 
 def test_what_a_client_learned_about_a_host_comes_back_even_when_the_work_is_lost():
