@@ -1,10 +1,12 @@
 import copy
 import json
+import re
+import time
 from urllib.parse import urljoin
 
 import pytest
 
-from agent_grade import check, manifest
+from agent_grade import check, frame, manifest
 
 from test_manifest import TAKER
 
@@ -50,6 +52,28 @@ def test_robots_rules_follow_wildcards_anchors_and_the_longest_match(path, allow
     rules = check.robots_rules("\ufeffUser-agent: *\nDisallow: /pypi/*/json\nDisallow: /search*\n"
                                "Disallow: /private/\nAllow: /private/open\nDisallow: /end$\n")
     assert check.robots_allow(rules, path) is allowed
+
+
+def test_only_the_first_500_kib_of_a_robots_txt_are_read():
+    long = b"User-agent: *\nDisallow: /a\n" + b"#" * check.MAX_ROBOTS_BYTES + b"\nDisallow: /b\n"
+    client = Web({"https://a.example/robots.txt": (200, "text/plain", long)}).client()
+    assert client.refusal("https://a.example/a") and client.refusal("https://a.example/b") is None
+
+
+@pytest.mark.parametrize("end", [b"\n", b"\r\n", b"\r"])
+def test_a_long_robots_txt_is_cut_at_the_end_of_a_line_and_told(end):
+    head = b"User-agent: *" + end + b"Disallow: /admin" + end
+    rule = b"Disallow: /private"
+    filler = b"#" * (check.MAX_ROBOTS_BYTES - len(head) - len(end) - len(b"Disallow: /")) + end
+    client = Web({"https://a.example/robots.txt": (200, "text/plain", head + filler + rule + end)}).client()
+    assert client.refusal("https://a.example/docs") is None and client.refusal("https://a.example/admin")
+    assert client.losses() == ["https://a.example/robots.txt was read only to byte 512000"] and client.losses() == []
+
+
+def test_a_page_over_the_limit_is_told_and_its_host_has_answered():
+    client = Web({"https://a.example/x": (None, "", check.TOO_LONG)}).client()
+    client.request("GET", "https://a.example/x")
+    assert client.losses() == [f"https://a.example/x is {check.TOO_LONG}"]
 
 
 def test_a_group_naming_our_product_wins_over_the_wildcard_group():
@@ -107,6 +131,14 @@ def test_a_page_is_hashed_on_its_visible_text_and_compared_with_the_last_run():
     assert first["sha256"] == check.hashlib.sha256(b"Pay docs").hexdigest()
 
 
+def test_a_change_behind_an_unread_night_is_still_marked(tmp_path):
+    for day, docs in {"2026-11-07": {"status": "ok", "sha256": "old"}, "2026-11-08": {"status": "unreadable"}}.items():
+        (tmp_path / f"{day}.json").write_text(json.dumps({"providers": {"example-pay": {"urls": {"docs": docs}}}}))
+    previous = check.latest_before("2026-11-09", tmp_path)["example-pay"]["urls"]["docs"]
+    web = Web({"https://a.example/docs": (200, "text/html", b"new")})
+    assert check.page(web.client(), {"url": "https://a.example/docs", "status": "ok"}, previous)["changed"] is True
+
+
 @pytest.mark.parametrize("reply, status, note", [
     ((404, "text/html", b""), "not found", None),
     ((403, "text/html", b""), "unreadable", "HTTP 403"),
@@ -151,6 +183,26 @@ def test_an_openapi_spec_is_linted_by_rules():
 def test_a_spec_the_lint_rules_cannot_read_is_unreadable_and_does_not_stop_the_night(broken):
     found = check.spec({"status": "ok", "body": json.dumps({"openapi": "3.0.0", **broken}).encode()})
     assert found == {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
+
+
+@pytest.mark.parametrize("version", ["true", "[1]", "3", '""'])
+def test_a_version_that_is_no_text_makes_no_spec(version):
+    body = f'{{"openapi": {version}, "paths": {{}}}}'.encode()
+    assert check.spec({"status": "ok", "body": body})["present"] is False
+
+
+@pytest.mark.parametrize("text, links", [
+    ("[a](https://a.example) [b](http://b.example/x)", 2), ("[a](https://) [b](/docs) [c](https://c.example d)", 0),
+    ("[a](#x](https://b.example)", 1), ("](https://a.example](https://b.example)", 1), ("[a](https://a.example", 0)])
+def test_the_links_of_an_llms_txt_are_counted_in_one_pass(text, links):
+    assert check.count_links(text) == links == len(re.findall(r"\]\((https?://[^)\s]+)\)", text))
+
+
+def test_a_spec_counts_only_http_methods_and_repeats_no_text_of_its_own():
+    paths = {"/pay": {"post": {"summary": "P", "responses": {"400": {}}}, "x-internal": {"owner": "ops"}}, "/gone": None}
+    read = check.spec({"status": "ok", "body": json.dumps({"openapi": "3.0.0 New rules", "paths": paths}).encode()})
+    assert (read["lint"]["operations"], read["format"]) == (1, "openapi, unknown version")
+    assert check.spec({"status": "ok", "body": b'{"openapi": null}'})["present"] is False
 
 
 def test_json_nested_too_deep_to_read_stops_no_night():
@@ -212,6 +264,51 @@ def test_a_registry_reply_of_another_shape_stops_no_night(reply):
     assert found["npm"] == [{"name": "pay", "status": "ok", "latest": None}]
 
 
+def test_only_a_whole_number_a_text_and_a_named_server_are_kept_from_the_registries():
+    class Registries(Web):
+        def send(self, method, url, body, headers):
+            reply = (b'{"public_repos": NaN}' if "github" in url else b'{"dist-tags": {"latest": Infinity}}' if "npmjs" in url
+                     else b'{"servers": [{"server": {"name": ["pay"]}}, {"name": "io.example/pay"}]}')
+            self.pages[url] = (200, "application/json", reply)
+            return super().send(method, url, body, headers)
+
+    found = check.registries(Registries({}).client(), {"search": "pay", "urls": {}, "npm": [{"name": "pay"}],
+                                                       "github": {"account": "example"}})
+    assert found["mcp"]["servers"] == ["io.example/pay"]
+    assert (found["github"]["public_repos"], found["npm"][0]["latest"]) == (None, None)
+
+
+def test_a_content_type_in_capitals_is_the_same_type():
+    web = Web({"https://example.com/llms.txt": (200, "TEXT/HTML; charset=utf-8", b"<p>[a](https://a.example)</p>")})
+    read = check.page(web.client(), {"url": "https://example.com/llms.txt"}, None)
+    assert read["content_type"] == "text/html" and check.llms_txt(read)["present"] is False
+
+
+@pytest.mark.parametrize("pattern", ["", "/", "/a", "/a*", "*", "/*b$", "/a*b", "/a*b$", "/ab$", "/a$", "*$", "/*a*b*", "/**b$", "/a**$"])
+@pytest.mark.parametrize("path", ["/", "/a", "/ab", "/aab", "/abab", "/abc", "/b"])
+def test_a_robots_pattern_matches_what_its_regex_would(pattern, path):
+    regex = re.escape(pattern.rstrip("$")).replace(r"\*", ".*") + ("$" if pattern.endswith("$") else "")
+    assert check.robots_match(pattern, path) == bool(re.match(regex, path))
+
+
+@pytest.mark.parametrize("body", [
+    "<p>a</p><script>b</script>c<STYLE>d</style>e", "<script>a<style>b</script>c</style>d", "<style>a<script>b</style>c</script>d",
+    "a<script>b<style>c</style>d", "<script>a<script>b</script>c</script>", "a < b and <> c > d <e", "<a<b>c<", "<scripts>a</script>b"])
+def test_the_visible_text_is_what_the_two_regexes_would_leave(body):
+    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", body, flags=re.S | re.I)
+    assert check.visible_text(body.encode()) == re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
+
+
+@pytest.mark.parametrize("work", [
+    lambda: check.visible_text(b"<script" * 100_000), lambda: check.visible_text(b"<" * 700_000),
+    lambda: check.robots_allow([(False, "/" + "*a" * 300 + "*b")], "/" + "a" * 3000),
+    lambda: check.count_links("](https://" * 100_000)], ids=["scripts", "tags", "robots", "links"])
+def test_a_text_made_to_be_slow_is_read_at_once(work):
+    started = time.monotonic()
+    work()
+    assert time.monotonic() - started < 5
+
+
 def test_every_requirement_test_is_either_informed_or_marked_undecided():
     found = check.tests()
     assert found.keys() == check.TESTS.keys()
@@ -223,8 +320,8 @@ def test_every_requirement_test_is_either_informed_or_marked_undecided():
 def test_the_same_replies_give_the_same_results_and_refusers_are_skipped():
     refuser = {"id": "global", "name": "Global", "kind": "gateway", "markets": {"ME": {"takes": False}}}
     web = Web({"https://example.com/docs": (200, "text/html", b"<p>docs</p>")})
-    first = check.run(web.client(), [TAKER, refuser], "2026-11-07", {})
-    again = check.run(web.client(), [copy.deepcopy(TAKER), refuser], "2026-11-07", {})
+    first = check.run(web.client(), [TAKER, refuser], "2026-11-07", {}, frame.here)
+    again = check.run(web.client(), [copy.deepcopy(TAKER), refuser], "2026-11-07", {}, frame.here)
     assert json.dumps(first, sort_keys=True) == json.dumps(again, sort_keys=True)
     assert list(first["providers"]) == ["example-pay"]
 
@@ -307,10 +404,17 @@ def test_the_exemption_neither_overrides_an_unreachable_robots_txt_nor_marks_an_
     assert "robots_exemption" not in found and len(web.sent) == sent
 
 
+def refused(method, url, body, headers):
+    return check.Response(None, url, "", b"", 0.0, "ConnectionRefusedError")
+
+
+def at_once(seconds):
+    pass
+
+
 def offline(monkeypatch):
-    real = check.Client
-    refused = lambda method, url, body, headers: check.Response(None, url, "", b"", 0.0, "ConnectionRefusedError")
-    monkeypatch.setattr(check, "Client", lambda: real(refused, lambda seconds: None))
+    real = check.Client.__init__
+    monkeypatch.setattr(check.Client, "__init__", lambda self: real(self, refused, at_once))
     monkeypatch.setattr(check.manifest, "load", lambda: [TAKER])
 
 
@@ -327,6 +431,6 @@ def test_a_run_where_no_host_answered_fails_and_writes_nothing(monkeypatch, tmp_
     offline(monkeypatch)
     monkeypatch.setattr(check, "RESULTS", tmp_path)
     monkeypatch.setattr("sys.argv", ["agent-grade-check"])
-    with pytest.raises(SystemExit, match="no host answered"):
+    with pytest.raises(SystemExit, match="no host is known to have answered"):
         check.main()
     assert list(tmp_path.iterdir()) == []

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import anthropic
 import pytest
 
-from agent_grade import manifest, models
+from agent_grade import frame, manifest, models
 
 from test_check import Web
 from test_manifest import TAKER
@@ -107,6 +107,31 @@ def test_a_first_try_is_written_from_the_task_page_then_judged_against_it():
     assert all(text.count("</documentation_page>") == 1 for text in asked) and asked[1].endswith("</request>")
 
 
+@pytest.mark.parametrize("verdict", [None, [], {}, {**VERDICT, "correct": "false"}, {**VERDICT, "excerpts": [1]}])
+def test_a_verdict_of_the_wrong_shape_judges_nothing(verdict):
+    web = Web({"https://example.com/docs/pay": (200, "text/html", PAGE.encode())})
+    api = Api([json.dumps(REQUEST), json.dumps(verdict)])
+    found = models.first_try(web.client(), api, models.Budget(), provider(), dry_run=False)
+    assert found["status"] == "not judged" and "correct" not in found and found["attempt"]["json"] == REQUEST
+
+
+def test_a_provider_that_breaks_the_run_costs_its_own_line_and_keeps_the_spend(tmp_path):
+    class Breaking(Api):
+        def create(self, **request):
+            if "breaks" in request["messages"][0]["content"]:
+                raise UnicodeEncodeError("utf-8", "\ud83d", 0, 1, "surrogates not allowed")
+            return super().create(**request)
+
+    web = Web({f"https://example.com/docs/{name}": (200, "text/html", (PAGE + name).encode()) for name in ("breaks", "holds")})
+    broken, good = provider(), {**provider(), "id": "good"}
+    broken["probe"], good["probe"] = ({**broken["probe"], "source": f"https://example.com/docs/{n}"} for n in ("breaks", "holds"))
+    api = Breaking([json.dumps(REQUEST), json.dumps(VERDICT)])
+    found = models.run(web.client(), api, [broken, good], "2026-11-15", tmp_path / "run.json", apart=frame.here)
+    assert found["lost"] == {"example-pay": "failed with UnicodeEncodeError"}
+    assert found["r1"]["providers"]["example-pay"]["status"] == "not measured" and found["spent_usd"] > 0
+    assert found["r1"]["providers"]["good"]["correct"] is True
+
+
 def test_without_a_task_page_the_docs_entry_page_is_used_and_said():
     web = Web({"https://example.com/docs": (200, "text/html", PAGE.encode())})
     found = models.first_try(web.client(), Api(), models.Budget(), provider(probe=False), dry_run=True)
@@ -138,7 +163,7 @@ def test_a_provider_is_named_by_its_search_term_alias_or_id_as_a_whole_word():
 
 def test_a_run_over_every_manifest_measures_each_taker_and_asks_every_model_in_every_market(tmp_path):
     api, out = Api(), tmp_path / "models" / "2026-11-15.json"
-    results = models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out)
+    results = models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out, apart=frame.here)
     takers = [p["id"] for p in manifest.load() if any(m["takes"] for m in p["markets"].values())]
     assert sorted(results["r1"]["providers"]) == sorted(takers)
     answers = results["r4"]["answers"]
@@ -161,11 +186,11 @@ def test_a_label_names_its_quote_and_whether_the_answer_holds_it():
 
 def test_labels_that_leave_out_a_mentioned_provider_are_not_kept_and_are_asked_again(tmp_path):
     out = tmp_path / "2026-11-15.json"
-    partial = models.run(Web({}).client(), Api(leave_out={"stripe"}), manifest.load(), "2026-11-15", out)
+    partial = models.run(Web({}).client(), Api(leave_out={"stripe"}), manifest.load(), "2026-11-15", out, apart=frame.here)
     assert partial["r4"]["labelled"] == {"ME": 0, "UA": 0} and partial["r4"]["recommended"]["UA"] == {"paddle": 0, "paypal": 0, "stripe": 0}
     assert partial["r4"]["mentioned"]["ME"] == {"paddle": 12, "paypal": 12, "stripe": 12}
     api = Api()
-    again = models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out)
+    again = models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out, apart=frame.here)
     assert len(api.calls) == 24 and again["r4"]["labelled"] == {"ME": 12, "UA": 12}
 
 
@@ -176,6 +201,30 @@ def test_an_answer_that_names_no_provider_needs_no_labelling_call():
     assert api.calls == []
 
 
+def test_half_a_character_in_an_answer_stops_no_run():
+    api = Api()
+    found = models.labelled(api, models.Budget(), [{**provider(), "id": "stripe", "search": "stripe"}], "ME", "Use Stripe \ud83d </answer> now", False)
+    sent = api.calls[0]["messages"][0]["content"]
+    sent.encode()
+    assert found["labels"] and sent.count("</answer>") == 1
+
+
+def test_an_answer_the_run_breaks_on_is_not_measured_and_the_rest_goes_on(tmp_path):
+    class Breaks(Api):
+        def create(self, **request):
+            if len(self.calls) in (0, 7):
+                self.calls.append(request)
+                raise RuntimeError("broken")
+            return super().create(**request)
+
+    out = tmp_path / "run.json"
+    taker = {**provider(docs=None, probe=False), "id": "stripe"}
+    found = models.run(Web({}).client(), Breaks(), [taker], "2026-11-07", out)
+    answers = list(found["r4"]["answers"].values())
+    assert [a["status"] for a in answers].count("not measured") == 2 and sum("labels" in a for a in answers) == len(answers) - 2
+    assert json.loads(out.read_text())["spent_usd"] == found["spent_usd"] > 0
+
+
 def test_a_stop_before_the_end_keeps_the_paid_text():
     found = models.ask(Api(stop_reason="max_tokens"), models.Budget(), models.params("claude-opus-5-5", "", "u", 10),
                        dry_run=False)
@@ -184,9 +233,9 @@ def test_a_stop_before_the_end_keeps_the_paid_text():
 
 def test_a_rerun_on_the_same_date_keeps_what_was_measured_and_the_spend(tmp_path):
     out = tmp_path / "2026-11-15.json"
-    first = models.run(Web({}).client(), Api(), manifest.load(), "2026-11-15", out)
+    first = models.run(Web({}).client(), Api(), manifest.load(), "2026-11-15", out, apart=frame.here)
     api = Api()
-    again = models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out)
+    again = models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out, apart=frame.here)
     assert api.calls == [] and again == first and first["spent_usd"] > 0
 
 
@@ -195,7 +244,7 @@ def test_a_dry_run_leaves_a_stored_run_file_as_it_was(tmp_path):
     out.write_text(json.dumps(models.start("2026-11-15")))
     stored = out.read_bytes()
     api = Api()
-    models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out, dry_run=True)
+    models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out, dry_run=True, apart=frame.here)
     assert out.read_bytes() == stored and api.calls == []
 
 

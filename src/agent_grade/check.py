@@ -14,19 +14,26 @@ from importlib.metadata import version
 from pathlib import Path
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
-from . import manifest
+from . import frame, manifest
 
 RESULTS = manifest.PROVIDERS.parent / "results"
 PRODUCT = "agent-grade"
 USER_AGENT = f"Agent-Grade/{version(PRODUCT)} (+https://agent-grade.com)"
 GAP_SECONDS = 1.0
 TIMEOUT_SECONDS = 20
+MAX_BYTES = 20_000_000
+MAX_ROBOTS_BYTES = 500 * 1024
+TOO_LONG = f"longer than {MAX_BYTES} bytes"
 STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
+SPEC_VERSION = re.compile(r"\d+(\.\d+){1,2}")
 GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
+OPERATIONS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 REDIRECTS = {301, 302, 303, 307, 308}
 MAX_HOPS = 5
+LINK = re.compile(r"https?://[^)\s]")
+LINK_ENDS = re.compile(r"[)\s]")
 DISALLOWED = "robots.txt disallows it for our HTTP client"
 ROBOTS_EXEMPT_PROBES = {"https://sandbox-api.paddle.com/transactions", "https://api-epdev.rozetkapay.com/api/payments/v1/new"}
 TESTS = {
@@ -60,6 +67,9 @@ class Response:
     note: str | None = None
     location: str | None = None
 
+    def __post_init__(self):
+        self.content_type = self.content_type.lower()
+
 
 class NoRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
@@ -78,7 +88,10 @@ def urlopen(method: str, url: str, body: bytes | None, headers: dict[str, str]) 
         except urllib.error.HTTPError as error:
             reply = error
         with reply:
-            return Response(reply.status, url, reply.headers.get("content-type", ""), reply.read(),
+            read = reply.read(MAX_BYTES + 1)
+            if len(read) > MAX_BYTES:
+                return Response(None, url, "", b"", time.monotonic() - started, TOO_LONG)
+            return Response(reply.status, url, reply.headers.get("content-type", ""), read,
                             time.monotonic() - started, location=reply.headers.get("location"))
     except (OSError, ValueError, http.client.HTTPException) as error:
         reason = getattr(error, "reason", error)
@@ -108,10 +121,24 @@ def robots_rules(text: str) -> list[tuple[bool, str]]:
 def robots_allow(rules: list[tuple[bool, str]], path: str) -> bool:
     best = (-1, True)
     for allow, pattern in rules:
-        regex = re.escape(pattern.rstrip("$")).replace(r"\*", ".*") + ("$" if pattern.endswith("$") else "")
-        if re.match(regex, path) and (len(pattern), allow) > best:
+        if (len(pattern), allow) > best and robots_match(pattern, path):
             best = (len(pattern), allow)
     return best[1]
+
+
+def robots_match(pattern: str, path: str) -> bool:
+    first, *rest = pattern.rstrip("$").split("*")
+    if not path.startswith(first):
+        return False
+    at, last = len(first), rest.pop() if pattern.endswith("$") and rest else None
+    for part in rest:
+        found = path.find(part, at)
+        if found < 0:
+            return False
+        at = found + len(part)
+    if last is not None:
+        return path.endswith(last) and len(path) - len(last) >= at
+    return not pattern.endswith("$") or at == len(path)
 
 
 class Client:
@@ -120,6 +147,7 @@ class Client:
         self.robots: dict[str, list[tuple[bool, str]] | str] = {}
         self.last: dict[str, float] = {}
         self.answered = False
+        self.cut: list[str] = []
 
     def request(self, method: str, url: str, body: bytes | None = None, headers: dict | None = None) -> Response:
         for _ in range(MAX_HOPS + 1):
@@ -142,12 +170,24 @@ class Client:
             if reply.status is None or reply.status >= 500:
                 self.robots[origin] = f"robots.txt unreachable ({reply.note or f'HTTP {reply.status}'}), so all disallowed"
             else:
-                self.robots[origin] = robots_rules(reply.body.decode("utf-8", "replace")) if reply.status == 200 else []
+                self.robots[origin] = robots_rules(self._robots_text(reply)) if reply.status == 200 else []
         rules = self.robots[origin]
         if isinstance(rules, str):
             return rules
         path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
         return None if robots_allow(rules, path) else DISALLOWED
+
+    def losses(self) -> list[str]:
+        found, self.cut = list(dict.fromkeys(self.cut)), []
+        return found
+
+    def _robots_text(self, reply: Response) -> str:
+        body = reply.body
+        if len(body) > MAX_ROBOTS_BYTES:
+            self.cut.append(f"{reply.url} was read only to byte {MAX_ROBOTS_BYTES}")
+            read = body[:MAX_ROBOTS_BYTES + 1]
+            body = read[:max(read.rfind(b"\n"), read.rfind(b"\r")) + 1]
+        return body.decode("utf-8", "replace")
 
     def _robots_txt(self, url: str) -> Response:
         reply = self._send("GET", url, None, {})
@@ -165,7 +205,9 @@ class Client:
             self.sleep(wait)
         reply = self.send(method, url, body, headers)
         self.last[host] = self.clock()
-        self.answered = self.answered or reply.status is not None
+        if reply.note == TOO_LONG:
+            self.cut.append(f"{url} is {TOO_LONG}")
+        self.answered = self.answered or reply.status is not None or reply.note == TOO_LONG
         return reply
 
 
@@ -179,8 +221,24 @@ def next_hop(url: str, location: str) -> str | None:
 
 
 def visible_text(body: bytes) -> str:
-    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", body.decode("utf-8", "replace"), flags=re.S | re.I)
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
+    text = _without_code(body.decode("utf-8", "replace"))
+    last = text.rfind(">") + 1
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text[:last]) + text[last:])).strip()
+
+
+def _without_code(text: str) -> str:
+    kept, at, unclosed = [], 0, set()
+    for start in re.finditer(r"<(?:(script)|style)", text, flags=re.I):
+        tag = "script" if start[1] else "style"
+        if start.start() < at or tag in unclosed:
+            continue
+        end = re.compile(f"</{tag}>", re.I).search(text, start.end())
+        if end is None:
+            unclosed.add(tag)
+            continue
+        kept += text[at:start.start()], " "
+        at = end.end()
+    return "".join(kept) + text[at:]
 
 
 def page(client: Client, slot: dict, previous: dict | None) -> dict:
@@ -215,8 +273,22 @@ def llms_txt(result: dict) -> dict:
         return _carried(result)
     if "html" in result["content_type"]:
         return {"status": "ok", "present": False, "note": "answers with an HTML page, not an llms.txt"}
-    links = re.findall(r"\]\((https?://[^)\s]+)\)", result["body"].decode("utf-8", "replace"))
-    return {"status": "ok", "present": True, "links": len(links)}
+    return {"status": "ok", "present": True, "links": count_links(result["body"].decode("utf-8", "replace"))}
+
+
+def count_links(text: str) -> int:
+    count, taken, end = 0, 0, None
+    for opened in re.finditer(r"\]\(", text):
+        at = opened.end()
+        if opened.start() < taken:
+            continue
+        if end is None or end.start() < at:
+            end = LINK_ENDS.search(text, at)
+        if end is None:
+            break
+        if end[0] == ")" and LINK.match(text, at, end.start()):
+            count, taken = count + 1, end.end()
+    return count
 
 
 def spec(result: dict) -> dict:
@@ -226,19 +298,20 @@ def spec(result: dict) -> dict:
         document = json.loads(result["body"])
     except (ValueError, RecursionError):
         return {"status": "ok", "present": False, "note": "the API reference is a page, not a spec file"}
-    if not isinstance(document, dict) or not ({"openapi", "swagger"} & document.keys()):
+    version = (document.get("openapi") or document.get("swagger")) if isinstance(document, dict) else None
+    if not version or not isinstance(version, str):
         return {"status": "ok", "present": False, "note": "JSON, but not an OpenAPI or Swagger document"}
     try:
         linted = lint(document)
     except (AttributeError, TypeError):
         return {"status": "unreadable", "note": "an OpenAPI document the lint rules could not read"}
     return {"status": "ok", "present": True, "lint": linted,
-            "format": f"openapi {document.get('openapi') or document.get('swagger')}"}
+            "format": f"openapi {version}" if SPEC_VERSION.fullmatch(version) else "openapi, unknown version"}
 
 
 def lint(document: dict) -> dict:
-    operations = [op for item in (document.get("paths") or {}).values()
-                  for method, op in item.items() if isinstance(op, dict) and method != "parameters"]
+    operations = [op for item in (document.get("paths") or {}).values() if isinstance(item, dict)
+                  for method, op in item.items() if method in OPERATIONS and isinstance(op, dict)]
     ids = [op.get("operationId") for op in operations if op.get("operationId")]
     return {
         "operations": len(operations),
@@ -302,7 +375,7 @@ def registries(client: Client, provider: dict) -> dict:
     reply = client.request("GET", MCP_REGISTRY + urlencode({"search": term}))
     servers = _json(reply).get("servers") if reply.status == 200 else None
     if isinstance(servers, list):
-        names = {str(_dict(s.get("server") or s).get("name") or "") for s in servers if isinstance(s, dict)}
+        names = {_text(_dict(s.get("server") or s).get("name")) or "" for s in servers if isinstance(s, dict)}
         found["mcp"] = {"status": "ok",
                         "servers": sorted(n for n in names if term.lower() in re.split(r"[^a-z0-9]+", n.lower()))}
     elif reply.status == 200:
@@ -314,7 +387,8 @@ def registries(client: Client, provider: dict) -> dict:
         found["github"] = {"status": "not found", "note": "the manifest names no GitHub account"}
     else:
         reply = client.request("GET", "https://api.github.com/users/" + quote(github))
-        found["github"] = ({"status": "ok", "account": github, "public_repos": _json(reply).get("public_repos")}
+        repos = _json(reply).get("public_repos")
+        found["github"] = ({"status": "ok", "account": github, "public_repos": repos if type(repos) is int else None}
                            if reply.status == 200 else
                            {"status": "not found", "account": github} if reply.status == 404 else
                            {**_unreadable(reply), "account": github})
@@ -328,7 +402,7 @@ def _npm(client: Client, name: str) -> dict:
         return {"name": name, "status": "not found"}
     if reply.status != 200:
         return {"name": name, **_unreadable(reply)}
-    return {"name": name, "status": "ok", "latest": _dict(_json(reply).get("dist-tags")).get("latest")}
+    return {"name": name, "status": "ok", "latest": _text(_dict(_json(reply).get("dist-tags")).get("latest"))}
 
 
 def _json(reply: Response) -> dict:
@@ -341,6 +415,10 @@ def _json(reply: Response) -> dict:
 
 def _dict(value) -> dict:
     return value if isinstance(value, dict) else {}
+
+
+def _text(value) -> str | None:
+    return value if isinstance(value, str) else None
 
 
 def _is_json(text: str) -> bool:
@@ -362,6 +440,14 @@ def check(client: Client, provider: dict, previous: dict | None) -> dict:
     return {"urls": urls, "checks": checks}
 
 
+def lost(provider: dict, reason: str) -> dict:
+    unread = {"status": "unreadable", "note": f"our check of this provider {reason}"}
+    return {"urls": {slot: {"url": listed["url"], **unread} if listed["url"] else _carried(listed)
+                     for slot, listed in provider["urls"].items()},
+            "checks": {**dict.fromkeys(("llms_txt", "spec", "status", "probe", "mcp", "github"), unread),
+                       "npm": [{"name": package["name"], **unread} for package in provider.get("npm", [])]}}
+
+
 def tests() -> dict:
     return {test: {"undecided": f"needs {informed_by}, beyond no-account checks"} if isinstance(informed_by, str)
             else {"informed_by": informed_by} for test, informed_by in TESTS.items()}
@@ -370,14 +456,26 @@ def tests() -> dict:
 def latest_before(day: str, root: Path = RESULTS) -> dict:
     latest = {}
     for path in sorted(path for path in root.glob("*.json") if path.stem < day):
-        latest.update(json.loads(path.read_text())["providers"])
+        for provider, entry in json.loads(path.read_text())["providers"].items():
+            read = {slot: result for slot, result in entry["urls"].items() if "sha256" in result}
+            latest.setdefault(provider, {"urls": {}})["urls"].update(read)
     return latest
 
 
-def run(client: Client, providers: list[dict], day: str, previous: dict) -> dict:
-    return {"date": day, "user_agent": USER_AGENT, "tests": tests(),
-            "providers": {p["id"]: check(client, p, previous.get(p["id"])) for p in providers
-                          if any(market["takes"] for market in p["markets"].values())}}
+def run(client: Client, providers: list[dict], day: str, previous: dict, apart=frame.alone) -> dict:
+    found, reasons = {}, {}
+    for provider in providers:
+        if any(market["takes"] for market in provider["markets"].values()):
+            name = provider["id"]
+            try:
+                found[name] = apart(check, client, provider, previous.get(name))
+            except frame.Lost as loss:
+                reasons[name] = str(loss)
+                found[name] = lost(provider, str(loss))
+            if losses := [*filter(None, [reasons.get(name)]), *client.losses()]:
+                reasons[name] = "; ".join(losses)
+    return {"date": day, "user_agent": USER_AGENT, "tests": tests(), "providers": found,
+            **({"lost": reasons} if reasons else {})}
 
 
 def main() -> None:
@@ -396,11 +494,15 @@ def main() -> None:
     client = Client()
     results = run(client, providers, day, latest_before(day))
     if not client.answered:
-        sys.exit("no host answered a single request, so nothing was written")
+        sys.exit("no host is known to have answered, so nothing was written" + frame.told(results))
     checked = len(results["providers"])
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / f"{day}.json"
     if args.providers and out.exists():
-        results["providers"] = {**json.loads(out.read_text())["providers"], **results["providers"]}
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True) + "\n", errors="replace")
-    print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}")
+        before = json.loads(out.read_text())
+        still = {name: why for name, why in before.get("lost", {}).items() if name not in results["providers"]}
+        results["providers"] = {**before["providers"], **results["providers"]}
+        if still or "lost" in results:
+            results["lost"] = {**still, **results.get("lost", {})}
+    frame.write(out, results)
+    print(f"{checked} providers checked, written to {out.relative_to(RESULTS.parents[2])}{frame.told(results)}")
