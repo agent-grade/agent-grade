@@ -39,11 +39,15 @@ NOTHING_KNOWN = (
     "known here about any provider, which does not mean that none takes the business. Try again with a network "
     "connection, or read https://agent-grade.com.")
 BAD_FORM = (AttributeError, KeyError, OSError, RecursionError, TypeError, ValueError)
-DOMAIN = r"[\w-]+(?:\.[\w-]+)*\.[^\W\d_][\w-]+"
+LABEL = r"""[^\s.,;:!?%()"'/\[\]<>@]"""
+DOTTED = re.compile(rf"{LABEL}+(?:\.{LABEL}+)+")
+NEW_SENTENCE = re.compile(rf"\.(?=([^\W\d_]){LABEL})")
+OCTET = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"
 ADDRESS = re.compile(
-    r"\S*(?:://|@)\S*|www\.\S*|\b(?:javascript|vbscript|data|mailto|tel|sms|file|blob):\S+|\[[\da-f.]*:[\da-f:.]*\]\S*"
-    r"|(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d%])\S*"
-    rf"|{DOMAIN}\.?(?::\d|[/?#])\S*|(?<![\w.%-])(?P<bare>{DOMAIN})", re.I)
+    r"\S*://\S*|\S*@\w\S*|www\.\S*|\blocalhost\b\S*|\b(?:javascript|vbscript|data|mailto|tel|sms|file|blob):\S+"
+    rf"|\[[\da-f.]*:[\da-f:.]*\]\S*|(?<![\d.]){OCTET}(?:\.{OCTET}){{3}}(?::\d|/)\S*"
+    rf"|(?P<bare>{LABEL}+(?:\.{LABEL}+)*\.(?P<end>[^\W\d_]{LABEL}+))(?:\.?(?::\d|[/?#])\S*)?", re.I)
+SUFFIX = re.compile(r"(?:co|com|edu|gov|kiev|net|org)\.[a-z]{2}")
 FILES = {"html", "json", "pdf", "txt"}
 UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U0001d159\U000e0100-\U000e01ef]")
 
@@ -128,17 +132,19 @@ def visible(text: str) -> str:
 
 
 def quoted(text: str, limit: int, known: Set[str] = frozenset()) -> str:
-    def address(found: re.Match) -> str:
-        start, _, end = (found["bare"] or "").rpartition(".")
-        if found[0].casefold() in known or end.casefold() in FILES or end[:1].isupper() and not end.isascii():
-            return found[0]
-        if end[:1].isupper():
-            return f"{ADDRESS.sub(address, start)}. {end}"
-        return "(address left out)"
+    def spaced(word: re.Match) -> str:
+        return word[0] if word[0].casefold() in known else NEW_SENTENCE.sub(
+            lambda dot: ". " if dot[1].isupper() or not dot[1].isascii() else ".", word[0])
 
-    line = ADDRESS.sub(address, visible(text[:4 * limit])).replace('"', "'")
+    def address(found: re.Match) -> str:
+        of_a_registry = SUFFIX.fullmatch(found[0]) and found.string[:found.start()].endswith(" .")
+        plain = found[0] == found["bare"] and (found[0].casefold() in known or found["end"] in FILES or of_a_registry)
+        return found[0] if plain else "(address left out)"
+
+    line = re.sub(r"([。．｡])(?=\w)", r"\1 ", visible(text[:2 * limit]))
+    line = ADDRESS.sub(address, DOTTED.sub(spaced, line)).replace('"', "'")
     line = line if len(line) <= limit else line[:limit].rstrip() + "…"
-    return '"' + re.sub(r"([\\`\[\]<>])", r"\\\1", line) + '"'
+    return '"' + re.sub(r"([\\`*_~\[\]<>]|&(?=#|\w+;))", r"\\\1", line) + '"'
 
 
 def own_addresses(name: str, *urls: str | None) -> Set[str]:
@@ -315,20 +321,25 @@ def dated(entry: dict | None) -> str:
     return f" ({entry['date']})" if entry else ""
 
 
+def unproven(judged: dict, doubt: str) -> str:
+    if type(judged["excerpts_found_on_page"]) is not bool:
+        raise ValueError("a proof of a form not known here")
+    return "" if judged["excerpts_found_on_page"] else doubt
+
+
 def price(priced: dict | None, page: dict, known: Set[str]) -> str:
     if priced is None:
         return "not measured."
     judged = priced.get("judgment") or {}
-    unproven = (" (The words it rests on were not found on the page; check it yourself.)"
-                if judged.get("excerpts_found_on_page") is False else "")
+    doubt = " (The words it rests on were not found on the page; check it yourself.)"
     fits_one = priced["fits_one_sentence"]
     if priced["status"] not in PRICE_STATUSES or type(fits_one) not in ((bool,) if priced["status"] == "ok" else (type(None),)):
         raise ValueError("a price of a form not known here")
     if fits_one:
-        return quoted(judged["sentence"], 300, known) + unproven
+        return quoted(judged["sentence"], 300, known) + unproven(judged, doubt)
     if fits_one is False:
         why_not = quoted(priced.get("why_not") or judged["why_not"], 600, known)
-        return f"cannot be said in one sentence: {why_not}{unproven if judged.get('excerpts') else ''}"
+        return f"cannot be said in one sentence: {why_not}{unproven(judged, doubt) if judged.get('excerpts') else ''}"
     if page.get("url") is None:
         return ("no pricing page found. " + (quoted(page["note"], 600, known) if page.get("note") else "") if page["status"] == "not found" else
                 "our client found no pricing page it can read.").strip()
@@ -347,9 +358,8 @@ def first_request(tried: dict | None) -> str:
     if tried["status"] != "ok":
         return {"no public docs": "not measured, no public docs were found.", None: "not measured."}.get(
             tried.get("note"), "not measured, our client could not read the whole docs page.")
-    unproven = (" (The words this rests on were not found on the page.)"
-                if tried.get("excerpts_found_on_page") is False else "")
-    return ("judged correct." if tried["correct"] else "judged wrong.") + unproven
+    return ("judged correct." if tried["correct"] else "judged wrong.") + unproven(
+        tried, " (The words this rests on were not found on the page.)")
 
 
 def main() -> None:

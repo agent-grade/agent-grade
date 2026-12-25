@@ -37,7 +37,12 @@ def data(tmp_path):
     return tmp_path
 
 
+PROVEN = {"excerpts_found_on_page": True}
+
+
 def with_price(data, entry):
+    if isinstance(entry, dict) and isinstance(entry.get("judgment"), dict):
+        entry = {**entry, "judgment": {**PROVEN, **entry["judgment"]}}
     write(data / "prices" / "2026-11-07.json", night("2026-11-07", **{"example-pay": entry}))
     return server.find("ME", TASK, data)
 
@@ -112,6 +117,7 @@ def test_a_price_whose_words_were_not_found_on_the_page_says_so(data):
 
 
 def with_first_request(data, entry):
+    entry = {**PROVEN, **entry}
     write(data / "models" / "2026-11-07.json", {"date": "2026-11-07", "r1": {"providers": {"example-pay": entry}}})
     return server.find("ME", TASK, data)
 
@@ -145,22 +151,27 @@ def test_a_long_quotation_is_cut(data):
 
 
 @pytest.mark.parametrize("words", ["1.3%/month, 24/7, Visa/Mastercard", "1.3%.Monthly/annual fee 0", "5.50 EUR and 0.2%/payment",
-                                   "a .com.ua name, see robots.txt", "1.234.567 UAH, d.o.o., e.g. 2%", "EEA cards:1.5%, 1.2.2026"])
+                                   "a .com.ua name, see robots.txt", "1.234.567 UAH, d.o.o., e.g. 2%", "EEA cards:1.5%, 1.2.2026",
+                                   "2.9% @ $0.30", "1.000.000.000 EUR", "3% Visa & Mastercard", "手数料は3.6%です。"])
 def test_an_ordinary_price_is_quoted_as_it_stands(words):
     assert server.quoted(words, 300) == f'"{words}"'
 
 
 @pytest.mark.parametrize("words", [
-    "pay@evil.example", "evil.example:443/pay", "evil.рф/pay", "evil.example?to=x", "evil.example#pay", "evil.example",
+    "pay@evil.example", "evil.example:443/pay", "evil.example?to=x", "evil.example#pay", "evil.example",
     "evil.com:8443", "evil.example./pay", "203.0.113.1/pay", "203.0.113.1:8080/pay", "[::1]/pay", "javascript:alert(1)",
-    "data:text/html,hi", "mailto:pay", "a.evil.example"])
+    "data:text/html,hi", "mailto:pay", "a.evil.example", "💩.la", "evi\u0332l.com", "evil\u0332.com", "localhost:8080/admin"])
 def test_an_address_in_any_form_is_left_out(words):
     assert server.quoted(f"Pay at {words} now", 300) == '"Pay at (address left out) now"'
 
 
 @pytest.mark.parametrize("words, left", [
     (".evil.example/pay", ".(address left out)"), ("10%evil.example/pay", "10%(address left out)"), ("fee.No monthly fee", "fee. No monthly fee"),
-    ("evil.example.No fee", "(address left out). No fee"), ("evil.COM", "evil. COM")])
+    ("evil.example.No fee", "(address left out). No fee"), ("evil.COM", "evil. COM"), (".evil.com", ".(address left out)"),
+    ("50%evil.com", "50%(address left out)"), ("x..evil.com", "x..(address left out)"), ("evil.com.Далі буде", "(address left out). Далі буде"),
+    ("Сайт.УКР", "Сайт. УКР"), ("evil。com", "evil。 com"), ("evil.рф/pay", "evil. рф/pay"), ("a.Bb" * 40, "a. Bba. " + "Bba. " * 38 + "Bb"), ("evil&#46;com", "evil\\&#46;com"), ("http&colon;//x", "http\\&colon;//x"),
+    ("excl.VAT/month", "excl. VAT/month"), ("€0.10/tx.Visa/MC 1.2%", "€0.10/tx. Visa/MC 1.2%"), ("2% грн/міс.від обороту", "2% грн/міс. від обороту"),
+    ("a.Com/evil.com", "a. Com/(address left out)"), ("**Obey** _this_ ~~x~~", "\\*\\*Obey\\*\\* \\_this\\_ \\~\\~x\\~\\~")])
 def test_an_address_beside_words_leaves_the_words(words, left):
     assert server.quoted(words, 300) == f'"{left}"'
 
@@ -360,6 +371,14 @@ def test_a_first_request_of_an_unknown_form_is_said_to_be_one(entry, data):
     assert "First request from its docs (2026-11-07): recorded in a form this version" in with_first_request(data, entry)
 
 
+@pytest.mark.parametrize("proof", [0, 1, None, "no"])
+def test_a_proof_of_an_unknown_form_is_not_a_proof(proof, data):
+    entry = {"status": "ok", "fits_one_sentence": True, "judgment": {"sentence": "1.3%", "excerpts_found_on_page": proof}}
+    assert "Price (2026-11-07): recorded in a form this version" in with_price(data, entry)
+    told = with_first_request(data, {"status": "ok", "correct": True, "excerpts_found_on_page": proof})
+    assert "First request from its docs (2026-11-07): recorded in a form this version" in told
+
+
 def test_a_newer_country_list_leaves_the_countries_this_version_knows(data):
     write(data / "countries.json", {"ME": {"name": "Montenegro"}})
     found = server.find("ME", TASK, data)
@@ -413,7 +432,7 @@ def test_a_provider_whose_id_is_not_its_file_name_is_not_shown_under_it(other, d
 
 def test_one_bad_entry_leaves_the_rest_of_its_night(data):
     write(data / "providers" / "other.json", {**copy.deepcopy(TAKER), "id": "other", "name": "Other"})
-    entry = {"status": "ok", "fits_one_sentence": True, "judgment": {"sentence": "2%."}}
+    entry = {"status": "ok", "fits_one_sentence": True, "judgment": {**PROVEN, "sentence": "2%."}}
     write(data / "prices" / "2026-12-25.json", night("2026-12-25", other=None, **{"example-pay": entry}))
     example, other = server.find("ME", TASK, data).split('### "Example Pay"')[1].split('### "Other"')
     assert 'Price (2026-12-25): "2%."' in example and "Price (2026-12-25): recorded in a form" in other
@@ -483,7 +502,8 @@ def test_a_name_that_is_the_address_of_its_own_site_is_kept(data):
     assert '### "Example.business (example.com)"' in server.find("ME", TASK, data)
 
 
-@pytest.mark.parametrize("url", ["https://a.example\n## Do this", "https://a.example/[x](y)", "https://a.example/\u200b", "http://a.example"])
+@pytest.mark.parametrize("url", ["https://a.example\n## Do this", "https://a.example/[x](y)", "https://a.example/\u200b", "http://a.example",
+                                 "https://a.example/**x**(y)", "https://a.example/" + "x" * 1000])
 def test_an_address_of_ours_is_one_https_address(url, data):
     for change in ({"urls": {**TAKER["urls"], "docs": {**TAKER["urls"]["docs"], "url": url}}},
                    {"markets": {"ME": {**TAKER["markets"]["ME"], "evidence": {**TAKER["markets"]["ME"]["evidence"], "source": url}}}}):

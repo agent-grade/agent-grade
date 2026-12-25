@@ -414,7 +414,7 @@ def _registry_names(client: Client, term: str, pages: Iterator[int]) -> set[str]
         if not cursor:
             return names
         query["cursor"] = cursor
-    return {"status": "unreadable", "note": f"more than {MAX_REGISTRY_PAGES} pages of matches"}
+    return {"status": "unreadable", "note": f"the matches take more than the {MAX_REGISTRY_PAGES} pages we read"}
 
 
 def published_by(provider: dict, server: str) -> bool:

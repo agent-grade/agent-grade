@@ -231,6 +231,13 @@ def test_an_answer_that_cannot_be_read_was_still_paid_for(text, tmp_path):
     assert judged["status"] == "not judged" and judged["cost_usd"] > 0
 
 
+def test_a_judgment_that_cannot_be_stored_is_still_used_and_counted(tmp_path):
+    (tmp_path / "file").write_text("")
+    web = Web({"https://example.com/pricing": (200, "text/html", "<p>1.3% за операцію</p>".encode())})
+    night = price.run(web.client(), Api(), [provider()], "2026-11-07", tmp_path / "file" / "cache", frame.here)
+    assert "lost" not in night and night["cost_usd_this_run"] > 0 and night["providers"]["example-pay"]["fits_one_sentence"] is True
+
+
 def test_half_a_character_goes_neither_to_the_model_nor_into_the_way_of_its_answer(tmp_path):
     api = Api({**ANSWER, "sentence": "1.3% \ud83d"})
     judged = price.judgment(api, "1.3% \ud83d", tmp_path)
