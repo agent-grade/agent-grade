@@ -219,7 +219,7 @@ def test_the_pages_of_a_registry_are_counted_over_all_search_terms():
 
     client = check.Client(twelve_pages_a_term, lambda seconds: None)
     found = check.registries(client, {"search": "pay", "domains": ["a.example"], "urls": {}})["mcp"]
-    assert found["note"] == "more than 20 pages of matches" and len(sent) == 21
+    assert found["note"] == "the matches take more than the 20 pages we read" and len(sent) == 21
 
 
 def test_a_name_or_version_a_registry_would_not_allow_is_not_repeated():

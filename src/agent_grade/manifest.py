@@ -88,7 +88,7 @@ def _text(value: object) -> bool:
 
 
 def _https(value: object) -> bool:
-    return isinstance(value, str) and bool(re.fullmatch(r"https://[^\s<>\[\]\\`\"]+", value)) and value.isascii() and value.isprintable()
+    return isinstance(value, str) and bool(re.fullmatch(r"https://[^\s<>\[\]()*\\`\"]{1,500}", value)) and value.isascii() and value.isprintable()
 
 
 def _url_problems(slot: dict | None) -> list[str]:
