@@ -169,6 +169,7 @@ def judgment(api, text: str, cache: Path) -> dict[str, Any]:
         frame.write(path, found)
     except OSError:
         traceback.print_exc()
+        return {**found, "cached": False, "stored": False}
     return {**found, "cached": False}
 
 
@@ -192,6 +193,8 @@ def price(client: check.Client, api, provider: dict, cache: Path) -> dict[str, A
         return {**found, "status": "ok", "fits_one_sentence": False, "decided_by": "rule",
                 "why_not": "the page states no number at all"}
     judged = judgment(api, text[:MAX_CHARS], cache)
+    if not judged.pop("stored", True):
+        client.cut.append("its judgment was paid for but could not be stored, so the next night pays again")
     return {**found, **check._carried(judged), "fits_one_sentence": judged.get("fits_one_sentence"),
             "decided_by": "model", "judgment": judged}
 

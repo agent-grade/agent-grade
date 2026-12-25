@@ -11,7 +11,7 @@ URL_SLOTS = ("docs", "api_reference", "status", "pricing", "signup", "llms_txt")
 ANSWERS = {"yes", "no", "not found"}
 STATUSES = {"ok", "not found", "unreadable"}
 COUNTRY = re.compile(r"[A-Z]{2}")
-ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+ID = re.compile(r"(?=.{1,40}$)[a-z0-9]+(-[a-z0-9]+)*")
 COUNTRIES = {"ME": "Montenegro", "UA": "Ukraine"}
 
 
