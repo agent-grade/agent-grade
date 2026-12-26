@@ -70,6 +70,31 @@ def test_a_long_robots_txt_is_cut_at_the_end_of_a_line_and_told(end):
     assert client.losses() == ["https://a.example/robots.txt was read only to byte 512000"] and client.losses() == []
 
 
+PAGE = b"<!DOCTYPE html><html><body>\n" + b"<p>All systems operational</p>\n" * 20_000
+RULES = b"User-agent: *\nDisallow: /admin\n"
+LONG = RULES + b"# a comment\n" * 50_000
+
+
+@pytest.mark.parametrize("body", [PAGE, b"\xef\xbb\xbf\r\n " + PAGE, PAGE.replace(b"<!DOCTYPE html>", b""), PAGE.lower()])
+@pytest.mark.parametrize("content_type", ["text/html", "text/plain"])
+def test_a_web_page_in_place_of_a_robots_txt_is_no_loss_when_cut(body, content_type):
+    client = Web({"https://a.example/robots.txt": (200, content_type, body)}).client()
+    assert client.refusal("https://a.example/admin") is None and client.losses() == []
+
+
+@pytest.mark.parametrize("body, refused", [
+    (LONG, True), (LONG.replace(b"\n", b"\r"), True), (b"# <html>\n" + LONG, True), (PAGE + RULES, False),
+    (PAGE + b"\rUser-agent: *\rDisallow: /admin\r", False), (PAGE + b"  User-agent : *\nDisallow: /admin\n", False),
+    (b"<html><pre>\n" + LONG, True), (b"<p>\n" * 200_000, False)],
+    ids=["rules", "rules, old line ends", "html in a comment", "a page with rules past the cut", "past the cut, old line ends",
+         "past the cut, with blanks", "rules in a page", "no known form"])
+@pytest.mark.parametrize("content_type", ["text/html", "text/plain"])
+def test_any_other_long_robots_txt_is_told_whatever_its_type(body, refused, content_type):
+    client = Web({"https://a.example/robots.txt": (200, content_type, body)}).client()
+    assert bool(client.refusal("https://a.example/admin")) is refused and client.refusal("https://a.example/docs") is None
+    assert client.losses() == ["https://a.example/robots.txt was read only to byte 512000"]
+
+
 def test_a_page_over_the_limit_is_told_and_its_host_has_answered():
     client = Web({"https://a.example/x": (None, "", check.TOO_LONG)}).client()
     client.request("GET", "https://a.example/x")
@@ -302,7 +327,9 @@ def test_the_visible_text_is_what_the_two_regexes_would_leave(body):
 @pytest.mark.parametrize("work", [
     lambda: check.visible_text(b"<script" * 100_000), lambda: check.visible_text(b"<" * 700_000),
     lambda: check.robots_allow([(False, "/" + "*a" * 300 + "*b")], "/" + "a" * 3000),
-    lambda: check.count_links("](https://" * 100_000)], ids=["scripts", "tags", "robots", "links"])
+    lambda: check.count_links("](https://" * 100_000),
+    lambda: check.WEB_PAGE.match(b"\n " * 10_000_000) or check.ROBOTS_GROUP.search(b"\n " * 10_000_000)],
+    ids=["scripts", "tags", "robots", "links", "a page for a robots.txt"])
 def test_a_text_made_to_be_slow_is_read_at_once(work):
     started = time.monotonic()
     work()

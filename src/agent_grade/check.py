@@ -23,6 +23,8 @@ GAP_SECONDS = 1.0
 TIMEOUT_SECONDS = 20
 MAX_BYTES = 20_000_000
 MAX_ROBOTS_BYTES = 500 * 1024
+WEB_PAGE = re.compile(rb"(?:\xef\xbb\xbf)?\s*<(?:!doctype\s+)?html\b", re.I)
+ROBOTS_GROUP = re.compile(rb"[\r\n][ \t]*user-agent[ \t]*:", re.I)
 TOO_LONG = f"longer than {MAX_BYTES} bytes"
 STATUS_API = "/api/v2/summary.json"
 MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
@@ -184,7 +186,8 @@ class Client:
     def _robots_text(self, reply: Response) -> str:
         body = reply.body
         if len(body) > MAX_ROBOTS_BYTES:
-            self.cut.append(f"{reply.url} was read only to byte {MAX_ROBOTS_BYTES}")
+            if not WEB_PAGE.match(body) or ROBOTS_GROUP.search(body):
+                self.cut.append(f"{reply.url} was read only to byte {MAX_ROBOTS_BYTES}")
             read = body[:MAX_ROBOTS_BYTES + 1]
             body = read[:max(read.rfind(b"\n"), read.rfind(b"\r")) + 1]
         return body.decode("utf-8", "replace")
