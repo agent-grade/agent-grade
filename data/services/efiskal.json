@@ -1,0 +1,58 @@
+{
+  "id": "efiskal",
+  "name": "eFiskal",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "A Montenegrin business platform built on Odoo, with fiscal receipts and its own online-shop module.",
+  "note": "No API documentation was found, and the pages do not say which plan includes the API. The word 'preduzetnik' is the legal term for a sole trader and also means an entrepreneur in general; the pages read do not say which is meant.",
+  "api": {
+    "answer": "yes",
+    "source": "https://efiskal.me/paketi",
+    "quote": "podržane i integracije putem API web servisa sa svim drugim poslovnim sistemima",
+    "english": "Integrations with all other business systems through API web services are supported too."
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://efiskal.me/paketi",
+        "quote": "eFiskal je digitalna poslovna platforma sa integrisanom podrškom automatskoj elektronskoj fiskalizaciji i drugim regulativama prema propisima zakona Crne Gore. Platforma je razvijena na Odoo - vodećoj svjetskoj Open Source ERP/CRM platformi prilagođena mikro i malim preduzetnicima u svim vertikalama poslovanja",
+        "english": "eFiskal is a digital business platform with integrated support for automatic electronic fiscalisation and other rules under the laws of Montenegro. The platform is built on Odoo, a leading world open-source ERP/CRM platform, adapted to micro and small entrepreneurs (preduzetnici) in all lines of business."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "The online-shop module is listed in the Standard / Custom plan, from EUR 34 a month.",
+          "source": "https://efiskal.me/paketi",
+          "quote": "Standard / Custom od € 34 .00 / mjesec … Websajt i e-commerce modul",
+          "english": "Standard / Custom from EUR 34.00 a month … Website and e-commerce module."
+        },
+        {
+          "text": "It offers a solution for 'preduzetnici' who are starting to sell online.",
+          "source": "https://efiskal.me/",
+          "quote": "Nudimo kompletno riješenje za preduzetnike koji započinju internet prodaju",
+          "english": "We offer a complete solution for preduzetnici [sole traders, or entrepreneurs in general] who are starting to sell online."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 16 a month for the Micro plan, which includes electronic fiscalisation of receipts.",
+        "source": "https://efiskal.me/paketi",
+        "quote": "Micro € 16 .00 / mjesec POS osnovni modul Automatizovana elektronska fiskalizacija izdavanja gotovinskih i bezgotovinskih računa",
+        "english": "Micro EUR 16.00 a month: basic POS module, automated electronic fiscalisation of cash and non-cash receipts."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://efiskal.me/",
+    "pricing": "https://efiskal.me/paketi"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

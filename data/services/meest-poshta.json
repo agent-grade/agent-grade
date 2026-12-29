@@ -1,0 +1,46 @@
+{
+  "id": "meest-poshta",
+  "name": "Meest ПОШТА",
+  "needs": [
+    "delivery"
+  ],
+  "what": "A parcel carrier with an API and ready plugins for OpenCart and WooCommerce shops.",
+  "note": "No price was found on the pages read.",
+  "api": {
+    "answer": "yes",
+    "source": "https://meestposhta.com.ua/ecommerce-ukraine",
+    "quote": "Щоб отримати доступ до API, потрібно підписати договір у бізнес-кабінеті та згенерувати API-токен",
+    "english": "To get access to the API, sign the contract in the business account and generate an API token."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://meestposhta.com.ua/storage/pdf/contract-in-the-office.pdf?_t=1736868090",
+        "quote": "ЗАПОВНІТЬ ФОРМУ ДОГОВОРУ, ВКАЗАВШИ: 1. І ДЕНТИФІКАЦІЙНИЙ КОД (ЄДРПОУ ДЛЯ ЮРИДИЧНИХ ОСІБ АБО ІПН ДЛЯ ФІЗИЧНИХ ОСІБ)",
+        "english": "Fill in the contract form, giving: 1. the identification code (ЄДРПОУ [the code in Ukraine's state register of enterprises and organisations] for legal entities, or ІПН [tax number] for natural persons)."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "API access needs a contract signed in the business account.",
+          "source": "https://meestposhta.com.ua/ecommerce-ukraine",
+          "quote": "Щоб отримати доступ до API, потрібно підписати договір у бізнес-кабінеті",
+          "english": "To get access to the API, sign the contract in the business account."
+        }
+      ]
+    }
+  },
+  "urls": {
+    "site": "https://meestposhta.com.ua/",
+    "docs": "https://wiki.meest-group.com/api/ua/v3.0/openAPI"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

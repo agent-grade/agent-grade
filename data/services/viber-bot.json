@@ -1,0 +1,96 @@
+{
+  "id": "viber-bot",
+  "name": "Viber chatbot",
+  "needs": [
+    "message to the owner's phone"
+  ],
+  "what": "A paid Viber bot that can send orders to people who have subscribed to it.",
+  "api": {
+    "answer": "yes",
+    "source": "https://developers.viber.com/docs/api/rest-bot-api/",
+    "quote": "The send_message API allows accounts to send messages to Viber users who subscribe to the account",
+    "english": "The send_message API allows accounts to send messages to Viber users who subscribe to the account."
+  },
+  "limits": [
+    {
+      "text": "A bot can be created only through one of Viber's official partners.",
+      "source": "https://help.viber.com/hc/en-us/articles/15247629658525-Bot-commercial-model",
+      "quote": "The only way to create a bot is by reaching out to one of Rakuten Viber's verified official partners",
+      "english": "The only way to create a bot is by reaching out to one of Rakuten Viber's verified official partners."
+    },
+    {
+      "text": "The business has to apply and then sign a contract.",
+      "source": "https://help.viber.com/hc/en-us/articles/15247629658525-Bot-commercial-model",
+      "quote": "Once the application is qualified, the business client can proceed to sign the contract",
+      "english": "Once the application is qualified, the business client can proceed to sign the contract."
+    },
+    {
+      "text": "The bot can write only to someone who has subscribed to it.",
+      "source": "https://developers.viber.com/docs/api/rest-bot-api/",
+      "quote": "Sending a message to a user will be possible only after the user has subscribed to the bot",
+      "english": "Sending a message to a user will be possible only after the user has subscribed to the bot."
+    }
+  ],
+  "price": {
+    "sentence": "EUR 115 a month per bot, unless agreed otherwise in writing, plus a charge for the delivered messages that the bot starts.",
+    "source": "https://help.viber.com/hc/en-us/articles/15247629658525-Bot-commercial-model",
+    "quote": "Each calendar month, chatbot owners are charged a maintenance fee of EUR 115 per bot (or as otherwise may be agreed in writing via a signed addendum), as well as the bill for the delivered chatbot-initiated messages",
+    "english": "Each calendar month, chatbot owners are charged a maintenance fee of EUR 115 per bot (or as otherwise may be agreed in writing via a signed addendum), as well as the bill for the delivered chatbot-initiated messages."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "Its price list for bot messages names Ukraine.",
+          "source": "https://www.forbusiness.viber.com/documents/chatbots.pdf",
+          "quote": "Country Cost per chatbot- initiated message Monthly fee … Ukraine",
+          "english": "Country, cost per chatbot-initiated message, monthly fee … Ukraine."
+        }
+      ],
+      "note": "No page read says whether a business registered in Ukraine can open an account."
+    },
+    "ME": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "Its price list for bot messages names Montenegro.",
+          "source": "https://www.forbusiness.viber.com/documents/chatbots.pdf",
+          "quote": "Country Cost per chatbot- initiated message Monthly fee … Montenegro",
+          "english": "Country, cost per chatbot-initiated message, monthly fee … Montenegro."
+        }
+      ],
+      "note": "No page read says whether a business registered in Montenegro can open an account."
+    }
+  },
+  "urls": {
+    "site": "https://www.forbusiness.viber.com/",
+    "docs": "https://developers.viber.com/docs/api/rest-bot-api/",
+    "pricing": "https://help.viber.com/hc/en-us/articles/15247629658525-Bot-commercial-model"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

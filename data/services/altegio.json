@@ -1,0 +1,46 @@
+{
+  "id": "altegio",
+  "name": "Altegio",
+  "needs": [
+    "online booking"
+  ],
+  "what": "A booking and client-management system for salons, with a booking widget for the shop's site.",
+  "note": "No price recorded: the page gave our client amounts in Hungarian forints. No free plan was found.",
+  "api": {
+    "answer": "yes",
+    "source": "https://alteg.io/uk/pricing",
+    "quote": "Відкритий API для підключення сторонніх сервісів і власних застосунків",
+    "english": "An open API for connecting third-party services and your own apps."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://alteg.io/uk/info/terms",
+        "quote": "надала Субліцензіату повноваження на продаж та розповсюдження продукції Altegio на території України. 2.5. Субліцензіат – будь-яка фізична або юридична особа, яка має право користуватися Програмою Altegio в своїх інтересах",
+        "english": "… granted the sublicensee the authority to sell and distribute Altegio products in Ukraine. 2.5. Sublicensee – any natural person or legal entity that has the right to use the Altegio software in its own interests."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://alteg.io/uk/info/terms",
+        "quote": "Якщо Ви фізична особа, що діє від імені корпорації/мережі або іншої юридичної особи, фізичної особи-підприємця, Ви підтверджуєте, що маєте повноваження погоджуватися на цю Угоду користувача",
+        "english": "If you are an individual acting on behalf of a corporation/chain or another legal entity, or of a sole trader (фізична особа-підприємець), you confirm that you have the authority to agree to this User Agreement."
+      },
+      "limits": [
+        {
+          "text": "The free trial lasts 7 days.",
+          "source": "https://alteg.io/uk/pricing",
+          "quote": "Спробувати 7 днів безкоштовно",
+          "english": "Try 7 days free."
+        }
+      ]
+    }
+  },
+  "urls": {
+    "site": "https://alteg.io/uk",
+    "docs": "https://developer.alteg.io/en"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

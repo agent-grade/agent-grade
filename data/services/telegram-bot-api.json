@@ -1,0 +1,69 @@
+{
+  "id": "telegram-bot-api",
+  "name": "Telegram Bot API",
+  "needs": [
+    "message to the owner's phone"
+  ],
+  "what": "A free way for the site to send each new order or booking to the owner's Telegram chat.",
+  "note": "None of the Telegram pages read says that it serves Ukraine or Montenegro.",
+  "api": {
+    "answer": "yes",
+    "source": "https://core.telegram.org/bots/api",
+    "quote": "The Bot API is an HTTP-based interface created for developers keen on building bots for Telegram",
+    "english": "The Bot API is an HTTP-based interface created for developers keen on building bots for Telegram."
+  },
+  "limits": [
+    {
+      "text": "A bot cannot write first: the owner must send it a message, or add it to a group, before it can notify them.",
+      "source": "https://core.telegram.org/bots",
+      "quote": "Bots can't start conversations with users. A user must either add them to a group or send them a message first",
+      "english": "Bots can't start conversations with users. A user must either add them to a group or send them a message first."
+    }
+  ],
+  "price": {
+    "sentence": "Free for users and developers.",
+    "source": "https://core.telegram.org/bots",
+    "quote": "The Telegram Bot Platform hosts more than 10 million bots and is free for both users and developers",
+    "english": "The Telegram Bot Platform hosts more than 10 million bots and is free for both users and developers."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": []
+    },
+    "ME": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": []
+    }
+  },
+  "urls": {
+    "site": "https://core.telegram.org/bots",
+    "docs": "https://core.telegram.org/bots/api",
+    "pricing": "https://core.telegram.org/bots"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

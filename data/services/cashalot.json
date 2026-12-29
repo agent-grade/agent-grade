@@ -1,0 +1,58 @@
+{
+  "id": "cashalot",
+  "name": "Cashalot",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "A cash register (ПРРО) with a web API that a site can call to register fiscal receipts with the tax service.",
+  "api": {
+    "answer": "yes",
+    "source": "https://cashalot.ua/instructions/api-webapi-cashalot",
+    "quote": "Обмін між обліковою системою і WEB API здійснюється за протоколом HTTPS",
+    "english": "Exchange between the accounting system and the WEB API runs over HTTPS."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://cashalot.ua/",
+        "quote": "Програмний РРО для будь-якого бізнесу в Україні",
+        "english": "A software cash register for any business in Ukraine."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://cashalot.ua/prro-for-fop",
+        "quote": "Чому ФОП обирають ПРРО Cashalot",
+        "english": "Why sole traders (ФОП) choose the Cashalot ПРРО."
+      },
+      "limits": [
+        {
+          "text": "The 200 UAH price holds only if a yearly licence of 2,400 UAH is paid.",
+          "source": "https://cashalot.ua/",
+          "quote": "200 грн/місяць за умови оплати річної ліцензії 2400 грн",
+          "english": "200 UAH a month if a yearly licence of 2,400 UAH is paid."
+        },
+        {
+          "text": "Before starting, the shop must register its business unit, cash registers and cashiers in the account and download the cash-register licences.",
+          "source": "https://cashalot.ua/instructions/api-webapi-cashalot",
+          "quote": "Перед початком роботи … В кабінеті користувача потрібно зареєструвати ГО , каси та касирів … необхідно завантажити та зберегти ліцензії для ПРРО",
+          "english": "Before starting work … In the user account, register the business unit, cash registers and cashiers … the ПРРО licences must be downloaded and saved."
+        }
+      ],
+      "price": {
+        "sentence": "First month free for new customers, then 200 UAH a month per cash register if a year's licence (2,400 UAH) is paid.",
+        "source": "https://cashalot.ua/",
+        "quote": "0 грн/місяць перший місяць безкоштовно, далі - за тарифами … Пропозиція діє для нових клієнтів Модуль «КАСА» 200 грн/місяць за умови оплати річної ліцензії 2400 грн … Ціна вказана за користування однією касою",
+        "english": "0 UAH a month, first month free, then by the price list … The offer is for new customers. The cash-register module: 200 UAH a month if a yearly licence of 2,400 UAH is paid … The price is for the use of one cash register."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://cashalot.ua/",
+    "docs": "https://cashalot.ua/instructions/api-webapi-cashalot",
+    "pricing": "https://cashalot.ua/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

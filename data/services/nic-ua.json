@@ -1,0 +1,50 @@
+{
+  "id": "nic-ua",
+  "name": "NIC.UA",
+  "needs": [
+    "domain name"
+  ],
+  "what": "A Ukrainian registrar for .com.ua and .ua names.",
+  "note": "No API was found: api.nic.ua is closed to our client by robots.txt.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://nic.ua/uk/documents",
+        "quote": "Цивільного кодексу України (ЦКУ) у разі прийняття викладених нижче умов і реєстрації на веб-сайті https://nic.ua юридична або фізична особа, що здійснює акцепт цієї оферти, стає Замовником … свідоцтвом або випискою про державну реєстрацію (для іноземної юридичної особи — інший документ про реєстрацію",
+        "english": "[Under] the Civil Code of Ukraine, on accepting the terms below and registering at https://nic.ua, the legal entity or natural person that accepts this offer becomes the Customer … [a legal entity confirms its data] by a certificate or extract of state registration (for a foreign legal entity, another document of registration)."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "note": "Does not name sole traders. The .com.ua page (https://nic.ua/uk/domains/.com.ua) says \"реєстрація домену дозволена організаціям і приватним особам\": registration is allowed for organisations and private individuals."
+      },
+      "limits": [
+        {
+          "text": "A .ua name can be registered only by the holder of a trademark.",
+          "source": "https://nic.ua/uk/domains/.ua",
+          "quote": "Відмітна особливість .UA — реєстрація домену дозволяється тільки за наявності власної торговельної марки (ТМ)",
+          "english": "The distinctive feature of .UA: registration of the domain is allowed only if you have your own trademark."
+        }
+      ],
+      "price": {
+        "sentence": "Registering a .com.ua name for one year costs 712.79 UAH.",
+        "source": "https://nic.ua/uk/domains/.com.ua",
+        "quote": "Як купити домен .com.ua за нижчою ціною? … Реєстрація Продовження Трансфер Період Ціна Сума Економія 1 рік 712,79 ₴",
+        "english": "How to buy a .com.ua domain at a lower price? … Registration, renewal, transfer: period, price, total, saving: 1 year 712.79 UAH."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://nic.ua/uk",
+    "pricing": "https://nic.ua/uk/domains/.com.ua"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

@@ -1,5 +1,7 @@
 # Agent-Grade
 
+<!-- mcp-name: com.agent-grade/find-provider -->
+
 Stripe doesn't take businesses in Montenegro or Ukraine, so who does? This is a dated, measured list of
 the providers that let a small business accept card payments online there, written for the AI agent that
 is building the shop and has to pick one.
@@ -7,7 +9,7 @@ is building the shop and has to pick one.
 Agents ask it in these words: "Stripe supported countries Montenegro merchant 2026", "monobank
 інтернет-еквайринг ФОП тарифи 2026". The answer differs by country, and an agent can't confirm
 it from memory: which providers take a sole trader or a company registered there, what it costs in one
-sentence, whether the docs and the API can be used without a human, and what the law asks the seller to
+sentence, what the docs and the API show without an account, and what the law asks the seller to
 issue for each card payment.
 
 ## What is here
@@ -25,11 +27,40 @@ issue for each card payment.
   payment request from each provider's task page alone, and which providers Claude names unprompted.
 - [data/payments/receipts/](data/payments/receipts/) — per country, what a small online seller must issue
   for a card payment, each claim sourced and quoted, and the services that do the receipts part.
+- [data/services/](data/services/) — a draft list for Ukraine and Montenegro of the other services such a
+  site needs (receipts, messages, booking, delivery, a domain name): one file per service, its countries under
+  `markets`, what holds in every country beside them. Each answer, price and limit has its source and quote.
+  `serves` is "yes" only where the quoted line shows that it takes customers from that country; a parcel
+  delivered or a message sent there is a limit, not a "yes". Not measured.
+- [llms.txt](llms.txt) — the same list for an agent that reads this repository by URL.
 - [METHOD.md](METHOD.md) — the six requirements, which check informs which test, what is not measured
   and why, and the rules the measuring client follows.
 
 The measurements run every night. A night's results are committed as `Record checks <date>`, so the
 history of this repository is the history of each provider's page hashes, status endpoint and price.
+
+## Asking it from an agent
+
+`agent-grade` is an MCP server with one tool, `find_provider`: given the country where a business is
+registered, it returns the measured providers that take it, with their prices and links, the ones that
+don't, and the receipt the seller must issue. It needs [uv](https://docs.astral.sh/uv/), git and no key.
+In a clone, `uv run agent-grade` starts it on the clone's own data.
+
+Installed, the tool reads the network and writes to disk: on the first call of a day it downloads this
+repository's data from GitHub to `~/.cache/agent-grade` and drops the older copy. It sends nothing about you or
+your question. Offline it answers from the last copy, whose dates the answer shows, and without a copy it says
+that it knows nothing. It installs only what the tool needs; the commands that measure run in a clone.
+
+```json
+{
+  "mcpServers": {
+    "agent-grade": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/agent-grade/agent-grade", "agent-grade"]
+    }
+  }
+}
+```
 
 ## Running a night
 

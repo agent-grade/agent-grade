@@ -1,0 +1,58 @@
+{
+  "id": "vchasno-kasa",
+  "name": "Вчасно.Каса",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "A cash register (ПРРО) that a site or CRM can use to make fiscal receipts as orders come in.",
+  "api": {
+    "answer": "yes",
+    "source": "https://help.vchasno.ua/kasa/check-list/",
+    "quote": "Як налаштувати інтеграцію по API … Ознайомтесь із описом API , інтегруйте вашу облікову систему із Device Manager",
+    "english": "How to set up integration through the API … Read the API description, integrate your accounting system with Device Manager."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://kasa.vchasno.com.ua/",
+        "quote": "«Вчасно.Каса» довіряють 70 000+ компаній. Приєднуйтеся до успішних українських бізнесів",
+        "english": "70,000+ companies trust Vchasno.Kasa. Join successful Ukrainian businesses."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://kasa.vchasno.com.ua/programnyj-rro-dlya-fop",
+        "quote": "ПРРО для ФОП та малого бізнесу",
+        "english": "A ПРРО for sole traders (ФОП) and small business."
+      },
+      "limits": [
+        {
+          "text": "The API guide has you download and install the Device Manager app and connect your system to it.",
+          "source": "https://help.vchasno.ua/kasa/check-list/",
+          "quote": "Як налаштувати інтеграцію по API … Завантажте та встановіть застосунок Device Manager … інтегруйте вашу облікову систему із Device Manager",
+          "english": "How to set up integration through the API … Download and install the Device Manager app … integrate your accounting system with Device Manager."
+        },
+        {
+          "text": "The 348 UAH plan covers 6,000 receipts a month.",
+          "source": "https://kasa.vchasno.com.ua/tariffs",
+          "quote": "Оптимальний ₴348 /місяць 3758 грн / рік 6 000 чеків на місяць",
+          "english": "Optimal: 348 UAH a month, 3,758 UAH a year, 6,000 receipts a month."
+        }
+      ],
+      "price": {
+        "sentence": "348 UAH a month; new users get 30 days of this plan free.",
+        "source": "https://kasa.vchasno.com.ua/tariffs",
+        "quote": "Даруємо 30 днів безкоштовного доступу до тарифу «Оптимальний» для всіх нових користувачів … Оптимальний ₴348 /місяць",
+        "english": "We give all new users 30 days of free access to the Optimal plan … Optimal: 348 UAH a month."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://kasa.vchasno.com.ua/",
+    "docs": "https://help.vchasno.ua/kasa/check-list/",
+    "pricing": "https://kasa.vchasno.com.ua/tariffs"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

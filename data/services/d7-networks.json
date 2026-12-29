@@ -1,0 +1,64 @@
+{
+  "id": "d7-networks",
+  "name": "D7 Networks",
+  "needs": [
+    "message to the customer"
+  ],
+  "what": "A messaging service with an SMS API for sending messages to customers.",
+  "api": {
+    "answer": "yes",
+    "source": "https://d7networks.com/sms/montenegro/",
+    "quote": "Montenegro SMS API & Marketing Solutions",
+    "english": "Montenegro SMS API & Marketing Solutions."
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "It offers SMS across Montenegro.",
+          "source": "https://d7networks.com/sms/montenegro/",
+          "quote": "Ensure fast and reliable customer communication with compliant SMS solutions across Montenegro",
+          "english": "Ensure fast and reliable customer communication with compliant SMS solutions across Montenegro."
+        },
+        {
+          "text": "The company must register its sender name.",
+          "source": "https://d7networks.com/sms/montenegro/",
+          "quote": "The companies that are planning to send SMS in the Montenegro must register their Sender ID",
+          "english": "The companies that are planning to send SMS in the Montenegro must register their Sender ID."
+        },
+        {
+          "text": "Two-way SMS is not supported.",
+          "source": "https://d7networks.com/sms/montenegro/",
+          "quote": "Two Way SMS supported No",
+          "english": "Two Way SMS supported: No."
+        }
+      ],
+      "price": {
+        "sentence": "USD 0.16 per SMS, local or international, on its page for Montenegro.",
+        "source": "https://d7networks.com/sms/montenegro/",
+        "quote": "SMS Services in Montenegro … SMS API Pricing Local $0.16 / SMS Buy Now International $0.16 / SMS",
+        "english": "SMS Services in Montenegro … SMS API Pricing: Local $0.16 / SMS, International $0.16 / SMS."
+      },
+      "note": "No page read says whether a business registered in Montenegro can open an account."
+    }
+  },
+  "urls": {
+    "site": "https://d7networks.com/",
+    "pricing": "https://d7networks.com/sms/montenegro/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

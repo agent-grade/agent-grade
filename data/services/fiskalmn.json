@@ -1,0 +1,65 @@
+{
+  "id": "fiskalmn",
+  "name": "Fiskal MN",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "Cloud software that issues Montenegrin fiscal receipts; a shop's site can issue them through its REST API.",
+  "note": "The pages read do not say whether the API is included in the EUR 13 plan. No ready-made web-shop plug-in was found.",
+  "api": {
+    "answer": "yes",
+    "source": "https://docs.fiskalmn.me/",
+    "quote": "Partneri (e-commerce, booking, ERP) mogu fiskalizovati račune preko REST API-ja",
+    "english": "Partners (e-commerce, booking, ERP) can fiscalise receipts through the REST API."
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://fiskalmn.me/",
+        "quote": "Dizajniran za preduzetnike, knjigovođe, kafiće, salone i DOO firme u Crnoj Gori",
+        "english": "Designed for sole traders (preduzetnici), bookkeepers, cafés, salons and limited companies (DOO) in Montenegro."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://fiskalmn.me/",
+        "quote": "Dizajniran za preduzetnike, knjigovođe, kafiće, salone i DOO firme u Crnoj Gori",
+        "english": "Designed for sole traders (preduzetnici), bookkeepers, cafés, salons and limited companies (DOO) in Montenegro."
+      },
+      "limits": [
+        {
+          "text": "The vendor sets the business up first, with its certificate and fiscal (EFI) codes, and generates the API keys.",
+          "source": "https://docs.fiskalmn.me/",
+          "quote": "Prije nego počnete Fiskal MN admin postavlja firmu: sertifikat + EFI kodove … Admin generiše Test ( fk_test_ ) i Live ( fk_live_ ) API ključeve",
+          "english": "Before you start, the Fiskal MN admin sets up the business: certificate and EFI codes … The admin generates the Test (fk_test_) and Live (fk_live_) API keys."
+        },
+        {
+          "text": "Every fiscal receipt is signed with a digital certificate, which other companies issue.",
+          "source": "https://fiskalmn.me/",
+          "quote": "Digitalni (soft) sertifikat je elektronski potpis kojim se ovjerava svaki fiskalni račun pred Poreskom upravom. Izdaju ga Pošta Crne Gore, Crnogorski Telekom ili CoreIT",
+          "english": "A digital (soft) certificate is an electronic signature that validates every fiscal receipt before the Tax Administration. It is issued by Pošta Crne Gore, Crnogorski Telekom or CoreIT."
+        },
+        {
+          "text": "The subscription is billed by the year.",
+          "source": "https://fiskalmn.me/",
+          "quote": "obračunava se godišnje: 156 €",
+          "english": "Billed yearly: EUR 156."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 13 a month, billed as EUR 156 a year.",
+        "source": "https://fiskalmn.me/",
+        "quote": "Cijena je 13 € mjesečno (obračunava se godišnje: 156 €, bez ugovorne obaveze)",
+        "english": "The price is EUR 13 a month (billed yearly: EUR 156, with no contract commitment)."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://fiskalmn.me/",
+    "docs": "https://docs.fiskalmn.me/",
+    "pricing": "https://fiskalmn.me/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

@@ -1,0 +1,50 @@
+{
+  "id": "hostiq",
+  "name": "HOSTiQ",
+  "needs": [
+    "domain name"
+  ],
+  "what": "A registrar for .com.ua and .ua names.",
+  "note": "No API was found on the pages read.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://hostiq.ua/ukr/domains/com.ua/",
+        "quote": "Українські проєкти та бізнеси обирають HOSTiQ",
+        "english": "Ukrainian projects and businesses choose HOSTiQ."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "note": "Does not name sole traders. The terms (https://hostiq.ua/ukr/tos/) are offered to \"будь-якій фізичній або юридичній особі\": any natural person or legal entity."
+      },
+      "limits": [
+        {
+          "text": "A .ua name can be bought only with a matching trademark that is valid in Ukraine.",
+          "source": "https://hostiq.ua/ukr/domains/ua/",
+          "quote": "придбати домен UA можна лише за наявності відповідної торгової марки, яка має діяти на території України",
+          "english": "A UA domain can be bought only with a corresponding trademark, which must be valid in Ukraine."
+        }
+      ],
+      "price": {
+        "sentence": "9.99 USD a year for .com.ua on promotion, shown beside 16.20 USD; renewal is 15.50 USD a year.",
+        "source": "https://hostiq.ua/ukr/domains/com.ua/",
+        "quote": "Реєстрація домену COM.UA за $16, 20 $9, 99 на рік … продовження за $15, 50 на рік … Придбати домен COM.UA можна за зниженою ціною — на нашому сайті на нього діє акція",
+        "english": "Registration of a COM.UA domain for $16.20 $9.99 a year … renewal for $15.50 a year … A COM.UA domain can be bought at a reduced price: a promotion applies on our site."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://hostiq.ua/ukr/domains/",
+    "pricing": "https://hostiq.ua/ukr/domains/com.ua/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

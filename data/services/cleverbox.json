@@ -1,0 +1,58 @@
+{
+  "id": "cleverbox",
+  "name": "CleverBox:CRM",
+  "needs": [
+    "online booking"
+  ],
+  "what": "A Ukrainian salon-management system with a booking widget that can be embedded in the shop's site.",
+  "note": "No public API documentation was found.",
+  "api": {
+    "answer": "yes",
+    "source": "https://cleverbox-crm.com/",
+    "quote": "Відкрите API Власні інтеграції та застосунки",
+    "english": "Open API: your own integrations and apps."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://cleverbox-crm.com/dogovir-oferty.html",
+        "quote": "керуючись чинним законодавством України пропонує (публічна оферта) фізичній особі – підприємцю та/або юридичній особі",
+        "english": "… acting under the current law of Ukraine, offers (public offer) to a sole trader (фізична особа – підприємець) and/or a legal entity …"
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://cleverbox-crm.com/dogovir-oferty.html",
+        "quote": "Ця публічна оферта адресована всім фізичним особам – підприємцям та юридичним особам",
+        "english": "This public offer is addressed to all sole traders (ФОП) and legal entities."
+      },
+      "limits": [
+        {
+          "text": "The price is for one location; each further one is connected separately.",
+          "source": "https://cleverbox-crm.com/price.html",
+          "quote": "Ціна за 1 локацію (філіал). Кожна наступна підключається окремо",
+          "english": "The price is for 1 location (branch). Each further one is connected separately."
+        },
+        {
+          "text": "The free period is the first 7 days.",
+          "source": "https://cleverbox-crm.com/price.html",
+          "quote": "Перші 7 днів — безкоштовно",
+          "english": "The first 7 days are free."
+        }
+      ],
+      "price": {
+        "sentence": "34 EUR a month for 1 to 3 specialists per shift at the 12-month rate, which is marked 20% lower: 408 EUR in all for 12 months.",
+        "source": "https://cleverbox-crm.com/price.html",
+        "quote": "12 місяців -20% Стартап 1–3 спеціалісти на зміні € 34 /міс Всього за 12 міс: € 408",
+        "english": "12 months -20%. Startup: 1–3 specialists per shift, 34 EUR a month, 408 EUR in all for 12 months."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://cleverbox-crm.com/",
+    "pricing": "https://cleverbox-crm.com/price.html"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

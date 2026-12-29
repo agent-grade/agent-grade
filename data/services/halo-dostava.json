@@ -1,0 +1,58 @@
+{
+  "id": "halo-dostava",
+  "name": "Halo Dostava",
+  "needs": [
+    "delivery"
+  ],
+  "what": "A Podgorica courier that delivers parcels across Montenegro the next day.",
+  "note": "No page read says which businesses, by country of registration, it takes as customers. The price list is dated 1 April 2025 and its file name says it is for private individuals. The prices for online shops were not found on the pages read.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "It delivers across Montenegro the next day; online shops that are legal entities get special terms and prices.",
+          "source": "https://www.halodostava.me/docs/1/Cjenovnik%20za%20paketsku%20dostavu%20fizicka%20lica.pdf",
+          "quote": "Danas primljena pošiljka, sjutra uručena na teritoriji Crne Gore … Posebni uslovi i cijene za pravna lica – on line shopove",
+          "english": "Parcel received today, delivered tomorrow in the territory of Montenegro … Special terms and prices for legal entities – online shops."
+        },
+        {
+          "text": "Two delivery attempts are included; each further one costs half the normal price.",
+          "source": "https://www.halodostava.me/docs/1/Cjenovnik%20za%20paketsku%20dostavu%20fizicka%20lica.pdf",
+          "quote": "U osnovnu cijenu poštarine su uračunata dva pokušaja dostave, svaki sledeći pokušaj dostave naplaćuje se 50% od redovne cijene dostave",
+          "english": "The basic price includes two delivery attempts; each further attempt is charged at 50% of the regular delivery price."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 6.90 for a parcel of up to 5 kg, VAT included, on a price list dated 1 April 2025; online shops that are legal entities get other prices.",
+        "source": "https://www.halodostava.me/docs/1/Cjenovnik%20za%20paketsku%20dostavu%20fizicka%20lica.pdf",
+        "quote": "Pošiljka do 0-5kg Pošiljka do 5-10 kg Pošiljka do 10-20 kg Pošiljka do 20-50 kg 6,90 € 8,90 € 10,90 € 19,90 € Cijene su iskazane sa uračunatim PDV-om (21%) … Posebni uslovi i cijene za pravna lica – on line shopove … U Podgorici 01.04.2025",
+        "english": "Parcel up to 0-5 kg, 5-10 kg, 10-20 kg, 20-50 kg: EUR 6.90, 8.90, 10.90, 19.90. Prices include VAT (21%) … Special terms and prices for legal entities – online shops … Podgorica, 1 April 2025."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://www.halodostava.me/",
+    "pricing": "https://www.halodostava.me/docs/1/Cjenovnik%20za%20paketsku%20dostavu%20fizicka%20lica.pdf"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

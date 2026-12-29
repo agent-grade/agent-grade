@@ -1,0 +1,52 @@
+{
+  "id": "sms-club",
+  "name": "SMS Club",
+  "needs": [
+    "message to the owner's phone"
+  ],
+  "what": "An SMS gateway the site can call to text the owner about a new order.",
+  "api": {
+    "answer": "yes",
+    "source": "https://smsclub.mobi/api/",
+    "quote": "Для надсилання SMS-повідомлень через API необхідно задати такі дані",
+    "english": "To send SMS messages through the API, provide the following data."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://smsclub.mobi/wp-content/uploads/2026/06/%D0%9E%D0%A4%D0%95%D0%A0%D0%A2%D0%90-%D0%A4%D0%9E%D0%9F-%D0%A1%D1%83%D0%B4%D0%B5%D0%B9%D0%BA%D1%96%D0%BD_2026.pdf",
+        "quote": "адресується будь-якій юридичній або фізичній особі (далі – «Замовник») … зареєстрована за Відправником, який є резидентом України",
+        "english": "[The offer] is addressed to any legal entity or natural person (the \"Customer\") … registered to the Sender, who is a resident of Ukraine."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "Registering a sender name and filling in a form in the account are mandatory.",
+          "source": "https://smsclub.mobi/pricing/",
+          "quote": "Обов'язковою є реєстрація імені відправника, заповнення анкети в особистому кабінеті",
+          "english": "Registering a sender name and filling in the form in the account are mandatory."
+        }
+      ],
+      "price": {
+        "sentence": "From 1.23 UAH per SMS, VAT included, depending on how many are sent a month; for up to 1,000 a month the table shows 1.29 and 1.32 UAH, and its special rate is only for users who registered between 1 August and 31 October 2026.",
+        "source": "https://smsclub.mobi/pricing/",
+        "quote": "Ціна СМС від 1,23 грн В ціну закладений ПДВ. Вартість СМС залежить від обсягу надісланих повідомлень за місяць … Спеціальний тариф * з ПДВ 1 - 1 000 --> --> 1,29 грн 1,32 грн … Спеціальний тариф діє для нових користувачів, які зареєструвались на сайті в період з 01 серпня 2026 року по 31 жовтня 2026 року",
+        "english": "SMS price from 1.23 UAH. VAT is included in the price. The cost of an SMS depends on the number of messages sent in a month … Special rate, with VAT: 1 - 1,000: 1.29 UAH, 1.32 UAH … The special rate is for new users who registered on the site between 1 August 2026 and 31 October 2026."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://smsclub.mobi/",
+    "docs": "https://smsclub.mobi/api/",
+    "pricing": "https://smsclub.mobi/pricing/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

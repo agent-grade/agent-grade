@@ -1,0 +1,50 @@
+{
+  "id": "appointer",
+  "name": "Appointer",
+  "needs": [
+    "online booking"
+  ],
+  "what": "A Ukrainian booking and client-record system with a booking link for the shop's site and social pages.",
+  "note": "No public API documentation was found.",
+  "api": {
+    "answer": "yes",
+    "source": "https://appointer.ua/",
+    "quote": "API Дозволяє обмінюватися даними з іншими системами автоматично",
+    "english": "The API lets you exchange data with other systems automatically."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://appointer.ua/",
+        "quote": "CRM-система для бізнесу в Україні: онлайн-запис і облік клієнтів",
+        "english": "A CRM system for business in Ukraine: online booking and client records."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "note": "Does not name sole traders. The offer (https://appointer.ua/agreement/) is \"адресована будь-якій фізичній або юридичній особі\": addressed to any natural person or legal entity."
+      },
+      "limits": [
+        {
+          "text": "The API is an extra module at 80 UAH a month.",
+          "source": "https://appointer.ua/",
+          "quote": "Додаткові модулі … API Дозволяє обмінюватися даними з іншими системами автоматично. Сайт, чат-бот, власна аналітика, наскрізна інтеграція з маркетингом — усе це можна під'єднати напряму до Appointer, без ручного перенесення даних. Вартість 80 грн./міс.",
+          "english": "Additional modules … API: lets you exchange data with other systems automatically. A site, a chatbot, your own analytics, marketing integration can all be connected directly to Appointer, without moving data by hand. Cost 80 UAH a month."
+        }
+      ],
+      "price": {
+        "sentence": "720 UAH for one month, with a 14-day trial.",
+        "source": "https://appointer.ua/",
+        "quote": "1 Місяць 720 ₴ Підключитися безкоштовно * * 14 днів пробний період",
+        "english": "1 month 720 UAH, connect free, 14-day trial period."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://appointer.ua/",
+    "pricing": "https://appointer.ua/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

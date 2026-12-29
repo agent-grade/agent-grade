@@ -1,0 +1,65 @@
+{
+  "id": "dihost",
+  "name": "DIHOST",
+  "needs": [
+    "domain name"
+  ],
+  "what": "A hosting company with a Montenegrin site that registers .me names; DNS and a small mailbox package are included.",
+  "note": "No page read says which businesses it takes: neither the .me page nor its general terms (a PDF, in force from 1 November 2023) say it. The terms name the company as DIHOST e.U. of Innsbruck, Austria. The .me page says the company is an authorised registrar.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "ME": {
+      "serves": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [
+        {
+          "text": "Its site for Montenegro offers registration of .me names.",
+          "source": "https://dihost.me/domene/me-domena",
+          "quote": "Registracija .ME domene | DIHOST Crna Gora",
+          "english": "Registration of a .ME domain | DIHOST Montenegro."
+        },
+        {
+          "text": "Prices are without VAT.",
+          "source": "https://dihost.me/domene/me-domena",
+          "quote": "Sve cijene bez PDV-a",
+          "english": "All prices without VAT."
+        },
+        {
+          "text": "A name is registered for 1 to 10 years.",
+          "source": "https://dihost.me/domene/me-domena",
+          "quote": "Period registracije 1 do 10 godina",
+          "english": "Registration period 1 to 10 years."
+        }
+      ],
+      "price": {
+        "sentence": "EUR 17.00 a year for a .me name, the same on renewal, without VAT.",
+        "source": "https://dihost.me/domene/me-domena",
+        "quote": "Registracija 17.00€ Nova registracija .ME domena. Obnova 17.00€ Obnavljanje .ME domena godišnje … Sve cijene bez PDV-a",
+        "english": "Registration EUR 17.00, new registration of a .ME domain. Renewal EUR 17.00, yearly renewal of a .ME domain … All prices without VAT."
+      },
+      "note": "No page read says whether a business registered in Montenegro can open an account."
+    }
+  },
+  "urls": {
+    "site": "https://dihost.me/",
+    "pricing": "https://dihost.me/domene/me-domena"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

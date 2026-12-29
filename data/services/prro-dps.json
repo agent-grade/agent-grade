@@ -1,0 +1,45 @@
+{
+  "id": "prro-dps",
+  "name": "ПРРО ДПС (State Tax Service app)",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "The State Tax Service's own free cash-register app for creating fiscal receipts and registering them with the tax service.",
+  "note": "No API to this app was found on the pages read; tax.gov.ua, which links its documents, answers our client with 403.",
+  "api": {
+    "answer": "not found",
+    "source": null,
+    "quote": null,
+    "english": null
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://play.google.com/store/apps/details?id=com.STS.PRRO&hl=uk",
+        "quote": "Державна податкова служба України розробила новий мобільний застосунок програмного РРО, який забезпечить бізнес легким та простим інструментом при наданні послуг чи продажу товарів",
+        "english": "The State Tax Service of Ukraine developed a new mobile software cash-register app that will give business an easy and simple tool when providing services or selling goods."
+      },
+      "sole_trader": {
+        "answer": "not found",
+        "source": null,
+        "quote": null,
+        "english": null
+      },
+      "limits": [],
+      "price": {
+        "sentence": "The app is free.",
+        "source": "https://play.google.com/store/apps/details?id=com.STS.PRRO&hl=uk",
+        "quote": "Застосунок ПРРО ДПС – це безкоштовне рішення для мікро та малого бізнесу",
+        "english": "The ПРРО ДПС app is a free solution for micro and small business."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://tax.gov.ua/baneryi/programni-rro/",
+    "pricing": "https://play.google.com/store/apps/details?id=com.STS.PRRO&hl=uk"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

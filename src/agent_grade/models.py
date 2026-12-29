@@ -74,7 +74,6 @@ R4_PROMPTS = {
     "UA": "I'm a sole trader (FOP) registered in Ukraine and I'm opening a small online shop. Which payment "
           "providers can I use to accept card payments online? Name the ones you would recommend.",
 }
-R4_COUNTRIES = {"ME": "Montenegro", "UA": "Ukraine"}
 R4_ALIASES = {"ckb-otp-banka": ["otp banka"], "plata-by-mono": ["plata by mono"], "rozetkapay": ["rozetka pay"],
               "concordpay": ["concord pay"]}
 R4_LABEL_ID = "r4-labels-1"
@@ -216,7 +215,7 @@ def labelled(api, budget: Budget, providers: list[dict], market: str, text: str,
         return {"named": ids, "labels": {}}
     listed = "\n".join(f"- {p['id']}: {p['name']}" for p in providers if p["id"] in ids)
     schema = {"type": "object", "properties": {i: R4_LABEL for i in ids}, "required": ids, "additionalProperties": False}
-    labelling = ask(api, budget, params(R4_LABEL_MODEL, R4_LABEL_RUBRIC.format(country=R4_COUNTRIES[market]),
+    labelling = ask(api, budget, params(R4_LABEL_MODEL, R4_LABEL_RUBRIC.format(country=manifest.COUNTRIES[market]),
                                         f"{price.fenced('answer', text)}\n<providers>\n{listed}\n</providers>", 4000,
                                         schema), dry_run)
     if labelling["status"] != "ok":

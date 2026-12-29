@@ -8,6 +8,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
 from importlib.metadata import version
@@ -31,10 +32,13 @@ MCP_REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers?"
 NAMES_RULE = re.compile(r"required|missing|must|invalid|expected|empty|not allowed|format|обов.язков|невір|відсутн|не передан", re.I)
 SPEC_VERSION = re.compile(r"\d+(\.\d+){1,2}")
 GIVES_EXAMPLE = re.compile(r"e\.g\.|example|such as|приклад", re.I)
+SERVER_NAME = re.compile(r"[A-Za-z0-9.-]{1,100}/[A-Za-z0-9._-]{1,100}")
+PACKAGE_VERSION = re.compile(r"\d[A-Za-z0-9.+-]{0,60}")
 OPERATIONS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 REDIRECTS = {301, 302, 303, 307, 308}
 MAX_HOPS = 5
-LINK = re.compile(r"https?://[^)\s]")
+MAX_REGISTRY_PAGES = 20
+LINK = re.compile(r"(?!#|mailto:)[^)\s]")
 LINK_ENDS = re.compile(r"[)\s]")
 DISALLOWED = "robots.txt disallows it for our HTTP client"
 ROBOTS_EXEMPT_PROBES = {"https://sandbox-api.paddle.com/transactions", "https://api-epdev.rozetkapay.com/api/payments/v1/new"}
@@ -97,7 +101,8 @@ def urlopen(method: str, url: str, body: bytes | None, headers: dict[str, str]) 
                             time.monotonic() - started, location=reply.headers.get("location"))
     except (OSError, ValueError, http.client.HTTPException) as error:
         reason = getattr(error, "reason", error)
-        return Response(None, url, "", b"", time.monotonic() - started, f"{type(reason).__name__}: {reason}")
+        words = "" if isinstance(reason, http.client.HTTPException) else f": {reason}"
+        return Response(None, url, "", b"", time.monotonic() - started, f"{type(reason).__name__}{words}")
 
 
 def robots_rules(text: str) -> list[tuple[bool, str]]:
@@ -254,7 +259,7 @@ def page(client: Client, slot: dict, previous: dict | None) -> dict:
         digest = hashlib.sha256(visible_text(reply.body).encode() if is_html else reply.body).hexdigest()
         result.update(status="ok", content_type=reply.content_type.split(";")[0], sha256=digest,
                       redirected_to=reply.url if reply.url != slot["url"] else None,
-                      changed=None if not previous or "sha256" not in previous else previous["sha256"] != digest)
+                      changed=previous["sha256"] != digest if previous else None)
         result["body"] = reply.body
     elif reply.status in (404, 410):
         result["status"] = "not found"
@@ -290,7 +295,8 @@ def count_links(text: str) -> int:
         if end is None:
             break
         if end[0] == ")" and LINK.match(text, at, end.start()):
-            count, taken = count + 1, end.end()
+            name = text.rfind("]", 0, opened.start()) + 1
+            count, taken = count + (text.find("![", name, opened.start()) < 0), end.end()
     return count
 
 
@@ -374,18 +380,17 @@ def _probed(reply: Response, url: str, call: dict) -> dict:
 
 def registries(client: Client, provider: dict) -> dict:
     found = {}
-    term = provider["search"]
-    reply = client.request("GET", MCP_REGISTRY + urlencode({"search": term}))
-    servers = _json(reply).get("servers") if reply.status == 200 else None
-    if isinstance(servers, list):
-        names = {_text(_dict(s.get("server") or s).get("name")) or "" for s in servers if isinstance(s, dict)}
-        found["mcp"] = {"status": "ok",
-                        "servers": sorted(n for n in names if term.lower() in re.split(r"[^a-z0-9]+", n.lower()))}
-    elif reply.status == 200:
-        found["mcp"] = {"status": "unreadable", "note": "no server list in the reply"}
-    else:
-        found["mcp"] = _unreadable(reply)
+    names, pages = set(), iter(range(MAX_REGISTRY_PAGES))
     github = (provider.get("github") or {}).get("account")
+    for term in [provider["search"], *(".".join(reversed(d.split("."))) for d in provider.get("domains", [])),
+                 *([f"io.github.{github}"] if github else [])]:
+        matches = _registry_names(client, term, pages)
+        if isinstance(matches, dict):
+            found["mcp"] = matches
+            break
+        names |= matches
+    else:
+        found["mcp"] = {"status": "ok", "servers": sorted(n for n in names if published_by(provider, n))}
     if not github:
         found["github"] = {"status": "not found", "note": "the manifest names no GitHub account"}
     else:
@@ -399,13 +404,41 @@ def registries(client: Client, provider: dict) -> dict:
     return found
 
 
+def _registry_names(client: Client, term: str, pages: Iterator[int]) -> set[str] | dict:
+    names, query = set(), {"search": term, "limit": 100}
+    for _ in pages:
+        reply = client.request("GET", MCP_REGISTRY + urlencode(query, errors="replace"))
+        servers = _json(reply).get("servers") if reply.status == 200 else None
+        if not isinstance(servers, list):
+            return {"status": "unreadable", "note": "no server list in the reply"} if reply.status == 200 else _unreadable(reply)
+        found = {_text(_dict(s.get("server") or s).get("name")) or "" for s in servers if isinstance(s, dict)}
+        names |= {name for name in found if SERVER_NAME.fullmatch(name)}
+        cursor = _text(_dict(_json(reply).get("metadata")).get("nextCursor"))
+        if not cursor:
+            return names
+        query["cursor"] = cursor
+    return {"status": "unreadable", "note": f"the matches take more than the {MAX_REGISTRY_PAGES} pages we read"}
+
+
+def published_by(provider: dict, server: str) -> bool:
+    namespace = server.partition("/")[0].lower()
+    if namespace.startswith("io.github."):
+        account = (provider.get("github") or {}).get("account")
+        return bool(account) and namespace == f"io.github.{account}".lower()
+    owner = "." + ".".join(reversed(namespace.split(".")))
+    hosts = {urlsplit(slot["url"]).hostname.removeprefix("www.") for slot in provider["urls"].values() if slot.get("url")}
+    hosts |= set(provider.get("domains", []))
+    return any(owner.endswith(f".{host}") for host in hosts)
+
+
 def _npm(client: Client, name: str) -> dict:
     reply = client.request("GET", "https://registry.npmjs.org/" + quote(name, safe="@"))
     if reply.status == 404:
         return {"name": name, "status": "not found"}
     if reply.status != 200:
         return {"name": name, **_unreadable(reply)}
-    return {"name": name, "status": "ok", "latest": _text(_dict(_json(reply).get("dist-tags")).get("latest"))}
+    latest = _text(_dict(_json(reply).get("dist-tags")).get("latest")) or ""
+    return {"name": name, "status": "ok", "latest": latest if PACKAGE_VERSION.fullmatch(latest) else None}
 
 
 def _json(reply: Response) -> dict:
@@ -487,12 +520,16 @@ def main() -> None:
     parser.add_argument("--providers", help="comma-separated provider ids (default: every provider)")
     args = parser.parse_args()
     providers = manifest.load()
+    if not providers:
+        parser.error("there are no manifests here; run it in a clone of the repository")
     if args.providers:
         wanted = set(args.providers.split(","))
         unknown = wanted - {p["id"] for p in providers}
         if unknown:
             parser.error(f"unknown provider ids: {', '.join(sorted(unknown))}")
         providers = [p for p in providers if p["id"] in wanted]
+        if not any(market["takes"] for p in providers for market in p["markets"].values()):
+            parser.error("none of these providers takes a business, so there is nothing to check")
     day = date.today().isoformat()
     client = Client()
     results = run(client, providers, day, latest_before(day))

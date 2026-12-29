@@ -1,0 +1,52 @@
+{
+  "id": "sms-fly",
+  "name": "SMS-fly",
+  "needs": [
+    "message to the customer"
+  ],
+  "what": "An SMS, Viber and RCS gateway the site can call to send order and booking messages.",
+  "api": {
+    "answer": "yes",
+    "source": "https://sms-fly.ua/gateway/",
+    "quote": "Ви можете почати користуватися нашим API відразу після реєстрації в нашій системі",
+    "english": "You can start using our API right after registering in our system."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://sms-fly.ua/oferta/",
+        "quote": "пропонує юридичним особам, фізичним особам — підприємцям … відповідна веб-адреса зареєстрована за Замовником — резидентом України",
+        "english": "… offers [the contract] to legal entities and sole traders (фізичні особи — підприємці) … the web address is registered to a Customer who is a resident of Ukraine."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://sms-fly.ua/oferta/",
+        "quote": "пропонує юридичним особам, фізичним особам — підприємцям",
+        "english": "It offers [the contract] to legal entities and to sole traders (фізичні особи — підприємці)."
+      },
+      "limits": [
+        {
+          "text": "Activating the shop's own sender name takes 5 to 10 working days.",
+          "source": "https://sms-fly.ua/",
+          "quote": "Додавання альфаімені Активація займе 5–10 робочих днів",
+          "english": "Adding a sender name: activation takes 5–10 working days."
+        }
+      ],
+      "price": {
+        "sentence": "1.289 UAH per SMS in Ukraine at up to 1,000 a month.",
+        "source": "https://sms-fly.ua/",
+        "quote": "Ваш об'єм до 1 000 SMS на місяць по Україні 1,289 грн/SMS",
+        "english": "Your volume up to 1,000 SMS a month in Ukraine: 1.289 UAH per SMS."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://sms-fly.ua/",
+    "docs": "https://sms-fly.ua/gateway/",
+    "pricing": "https://sms-fly.ua/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}

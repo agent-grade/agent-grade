@@ -1,0 +1,58 @@
+{
+  "id": "checkbox",
+  "name": "Checkbox",
+  "needs": [
+    "fiscal receipts"
+  ],
+  "what": "A cloud cash register (ПРРО) that a site can call to make a fiscal receipt for each paid order.",
+  "api": {
+    "answer": "yes",
+    "source": "https://wiki.checkbox.ua/uk/api",
+    "quote": "реалізації функції реєстрації розрахункових операцій (фіскалізації) у вигляді відкритого RESTful API",
+    "english": "It provides registration of payments (fiscalisation) as an open RESTful API."
+  },
+  "markets": {
+    "UA": {
+      "serves": {
+        "answer": "yes",
+        "source": "https://checkbox.ua/pricing/",
+        "quote": "220 000+ бізнесів в Україні вже користуються касами Чекбоксу",
+        "english": "220,000+ businesses in Ukraine already use Checkbox cash registers."
+      },
+      "sole_trader": {
+        "answer": "yes",
+        "source": "https://checkbox.ua/prro-dlya-fop/",
+        "quote": "Скільки коштує ПРРО для ФОП? Ціна — 348 грн/міс за касу",
+        "english": "How much is a ПРРО for a sole trader (ФОП)? The price is 348 UAH a month per cash register."
+      },
+      "limits": [
+        {
+          "text": "The standard plan covers up to 6,000 receipts a month.",
+          "source": "https://checkbox.ua/pricing/",
+          "quote": "Стандартний 348 гривень (з ПДВ) / місяць / каса Почніть безкоштовно До 6 000 чеків / місяць",
+          "english": "Standard: 348 UAH (with VAT) a month per cash register, start free, up to 6,000 receipts a month."
+        },
+        {
+          "text": "To connect through the API, the shop enters its shop point, a cash register and a cashier, whose receipts are signed with a key.",
+          "source": "https://checkbox.ua/api-integration/",
+          "quote": "Інтеграція через API … Внесіть дані вашої торгової точки, додайте касу та касира. Для реєстрації касира та підпису чеків оберіть один із способів: зчитати файл ключа ЕЦП або створити хмарний ключ DepositSign",
+          "english": "Integration through the API … Enter your shop point's details, add a cash register and a cashier. To register the cashier and sign receipts, choose one way: read an e-signature key file or create a DepositSign cloud key."
+        }
+      ],
+      "price": {
+        "sentence": "348 UAH a month per cash register, first month free.",
+        "source": "https://checkbox.ua/prro-dlya-fop/",
+        "quote": "Ціна — 348 грн/міс за касу, перший місяць безкоштовно",
+        "english": "The price is 348 UAH a month per cash register, the first month is free."
+      }
+    }
+  },
+  "urls": {
+    "site": "https://checkbox.ua/",
+    "docs": "https://wiki.checkbox.ua/uk/api",
+    "pricing": "https://checkbox.ua/prro-dlya-fop/"
+  },
+  "checked": "2026-12-24",
+  "draft": true,
+  "measured": false
+}
