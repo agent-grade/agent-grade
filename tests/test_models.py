@@ -183,6 +183,7 @@ def test_a_run_over_every_manifest_measures_each_taker_and_asks_every_model_in_e
     assert results["r4"]["mentioned"]["ME"] == {"paddle": 12, "paypal": 12, "stripe": 12}
     assert results["r4"]["recommended"]["ME"] == {"paddle": 12, "paypal": 0, "stripe": 12}
     assert results["r4"]["labelled"] == {"ME": 12, "UA": 12}
+    assert results["r4"]["looked_for"] == sorted(p["id"] for p in manifest.load())
     assert json.loads(out.read_text()) == results
 
 
@@ -247,6 +248,17 @@ def test_a_rerun_on_the_same_date_keeps_what_was_measured_and_the_spend(tmp_path
     api = Api()
     again = models.run(Web({}).client(), api, manifest.load(), "2026-11-15", out, apart=frame.here)
     assert api.calls == [] and again == first and first["spent_usd"] > 0
+
+
+def test_a_run_lists_only_the_providers_looked_for_in_every_answer_and_guesses_nothing_for_an_older_run(tmp_path):
+    out, everyone = tmp_path / "2026-11-15.json", manifest.load()
+    without = [p for p in everyone if p["id"] != "liqpay"]
+    models.run(Web({}).client(), Api(), without, "2026-11-15", out)
+    joined = models.run(Web({}).client(), Api(), everyone, "2026-11-15", out)
+    assert joined["r4"]["looked_for"] == sorted(p["id"] for p in without)
+    del joined["r4"]["looked_for"]
+    out.write_text(json.dumps(joined))
+    assert "looked_for" not in models.run(Web({}).client(), Api(), everyone, "2026-11-15", out)["r4"]
 
 
 def test_a_dry_run_leaves_a_stored_run_file_as_it_was(tmp_path):

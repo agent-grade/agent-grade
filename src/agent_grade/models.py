@@ -260,6 +260,11 @@ def run(client: check.Client, api, providers: list[dict], day: str, out: Path, d
             answers[f"{market}/{model}/{sample}"] = tried(ask, api, budget, prompt, dry_run)
             save(results, budget, out, dry_run)
     results["r4"]["labels"] = {"id": R4_LABEL_ID, "model": R4_LABEL_MODEL, "rubric": R4_LABEL_RUBRIC}
+    ids = {p["id"] for p in providers}
+    if not any("labels" in answer for answer in answers.values()):
+        results["r4"]["looked_for"] = sorted(ids)
+    elif "looked_for" in results["r4"]:
+        results["r4"]["looked_for"] = sorted(ids & set(results["r4"]["looked_for"]))
     for key, answer in answers.items():
         if answer["status"] == "ok" and "labels" not in answer:
             answer.update(tried(labelled, api, budget, providers, key.split("/")[0], answer["text"], dry_run,
